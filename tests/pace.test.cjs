@@ -5,7 +5,7 @@ const { createRequire } = require('node:module');
 const { runInNewContext } = require('node:vm');
 const { calculate, formatPace, formatPacePlan, parseDistance } = require('../miniprogram/utils/pace');
 const { createPlanStorage } = require('../miniprogram/utils/storage');
-const { parseDurationInput } = require('../miniprogram/utils/duration-input');
+const { parseDurationInput, parseClockInput } = require('../miniprogram/utils/duration-input');
 const { messagesFor } = require('../miniprogram/i18n/index');
 const run = (distance, targetValue, startValue = [8, 0, 0]) => calculate({ distance, targetValue, startValue });
 
@@ -487,17 +487,148 @@ test('typed times update the picker and keep the last valid result on malformed 
     assert.equal(parseDurationInput(value), null);
   }
   const { page } = loadCalculatorPage({});
-  page.onDurationInput({ detail: { value: '3:49:34' } });
-  page.onDurationCommit();
+  page.onTimeInput({ ...tapValue('kind', 'target'), detail: { value: '3:49:34' } });
+  page.onTimeCommit(tapValue('kind', 'target'));
   assert.equal(page.data.finishDuration, '03:49:34');
   assert.deepEqual([...page.data.targetPickerValue], [3, 49, 34]);
-  page.onDurationInput({ detail: { value: '3:79:34' } });
-  page.onDurationCommit();
+  page.onTimeInput({ ...tapValue('kind', 'target'), detail: { value: '3:79:34' } });
+  page.onTimeCommit(tapValue('kind', 'target'));
   assert.equal(page.data.targetDraft, '03:49:34');
   assert.ok(page.data.targetInputError);
   page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [3, 50, 0] } });
   assert.equal(page.data.targetDraft, '03:50:00');
   assert.equal(page.data.targetInputError, false);
+});
+
+test('a typed pace matches the picker and a typed start clock time shifts every arrival', () => {
+  // The picker path and the typed path share one commit handler and one plan state.
+  const picker = loadCalculatorPage({}).page;
+  picker.onModeChange(tapValue('mode', 'pace'));
+  picker.onTimeChange({ ...tapValue('kind', 'pace'), detail: { value: [0, 5, 30] } });
+
+  const typed = loadCalculatorPage({}).page;
+  typed.onModeChange(tapValue('mode', 'pace'));
+  typed.onTimeInput({ ...tapValue('kind', 'pace'), detail: { value: '5:30' } });
+  typed.onTimeCommit(tapValue('kind', 'pace'));
+
+  assert.deepEqual([...typed.data.pacePickerValue], [0, 5, 30], 'the picker follows the typed pace');
+  assert.equal(typed.data.paceDraft, '00:05:30');
+  for (const key of ['paceText', 'finishDuration', 'finishArrival', 'rows']) {
+    assert.deepEqual(typed.data[key], picker.data[key], key);
+  }
+  assert.equal(typed.data.paceText, '05:30');
+  assert.equal(typed.data.finishDuration, '03:52:04');
+
+  // A start entry reads a clock: 07:00 is seven in the morning, not seven minutes.
+  typed.onTimeInput({ ...tapValue('kind', 'start'), detail: { value: '07:00' } });
+  typed.onTimeCommit(tapValue('kind', 'start'));
+  assert.deepEqual([...typed.data.startValue], [7, 0, 0]);
+  assert.deepEqual([...typed.data.startPickerValue], [7, 0, 0]);
+  assert.equal(typed.data.startDraft, '07:00:00');
+  assert.equal(typed.data.rows.at(-1).finishTime, '10:52:04');
+  assert.equal(typed.data.finishArrival, '10:52:04');
+
+  assert.equal(parseClockInput('07:00'), 25200);
+  assert.equal(parseClockInput('07:00:00'), 25200);
+  assert.equal(parseClockInput('23:59:59'), 86399);
+  assert.equal(parseClockInput('0:00'), 0, 'a midnight start stays valid');
+  for (const value of ['24:00', '07:60', '7:5', '0700', '']) {
+    assert.equal(parseClockInput(value), null, value);
+  }
+});
+
+test('a malformed typed pace or start time only adds an inline note', () => {
+  const { page } = loadCalculatorPage({});
+  page.onModeChange(tapValue('mode', 'pace'));
+  page.onTimeChange({ ...tapValue('kind', 'pace'), detail: { value: [0, 6, 0] } });
+  const plan = { finishDuration: page.data.finishDuration, rows: page.data.rows, paceText: page.data.paceText };
+
+  page.onTimeInput({ ...tapValue('kind', 'pace'), detail: { value: '5:' } });
+  page.onTimeCommit(tapValue('kind', 'pace'));
+  assert.equal(page.data.paceInputError, true);
+  assert.equal(page.data.paceDraft, '00:06:00', 'the field falls back to the committed pace');
+  assert.equal(page.data.staleResult, false);
+  assert.equal(page.data.error, '');
+  for (const key of Object.keys(plan)) assert.deepEqual(page.data[key], plan[key], key);
+
+  // The next keystroke clears the note without touching the plan.
+  page.onTimeInput({ ...tapValue('kind', 'pace'), detail: { value: '5' } });
+  assert.equal(page.data.paceInputError, false);
+  assert.equal(page.data.finishDuration, plan.finishDuration);
+
+  // The start entry falls back to its committed 07:00:00 default.
+  const emptyStart = page.data.finishArrival;
+  page.onTimeInput({ ...tapValue('kind', 'start'), detail: { value: '24:00' } });
+  page.onTimeCommit(tapValue('kind', 'start'));
+  assert.equal(page.data.startInputError, true);
+  assert.equal(page.data.startDraft, '07:00:00');
+  assert.deepEqual([...page.data.startValue], [7, 0, 0]);
+  assert.equal(page.data.finishArrival, emptyStart);
+  assert.equal(page.data.finishDuration, plan.finishDuration);
+});
+
+test('an empty start field is a state, not a typo', () => {
+  const { page } = loadCalculatorPage({});
+  page.onClearStart();
+  assert.equal(page.data.startText, '');
+  assert.equal(page.data.startDraft, '');
+  const rows = structuredClone(page.data.rows);
+  assert.ok(rows.length > 0);
+
+  // Tapping in and out of a field that is legitimately empty invents neither a start time nor an error.
+  page.onTimeInput({ ...tapValue('kind', 'start'), detail: { value: '' } });
+  page.onTimeCommit(tapValue('kind', 'start'));
+  assert.equal(page.data.startDraft, '');
+  assert.equal(page.data.startInputError, false);
+  assert.equal(page.data.startText, '');
+  assert.equal(page.data.finishArrival, '');
+  assert.deepEqual(page.data.rows, rows, 'the plan is untouched');
+
+  // Garbage in that same empty field reports, and the fallback stays empty instead of 00:00:00.
+  page.onTimeInput({ ...tapValue('kind', 'start'), detail: { value: 'xx' } });
+  page.onTimeCommit(tapValue('kind', 'start'));
+  assert.equal(page.data.startInputError, true);
+  assert.equal(page.data.startDraft, '');
+  assert.equal(page.data.startText, '');
+
+  // A typed clock time still applies.
+  page.onTimeInput({ ...tapValue('kind', 'start'), detail: { value: '07:00' } });
+  page.onTimeCommit(tapValue('kind', 'start'));
+  assert.equal(page.data.startInputError, false);
+  assert.equal(page.data.startDraft, '07:00:00');
+  assert.equal(page.data.startText, '07:00:00');
+  assert.equal(page.data.finishArrival, '11:00:00');
+  assert.equal(page.data.rows.at(-1).finishTime, '11:00:00');
+
+  // Clearing the text of a set start time is neither restored as 07:00:00 nor treated as a typo,
+  // and it does not clear the plan either; the clear button does that.
+  page.onTimeInput({ ...tapValue('kind', 'start'), detail: { value: '' } });
+  page.onTimeCommit(tapValue('kind', 'start'));
+  assert.equal(page.data.startDraft, '');
+  assert.equal(page.data.startInputError, false);
+  assert.equal(page.data.startText, '07:00:00', 'an empty draft never invents or clears a start');
+  assert.equal(page.data.finishArrival, '11:00:00');
+});
+
+test('the three time entries share one shell and keep their runtime ids', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  const start = wxml.indexOf('<template name="timeEntry">');
+  const template = wxml.slice(start, wxml.indexOf('</template>', start));
+  assert.match(template, /class="duration-entry"/);
+  assert.match(template, /class="duration-input numeric"/);
+  assert.match(template, /class="duration-picker"/);
+  assert.match(template, /class="duration-error" aria-role="alert"/);
+  assert.equal(wxml.match(/is="timeEntry"/g).length, 3, 'one shell, three call sites');
+
+  // Every id the page, the tests and the simulator use comes from the kind in one place:
+  // #target-duration-input / #target-picker / #target-duration-error keep their old names.
+  for (const kind of ['target', 'pace', 'start']) assert.match(wxml, new RegExp(`kind: '${kind}'`), kind);
+  assert.match(template, /<input id="\{\{kind\}\}-duration-input"/);
+  assert.match(template, /<picker id="\{\{kind\}\}-picker"/);
+  assert.match(template, /<text wx:if="\{\{error\}\}" id="\{\{kind\}\}-duration-error"/);
+
+  const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
+  assert.doesNotMatch(wxss, /picker-value|picker-number|picker-action/, 'no bare picker shell is left behind');
 });
 
 test('applying an equivalent result changes both the distance and the goal', () => {
@@ -836,8 +967,8 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
   assert.equal(page.data.finishDuration, '04:00:00');
 
   // A half-typed target time stays next to its field and the result survives.
-  page.onDurationInput({ detail: { value: '03:7' } });
-  page.onDurationCommit();
+  page.onTimeInput({ ...tapValue('kind', 'target'), detail: { value: '03:7' } });
+  page.onTimeCommit(tapValue('kind', 'target'));
   assert.equal(page.data.finishDuration, '04:00:00');
   assert.equal(page.data.targetInputError, true);
   assert.equal(page.data.staleResult, false);
@@ -883,7 +1014,8 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
 
 test('the first screen runs distance, mode, time and the main result, and nothing else', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
-  const firstScreen = ['class="distance-options"', 'id="mode-target"', 'id="target-duration-input"', 'id="result-card"'];
+  // The three time entries share one template, so the target entry is the second call site.
+  const firstScreen = ['class="distance-options"', 'id="mode-target"', "kind: 'target'", 'id="result-card"'];
   firstScreen.reduce((previous, marker) => {
     const at = wxml.indexOf(marker);
     assert.ok(at > previous, `${marker} comes after the control before it`);

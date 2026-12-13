@@ -4,7 +4,7 @@ const { calculate, formatDuration, formatPace, formatPacePlan, parseDistance, se
 const { createPlanStorage, snapshotState, planPacing, distances, splitModes, MAX_FAVORITES, MAX_NAME_LENGTH } = require('../../utils/storage');
 const { createPaceImage, drawPaceImage } = require('../../utils/pace-card');
 const { createExportAd } = require('../../utils/export-ad');
-const { parseDurationInput } = require('../../utils/duration-input');
+const { parseDurationInput, parseClockInput } = require('../../utils/duration-input');
 const { messagesFor, createTranslator, getLocale, distanceLabels, normalizeDistanceInput } = require('../../i18n/index');
 const albumScope = 'scope.writePhotosAlbum';
 const pagePath = 'pages/index/index';
@@ -19,17 +19,10 @@ const DISTANCE_DEBOUNCE_MS = 180;
 const MAX_KILOMETER_ROWS = 300;
 const SPLIT_BATCH_SIZE = 50;
 const MAX_CHECKPOINT_QUERY_LENGTH = MAX_CHECKPOINTS * 6 - 1;
-// A first visit shows these inputs but no plan the user never picked.
+// A first visit shows the inputs but no unchosen plan.
 const emptySummary = {
-  paceText: '',
-  paceRangeText: '',
-  finishDuration: '',
-  finishArrival: '',
-  halfwayText: '',
-  finishDistance: '',
-  splitCountText: '',
-  isFullMarathon: false,
-  rows: []
+  paceText: '', paceRangeText: '', finishDuration: '', finishArrival: '', halfwayText: '',
+  finishDistance: '', splitCountText: '', isFullMarathon: false, rows: []
 };
 const defaultPlan = {
   distanceIndex: 3,
@@ -167,12 +160,15 @@ Page({
     targetText: '',
     targetDraft: '',
     targetInputError: false,
+    paceDraft: '',
+    paceInputError: false,
+    startDraft: '',
+    startInputError: false,
     startText: '',
     error: '',
     paceText: '',
     paceTolerances: PACE_TOLERANCES,
     paceRangeText: '',
-    paceInputText: '',
     finishDuration: '',
     finishArrival: '',
     showStickyResult: false,
@@ -192,7 +188,7 @@ Page({
     const locale = getLocale(wx);
     const sharedPlan = pacePlanPatch(query);
     const lastState = sharedPlan ? null : this._planStorage.loadLastState();
-    // Only a plan the user shared or saved may fill the result card on open.
+    // Only a shared or saved plan may fill the card on open.
     this._firstRun = !sharedPlan && !lastState;
     const state = sharedPlan || lastState || defaultPlan;
     this.updateCalculation({
@@ -259,7 +255,7 @@ Page({
     if (distanceIndex === this.data.distanceIndex) return;
     const patch = { distanceIndex, splitSelection: this.data.splitSelection === 'custom' ? 'custom' : '', checkpointErrorKey: '' };
     if (distanceIndex === distances.length) {
-      // Restore the last edit when the field mounts, without writing back on each keypress.
+      // Restore the last edit on mount; no write per keypress.
       patch.customDistanceInitialValue = this.data.customDistance;
     }
     this.updateCalculation(patch);
@@ -275,7 +271,7 @@ Page({
     if (mode === previousMode) return;
     if (this._pendingDistance !== undefined) this.updateCalculation();
     const patch = { mode };
-    // Keep the original input when returning from an unedited, rounded conversion.
+    // Keep the original input when returning from a rounded conversion.
     if (mode === this._modeSource) {
       this.updateCalculation(patch);
       return;
@@ -342,7 +338,7 @@ Page({
     if (this.data.favoritesOpen) return;
     this.setData({ favoritesOpen: true });
   },
-  // One page-container hosts every bottom sheet: only the first one on a page renders.
+  // One page-container hosts every sheet; only the first renders.
   onCloseSheet() {
     if (this.data.splitOpen) this.setData({ splitOpen: false });
     else if (this.data.favoritesOpen) this.setData({ favoritesOpen: false });
@@ -387,18 +383,23 @@ Page({
     const units = Number(event.currentTarget.dataset.units);
     this.updateCalculation({ checkpointUnits: this.data.checkpointUnits.filter(point => point !== units), checkpointErrorKey: '' });
   },
-  onDurationInput(event) {
-    this.setData({ targetDraft: event.detail.value, targetInputError: false });
+  onTimeInput(event) {
+    const { kind } = event.currentTarget.dataset;
+    this.setData({ [`${kind}Draft`]: event.detail.value, [`${kind}InputError`]: false });
   },
-  onDurationCommit() {
-    const { targetDraft, targetText } = this.data;
-    if (targetDraft === targetText) return;
-    const seconds = parseDurationInput(targetDraft);
-    if (!seconds) {
-      this.setData({ targetDraft: targetText, targetInputError: true });
-      return;
+  onTimeCommit(event) {
+    const { kind } = event.currentTarget.dataset;
+    // An empty start draft means no start time yet, not a typo: no error and no invented 07:00.
+    if (kind === 'start' && !this.data.startDraft) return this.setData({ startInputError: false });
+    const value = this.data[`${kind}Value`];
+    const seconds = (kind === 'start' ? parseClockInput : parseDurationInput)(this.data[`${kind}Draft`]);
+    if (seconds === null) {
+      this.setData({ [`${kind}Draft`]: value ? formatDuration(secondsFromTime(value)) : '', [`${kind}InputError`]: true });
+    } else if (seconds === secondsFromTime(value)) {
+      this.setData({ [`${kind}Draft`]: formatDuration(seconds) });
+    } else {
+      this.updateCalculation({ [`${kind}Value`]: timeFromSeconds(seconds) });
     }
-    this.updateCalculation({ targetValue: timeFromSeconds(seconds) });
   },
   onTimeColumnChange(event) {
     const kind = event.currentTarget.dataset.kind;
@@ -541,7 +542,7 @@ Page({
           return;
         }
       }
-      // The visible key splits may omit 2 km points. Use the same plan to get full kilometer rows.
+      // Key splits omit 2 km points; every kilometer is here.
       const imageResult = kind === 'band' && !result.customSplits
         ? calculate({ ...input, checkpointUnits: undefined }, t)
         : result;
@@ -610,7 +611,7 @@ Page({
     if (!filePath || this._exporting) return;
     this._exporting = true;
     try {
-      // WeChat requires a direct button tap to open settings.
+      // WeChat requires a direct tap to open settings.
       const { authSetting } = await wx.openSetting();
       if (authSetting?.[albumScope]) await this.savePaceImage(filePath);
       else wx.showToast({ title: this.data.m.albumDisabled, icon: 'none' });
@@ -643,7 +644,7 @@ Page({
     if (patch.targetValue || patch.paceValue || patch.distanceIndex !== undefined || patch.customDistance !== undefined) {
       this._modeSource = undefined;
     }
-    // The first visit keeps showing hints until the user changes an input.
+    // The first visit shows hints until the user changes an input.
     const firstRun = Boolean(this._firstRun) && initial;
     if (!initial) this._firstRun = false;
     const state = Object.assign({}, this.data, patch);
@@ -678,8 +679,8 @@ Page({
       isFullMarathon: Boolean(result.halfway),
       rows: firstRows
     };
-    // Keep the previous numbers when only a time or the split gap is wrong; a broken
-    // distance leaves nothing to show. Copy and export stay off while the view is stale.
+    // A wrong time or gap keeps the last numbers and turns copy/export off; a broken distance
+    // leaves nothing to show.
     const stale = !result.ok && !firstRun && Boolean(this._lastSummary) && !parseDistance(input.distance).error;
     this._result = firstRun ? null : result;
     if (result.ok && !firstRun) {
@@ -688,14 +689,23 @@ Page({
     } else {
       this._resultBottom = undefined;
     }
+    const timePatch = {};
+    for (const kind of ['target', 'pace', 'start']) {
+      if (patch[`${kind}Value`] !== undefined) timePatch[`${kind}PickerValue`] = (state[`${kind}Value`] || defaultStartPickerValue).slice();
+    }
     this.setData(Object.assign({}, patch, {
-      ...(patch.targetValue && { targetPickerValue: state.targetValue.slice(), targetDraft: targetText, targetInputError: false }),
+      ...timePatch,
       timePresets: state.mode === 'target' ? targetPresets[state.distanceIndex] : pacePresets,
       selectedPresetSeconds: state.mode === 'target' ? targetSeconds : paceSeconds,
       distanceText: presetDistance > 10 ? t('kmValue', { km: presetDistance }) : '',
       targetText,
-      paceInputText: formatDuration(paceSeconds),
+      targetDraft: targetText,
+      paceDraft: formatDuration(paceSeconds),
       startText,
+      startDraft: startText,
+      targetInputError: false,
+      paceInputError: false,
+      startInputError: false,
       advancedSummary,
       deltaText: state.deltaValue.map(value => String(value).padStart(2, '0')).join(':'),
       strategyError: result.strategyError || '',

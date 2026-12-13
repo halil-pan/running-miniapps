@@ -3,6 +3,15 @@
     <button wx:for="{{values}}" wx:key="*this" id="{{prefix}}pace-tolerance-{{item}}" class="choice numeric {{current === item ? 'selected' : ''}}" aria-pressed="{{current === item}}" hover-class="control-hover" data-seconds="{{item}}" bindtap="onPaceToleranceChange">±{{item}}</button>
   </view>
 </template>
+<template name="timeEntry">
+  <view class="duration-entry">
+    <input id="{{kind}}-duration-input" class="duration-input numeric" value="{{draft}}" placeholder="{{placeholder}}" placeholder-class="duration-placeholder" aria-label="{{label}}" maxlength="8" confirm-type="done" data-kind="{{kind}}" bindinput="onTimeInput" bindconfirm="onTimeCommit" bindblur="onTimeCommit" />
+    <picker id="{{kind}}-picker" mode="multiSelector" range="{{ranges}}" value="{{value}}" data-kind="{{kind}}" aria-label="{{m.timePicker}}" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
+      <view class="duration-picker"><view class="chevron" aria-hidden="true"></view></view>
+    </picker>
+  </view>
+  <text wx:if="{{error}}" id="{{kind}}-duration-error" class="duration-error" aria-role="alert">{{m.durationInputError}}</text>
+</template>
 <view class="wrapper locale-{{locale}}" style="--navigation-height: {{navigation.height}}px">
   <view class="home-nav" style="padding-top: {{navigation.top}}px; padding-right: {{navigation.right}}px">
     <text id="home-title" class="home-title" style="line-height: {{navigation.bar}}px">{{m.appTitle}}</text>
@@ -49,22 +58,11 @@
 
   <view wx:if="{{mode === 'target'}}" class="field">
     <view class="field-heading"><text class="label">{{m.targetTime}}</text></view>
-    <view class="duration-entry">
-      <input id="target-duration-input" class="duration-input numeric" value="{{targetDraft}}" placeholder="03:49:34" placeholder-class="duration-placeholder" aria-label="{{m.targetTime}}" maxlength="8" confirm-type="done" bindinput="onDurationInput" bindconfirm="onDurationCommit" bindblur="onDurationCommit" />
-      <picker id="target-picker" mode="multiSelector" range="{{timeRanges}}" value="{{targetPickerValue}}" data-kind="target" aria-label="{{m.timePicker}}" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
-        <view class="duration-picker"><view class="chevron" aria-hidden="true"></view></view>
-      </picker>
-    </view>
-    <text wx:if="{{targetInputError}}" id="target-duration-error" class="duration-error" aria-role="alert">{{m.durationInputError}}</text>
+    <template is="timeEntry" data="{{kind: 'target', draft: targetDraft, placeholder: '03:49:34', label: m.targetTime, value: targetPickerValue, ranges: timeRanges, error: targetInputError, m: m}}" />
   </view>
   <view wx:else class="field">
-    <view class="field-heading"><text class="label">{{m.pacePerKm}}</text><text class="meta">{{m.hms}}</text></view>
-    <picker id="pace-picker" mode="multiSelector" range="{{timeRanges}}" value="{{pacePickerValue}}" data-kind="pace" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
-      <view class="picker-value">
-        <text class="picker-number numeric">{{paceInputText}}</text>
-        <view class="picker-action"><text class="meta">{{m.adjust}}</text><view class="chevron" aria-hidden="true"></view></view>
-      </view>
-    </picker>
+    <view class="field-heading"><text class="label">{{m.pacePerKm}}</text></view>
+    <template is="timeEntry" data="{{kind: 'pace', draft: paceDraft, placeholder: '05:30', label: m.pacePerKm, value: pacePickerValue, ranges: timeRanges, error: paceInputError, m: m}}" />
   </view>
 
   <view wx:if="{{finishDuration}}" id="result-card" class="result">
@@ -168,29 +166,25 @@
           <button wx:for="{{strategyOptions}}" wx:key="value" id="strategy-{{item.value}}" class="choice {{strategy === item.value ? 'selected' : ''}}" aria-pressed="{{strategy === item.value}}" hover-class="control-hover" data-strategy="{{item.value}}" bindtap="onStrategyChange">{{item.label}}</button>
         </view>
         <block wx:if="{{strategy !== 'even'}}">
-          <view class="field-heading delta-heading"><text class="label advanced-label">{{m.halfTimeGap}}</text><text class="meta">{{m.ms}}</text></view>
+          <view class="field-heading advanced-heading"><text class="label advanced-label">{{m.halfTimeGap}}</text><text class="meta">{{m.ms}}</text></view>
           <picker id="delta-picker" mode="multiSelector" range="{{deltaRanges}}" value="{{deltaPickerValue}}" data-kind="delta" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
-            <view class="picker-value">
-              <text class="picker-number numeric">{{deltaText}}</text>
-              <view class="picker-action"><text class="meta">{{m.adjust}}</text><view class="chevron" aria-hidden="true"></view></view>
+            <view class="duration-entry">
+              <text class="duration-input numeric delta-value">{{deltaText}}</text>
+              <view class="duration-picker"><view class="chevron" aria-hidden="true"></view></view>
             </view>
           </picker>
           <view wx:if="{{strategyError}}" class="strategy-error" aria-role="alert">{{strategyError}}</view>
         </block>
       </view>
-      <view class="start-row">
-        <picker id="start-picker" mode="multiSelector" range="{{timeRanges}}" value="{{startPickerValue}}" data-kind="start" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
-          <view class="text-button">
-            <block wx:if="{{startText}}"><text>{{m.startTime}}</text><text class="start-time numeric">{{startText}}</text></block>
-            <text wx:else>{{m.addStart}}</text>
-          </view>
-        </picker>
+      <view class="field-heading advanced-heading">
+        <text class="label advanced-label">{{m.startTime}}</text>
         <button wx:if="{{startText}}" id="clear-start" class="text-button secondary-button clear-start" hover-class="control-hover" bindtap="onClearStart">
           <image class="action-icon action-icon-light" src="/assets/kubai-line/eraser-light.svg" aria-hidden="true" />
           <image class="action-icon action-icon-dark" src="/assets/kubai-line/eraser-dark.svg" aria-hidden="true" />
           <text>{{m.clearStart}}</text>
         </button>
       </view>
+      <template is="timeEntry" data="{{kind: 'start', draft: startDraft, placeholder: '07:00', label: m.startTime, value: startPickerValue, ranges: timeRanges, error: startInputError, m: m}}" />
     </view>
   </view>
 

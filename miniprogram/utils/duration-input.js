@@ -9,4 +9,12 @@ function parseDurationInput(value) {
   return total > 0 && total <= MAX_TARGET_SECONDS ? total : null;
 }
 
-module.exports = { parseDurationInput };
+// A start time reads as a clock: "07:00" is seven in the morning.
+function parseClockInput(value) {
+  const match = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?$/.exec(value.trim().normalize('NFKC'));
+  if (!match) return null;
+  const total = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0);
+  return total <= MAX_TARGET_SECONDS ? total : null;
+}
+
+module.exports = { parseDurationInput, parseClockInput };
