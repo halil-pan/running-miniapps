@@ -52,8 +52,8 @@
       </view>
       <view class="pace-range">
         <text class="result-label">{{m.paceRange}}</text>
-        <view class="options pace-range-options">
-          <button wx:for="{{paceTolerances}}" wx:key="*this" id="pace-tolerance-{{item}}" class="choice numeric {{paceTolerance === item ? 'selected' : ''}}" hover-class="control-hover" data-seconds="{{item}}" bindtap="onPaceToleranceChange">±{{item}}</button>
+        <view class="options pace-range-options" aria-role="radiogroup" aria-label="{{m.paceRange}}">
+          <button wx:for="{{paceTolerances}}" wx:key="*this" id="pace-tolerance-{{item}}" class="choice numeric {{paceTolerance === item ? 'selected' : ''}}" aria-pressed="{{paceTolerance === item}}" hover-class="control-hover" data-seconds="{{item}}" bindtap="onPaceToleranceChange">±{{item}}</button>
         </view>
         <text wx:if="{{paceRangeText}}" id="pace-range" class="pace-range-value numeric">{{paceRangeText}} {{m.perKm}}</text>
       </view>
@@ -76,8 +76,8 @@
       <text class="label">{{m.distance}}</text>
       <text wx:if="{{distanceText}}" class="meta">{{distanceText}}</text>
     </view>
-    <view class="distance-options">
-      <button wx:for="{{distanceOptions}}" wx:key="*this" id="distance-{{index}}" class="choice {{distanceIndex === index ? 'selected' : ''}}" hover-class="control-hover" data-index="{{index}}" bindtap="onDistanceChange">{{item}}</button>
+    <view class="distance-options" aria-role="radiogroup" aria-label="{{m.distance}}">
+      <button wx:for="{{distanceOptions}}" wx:key="*this" id="distance-{{index}}" class="choice {{distanceIndex === index ? 'selected' : ''}}" aria-pressed="{{distanceIndex === index}}" hover-class="control-hover" data-index="{{index}}" bindtap="onDistanceChange">{{item}}</button>
     </view>
     <input wx:if="{{distanceIndex === 4}}" id="custom-distance" class="input" type="digit" value="{{customDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="input-placeholder" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
     <view wx:if="{{distanceIndex === 4}}" class="custom-detail">
@@ -86,9 +86,9 @@
     </view>
   </view>
 
-  <view class="options mode-options">
-    <button id="mode-target" class="choice {{mode === 'target' ? 'selected' : ''}}" hover-class="control-hover" data-mode="target" bindtap="onModeChange">{{m.byTarget}}</button>
-    <button id="mode-pace" class="choice {{mode === 'pace' ? 'selected' : ''}}" hover-class="control-hover" data-mode="pace" bindtap="onModeChange">{{m.byPace}}</button>
+  <view class="options mode-options" aria-role="radiogroup" aria-label="{{m.mode}}">
+    <button id="mode-target" class="choice {{mode === 'target' ? 'selected' : ''}}" aria-pressed="{{mode === 'target'}}" hover-class="control-hover" data-mode="target" bindtap="onModeChange">{{m.byTarget}}</button>
+    <button id="mode-pace" class="choice {{mode === 'pace' ? 'selected' : ''}}" aria-pressed="{{mode === 'pace'}}" hover-class="control-hover" data-mode="pace" bindtap="onModeChange">{{m.byPace}}</button>
   </view>
 
   <view wx:if="{{mode === 'target'}}" class="field">
@@ -164,8 +164,8 @@
           <text class="label advanced-label">{{m.strategy}}</text>
           <text wx:if="{{strategy !== 'even'}}" class="meta">{{strategy === 'negative' ? m.secondHalfFaster : m.secondHalfSlower}}</text>
         </view>
-        <view class="options strategy-options">
-          <button wx:for="{{strategyOptions}}" wx:key="value" id="strategy-{{item.value}}" class="choice {{strategy === item.value ? 'selected' : ''}}" hover-class="control-hover" data-strategy="{{item.value}}" bindtap="onStrategyChange">{{item.label}}</button>
+        <view class="options strategy-options" aria-role="radiogroup" aria-label="{{m.strategy}}">
+          <button wx:for="{{strategyOptions}}" wx:key="value" id="strategy-{{item.value}}" class="choice {{strategy === item.value ? 'selected' : ''}}" aria-pressed="{{strategy === item.value}}" hover-class="control-hover" data-strategy="{{item.value}}" bindtap="onStrategyChange">{{item.label}}</button>
         </view>
         <block wx:if="{{strategy !== 'even'}}">
           <view class="field-heading delta-heading"><text class="label advanced-label">{{m.halfTimeGap}}</text><text class="meta">{{m.ms}}</text></view>
@@ -203,10 +203,10 @@
       <text class="section-title">{{m.splits}}</text>
       <button id="close-splits" class="text-button split-close" hover-class="control-hover" bindtap="onCloseSheet">{{m.close}}</button>
     </view>
-    <view class="options split-options split-panel-options">
-      <button id="split-key" class="choice {{splitMode === 'key' ? 'selected' : ''}}" hover-class="control-hover" data-split="key" bindtap="onSplitChange">{{m.keySplits}}</button>
-      <button id="split-kilometers" class="choice {{splitMode === 'kilometers' ? 'selected' : ''}}" hover-class="control-hover" data-split="kilometers" bindtap="onSplitChange">{{m.everyKm}}</button>
-      <button id="split-custom" class="choice {{splitMode === 'custom' ? 'selected' : ''}}" hover-class="control-hover" data-split="custom" bindtap="onSplitChange">{{m.custom}}</button>
+    <view class="options split-options split-panel-options" aria-role="radiogroup" aria-label="{{m.splits}}">
+      <button id="split-key" class="choice {{splitMode === 'key' ? 'selected' : ''}}" aria-pressed="{{splitMode === 'key'}}" hover-class="control-hover" data-split="key" bindtap="onSplitChange">{{m.keySplits}}</button>
+      <button id="split-kilometers" class="choice {{splitMode === 'kilometers' ? 'selected' : ''}}" aria-pressed="{{splitMode === 'kilometers'}}" hover-class="control-hover" data-split="kilometers" bindtap="onSplitChange">{{m.everyKm}}</button>
+      <button id="split-custom" class="choice {{splitMode === 'custom' ? 'selected' : ''}}" aria-pressed="{{splitMode === 'custom'}}" hover-class="control-hover" data-split="custom" bindtap="onSplitChange">{{m.custom}}</button>
     </view>
     <view wx:if="{{splitLimitText}}" id="split-limit" class="split-limit meta" aria-role="status">{{splitLimitText}}</view>
     <view wx:if="{{splitMode === 'custom'}}" class="checkpoint-editor">

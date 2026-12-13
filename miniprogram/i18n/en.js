@@ -36,6 +36,7 @@ module.exports = {
   km: 'km',
   perKm: '/ km',
   distance: 'Distance',
+  mode: 'Mode',
   distanceKm: 'Distance (km)',
   customDistance: 'Enter distance (km)',
   distanceHint: '0.0001–1000 km, up to 4 decimal places',

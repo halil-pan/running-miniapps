@@ -213,7 +213,16 @@
   color: var(--card-button-ink);
 }
 .sticky-action .copy-icon { transform: scale(1.4); }
-.distance-options .choice { flex: 1; min-width: 0; padding: 8rpx 3rpx; font-size: 22rpx; overflow-wrap: anywhere; }
+.distance-options { flex-wrap: wrap; }
+.distance-options .choice {
+  flex: 0 0 calc((100% - 24rpx) / 4);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6rpx;
+  font-size: 26rpx;
+  white-space: nowrap;
+}
+.distance-options .choice:last-child { flex: 1 1 100%; }
 .mode-options { gap: 28rpx; border-bottom: 1px solid var(--rule); }
 .mode-options .choice {
   min-height: 72rpx;

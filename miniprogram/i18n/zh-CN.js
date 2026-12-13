@@ -12,6 +12,7 @@ module.exports = {
   km: '公里',
   perKm: '/ 公里',
   distance: '距离',
+  mode: '模式',
   distanceKm: '距离（公里）',
   customDistance: '输入自定义距离（公里）',
   distanceHint: '0.0001～1000 公里，最多 4 位小数',
