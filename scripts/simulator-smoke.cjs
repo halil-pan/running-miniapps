@@ -49,6 +49,20 @@ const automator = require('miniprogram-automator');
       await (await get(selector)).tap();
       await page.waitFor(300);
     };
+    const scrollTo = async top => {
+      await mini.pageScrollTo(top);
+      await page.waitFor(300);
+    };
+    // Issue #18 moved presets, the route, the splits entry and the action row below the result
+    // card, so those taps need the page scrolled first; the fields stay above it.
+    const tapAtBottom = async selector => {
+      await scrollTo(100000);
+      await tap(selector);
+    };
+    const tapAtTop = async selector => {
+      await scrollTo(0);
+      await tap(selector);
+    };
     const lastText = async selector => {
       const elements = await page.$$(selector);
       assert.ok(elements.length, selector);
@@ -71,10 +85,11 @@ const automator = require('miniprogram-automator');
     assert.equal(await page.$('#copy-plan'), null, 'a first visit has nothing to copy');
     assert.equal(await page.$('#open-splits'), null, 'a first visit has no splits entry');
     steps.push({ name: 'first-visit-hint', hint: '配速与分段会显示在这里', rows: 0 });
-    await mini.pageScrollTo(0);
+    await scrollTo(0);
     await screenshot('first-visit');
 
     // The first input change renders the default plan that the rest of the run expects.
+    // Presets, the route, the splits entry and the action row all sit below the result card now.
     await select('#target-picker', [4, 0, 0]);
     const restored = await page.data();
     assert.equal(restored.emptyResult, false);
@@ -88,29 +103,38 @@ const automator = require('miniprogram-automator');
     assert.equal(await (await get('#halfway-time')).text(), '09:00:00');
     assert.equal(await (await get('#route-finish-time')).text(), '11:00:00');
     steps.push({ name: 'initial-full-marathon-with-start', target: restored.targetText, start: restored.startText, checkpoints: restored.rows.length });
-    await mini.pageScrollTo(0);
+    await scrollTo(0);
     await screenshot('home');
 
     // Splits live in a bottom sheet now. Confirm the entry, the sheet and its header.
-    await tap('#open-splits');
+    await tapAtBottom('#open-splits');
     await waitForData('splitOpen', true);
     await page.waitFor(700);
     assert.equal((await page.$$('.list-row')).length, 10);
     assert.equal(await lastText('.km'), '42.195');
     assert.equal(await lastText('.finish'), '11:00:00');
     await screenshot('splits-sheet');
+    // The sheet repeats the active pace range and can change it without leaving the sheet.
+    await tap('#sheet-pace-tolerance-3');
+    assert.equal(await page.data('paceTolerance'), 3);
+    assert.match(await page.data('paceRangeText'), /~/);
+    assert.equal(await (await get('#pace-range')).text(), '05:38 ~ 05:44 / 公里');
+    await tap('#sheet-pace-tolerance-0');
+    assert.equal(await page.data('paceTolerance'), 0);
+    assert.equal(await page.data('paceRangeText'), '');
+    assert.equal(await page.$('#pace-range'), null, 'clearing the range drops the range line');
     await tap('#close-splits');
     await waitForData('splitOpen', false);
     await page.waitFor(700);
-    steps.push({ name: 'splits-sheet-open-close', rows: 10 });
+    steps.push({ name: 'splits-sheet-open-close-and-pace-range', rows: 10, tolerance: 3 });
 
-    await tap('#target-preset-12600');
+    await tapAtBottom('#target-preset-12600');
     assert.equal(await page.data('targetText'), '03:30:00');
     await tap('#target-preset-14400');
     assert.equal(await page.data('targetText'), '04:00:00');
     assert.equal(await (await get('#pace')).text(), '05:41');
     assert.equal((await page.data('rows'))[4].time, '02:00:00');
-    await tap('#distance-1');
+    await tapAtTop('#distance-1');
     assert.equal(await page.data('targetText'), '04:00:00');
     assert.equal(await (await get('#pace')).text(), '24:00');
     assert.equal((await page.data('rows')).length, 10);
@@ -135,12 +159,12 @@ const automator = require('miniprogram-automator');
     assert.equal((await page.data('rows')).at(-1).km, '12.345');
     steps.push({ name: 'target-mode-retains-duration-with-preset-and-custom', target: await page.data('targetText'), customDistance: await input.value() });
 
-    await tap('#mode-pace');
+    await tapAtTop('#mode-pace');
     assert.equal(await page.data('mode'), 'pace');
     assert.equal((await page.$$('.target-presets')).length, 0);
     await select('#pace-picker', [0, 6, 0]);
     assert.equal(await (await get('#finish-duration')).text(), '01:14:04');
-    await tap('#distance-2');
+    await tapAtTop('#distance-2');
     assert.equal(await (await get('#pace')).text(), '06:00');
     assert.equal(await (await get('#finish-duration')).text(), '02:06:35');
     await tap('#distance-4');
@@ -155,9 +179,9 @@ const automator = require('miniprogram-automator');
     // The start-time controls now sit behind the collapsed advanced block.
     assert.equal(await page.data('advancedOpen'), false);
     assert.equal(await page.$('#start-picker'), null, 'collapsed advanced block hides the start picker');
-    await tap('#advanced-toggle');
+    await tapAtBottom('#advanced-toggle');
     assert.equal(await page.data('advancedOpen'), true);
-    await tap('#clear-start');
+    await tapAtBottom('#clear-start');
     const startPicker = await get('#start-picker');
     await startPicker.trigger('columnchange', { column: 0, value: 23 });
     await page.waitFor(() => page.data('startPickerValue').then(v => v[0] === 23));
@@ -171,7 +195,7 @@ const automator = require('miniprogram-automator');
     assert.equal(await (await get('#route-finish-time')).text(), '次日 01:23:43');
     assert.equal(await (await get('#finish-arrival')).text(), '次日 01:23:43');
     await screenshot('inputs');
-    await tap('#clear-start');
+    await tapAtBottom('#clear-start');
     assert.equal(await page.$('#finish-arrival'), null);
     assert.equal(await (await get('#route-finish-time')).text(), '01:23:45');
     assert.equal(await (await get('#finish-duration')).text(), '01:23:45');
@@ -187,7 +211,7 @@ const automator = require('miniprogram-automator');
     assert.deepEqual(await page.data('targetPickerValue'), [1, 23, 45]);
     assert.equal(await page.data('targetText'), '01:23:45');
     steps.push({ name: 'event-confirm-and-cancel', committed: [1, 23, 45], cancelledDraft: [9, 23, 45], scope: 'events; not actual popup' });
-    await tap('.keyboard-button');
+    await tapAtTop('.keyboard-button');
 
     // A zero target no longer wipes the card: the last valid numbers stay with an inline note.
     await select('#target-picker', [0, 0, 0]);
@@ -208,13 +232,13 @@ const automator = require('miniprogram-automator');
     assert.equal((await page.data('rows')).length, 0);
     steps.push({ name: 'invalid-inputs', cleared: ['empty custom', '12.', 'zero distance'], staleKept: ['zero target'] });
 
-    await tap('#distance-3');
-    await tap('#target-preset-14400');
+    await tapAtTop('#distance-3');
+    await tapAtBottom('#target-preset-14400');
     await select('#start-picker', [8, 0, 0]);
     assert.equal(await (await get('#finish-arrival')).text(), '12:00:00');
     assert.equal(await (await get('#route-finish-time')).text(), '12:00:00');
     assert.equal((await page.data('rows')).length, 10);
-    await tap('#open-splits');
+    await tapAtBottom('#open-splits');
     await waitForData('splitOpen', true);
     await page.waitFor(700);
     await tap('#split-kilometers');
@@ -238,17 +262,16 @@ const automator = require('miniprogram-automator');
     await page.waitFor(700);
     steps.push({ name: 'key-and-kilometer-tables-agree-on-finish', duration: '04:00:00', arrival: '12:00:00' });
 
-    await mini.pageScrollTo(100000);
-    await page.waitFor(500);
+    await scrollTo(100000);
+    await page.waitFor(300);
     const scrollTop = await page.scrollTop();
     assert.ok(scrollTop > 0, 'page scrolls');
     await screenshot('last-row');
     steps.push({ name: 'page-scroll', scrollTop, documentSize: size });
-    await mini.pageScrollTo(0);
-    await page.waitFor(700);
+    await scrollTo(0);
 
-    // The favorites entry lives on the result card, so the page must be back at the top first.
-    await tap('#open-favorites');
+    // The favorites entry sits in the action row below the card, so scroll to it before tapping.
+    await tapAtBottom('#open-favorites');
     await waitForData('favoritesOpen', true);
     await page.waitFor(700);
     assert.ok(await page.$('#save-favorite'), 'favorites sheet offers saving the current plan');
@@ -260,7 +283,8 @@ const automator = require('miniprogram-automator');
     steps.push({ name: 'favorites-sheet-open-close', favorites: (await page.data('favorites')).length });
     assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
     const result = { passed: true, environment, steps, exceptions,
-      pending: ['manual keyboard input', 'actual picker popup confirm/cancel/reopen', 'iPhone', 'Android', 'phone keyboard and lifecycle', 'packaged size'] };
+      pending: ['manual keyboard input', 'actual picker popup confirm/cancel/reopen', 'iPhone', 'Android', 'phone keyboard and lifecycle', 'packaged size',
+        'first-screen order and no-scroll layout at 320 and 390 (manual; this script does not scroll-check heights)'] };
     await fs.writeFile(path.join(output, 'results.json'), JSON.stringify(result, null, 2) + '\n');
     console.log(JSON.stringify(result, null, 2));
   } catch (error) {

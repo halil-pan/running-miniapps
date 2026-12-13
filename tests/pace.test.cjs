@@ -880,3 +880,66 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
   }
   assert.match(wxml, /id="stale-result"[^>]*>\{\{m\.showingLastResult\}\}/);
 });
+
+test('the first screen runs distance, mode, time and the main result, and nothing else', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  const firstScreen = ['class="distance-options"', 'id="mode-target"', 'id="target-duration-input"', 'id="result-card"'];
+  firstScreen.reduce((previous, marker) => {
+    const at = wxml.indexOf(marker);
+    assert.ok(at > previous, `${marker} comes after the control before it`);
+    return at;
+  }, -1);
+
+  // Every secondary block sinks below the result card: presets, route, splits entry, forecast,
+  // the four result actions and the training entry.
+  const card = wxml.indexOf('id="result-card"');
+  for (const marker of ['-preset-', 'class="route"', 'id="open-splits"', 'id="open-forecast"',
+    'id="copy-plan"', 'id="share-plan"', 'id="export-image"', 'id="open-favorites"', 'id="open-training"']) {
+    assert.equal(wxml.slice(0, card).includes(marker), false, `${marker} is not above the card`);
+    assert.ok(wxml.indexOf(marker) > card, `${marker} sinks below the card`);
+  }
+  // Inside the card the main number still comes before the range control and the actions row.
+  assert.ok(wxml.indexOf('class="result-readout"') < wxml.indexOf('class="pace-range"'));
+  assert.ok(wxml.indexOf('class="pace-range"') < wxml.indexOf('class="result-actions"'));
+});
+
+test('the main result carries a fixed prefix so a screenshot tells the two modes apart', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  assert.match(wxml, /class="result-prefix">\{\{mode === 'target' \? m\.averagePace : m\.estimatedFinish\}\}</);
+  // The prefix replaces the small label instead of repeating it.
+  assert.doesNotMatch(wxml, /result-label">\{\{mode === 'target' \? m\.averagePace : m\.finishTime\}\}/);
+  assert.equal(messagesFor('zh-CN').averagePace, '平均配速');
+  assert.equal(messagesFor('zh-CN').estimatedFinish, '预计完赛');
+  assert.equal(messagesFor('en').averagePace, 'Avg pace');
+  assert.equal(messagesFor('en').estimatedFinish, 'Est. finish');
+});
+
+test('the splits sheet repeats the pace range and changes it with the shared control', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  assert.equal(wxml.match(/bindtap="onPaceToleranceChange"/g).length, 1, 'one control, no copied handler');
+  assert.equal(wxml.match(/<template is="paceRangeOptions"/g).length, 2, 'the card and the sheet share it');
+  const sheet = wxml.slice(wxml.indexOf('id="splits-sheet"'), wxml.indexOf('id="favorites-sheet"'));
+  assert.match(sheet, /class="split-range"/);
+  assert.match(sheet, /\{\{m\.paceRange\}\}/);
+  assert.match(sheet, /prefix: 'sheet-'/);
+
+  // Changing the range from inside the sheet re-marks the rows without closing the sheet.
+  const { page } = loadCalculatorPage({}, {});
+  page.onDistanceChange(tapValue('index', 1));
+  page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [0, 10, 0] } });
+  page.onStrategyChange(tapValue('strategy', 'negative'));
+  page.onTimeChange({ ...tapValue('kind', 'delta'), detail: { value: [0, 50] } });
+  page.onOpenSplits();
+  assert.equal(page.data.splitOpen, true);
+  assert.equal(page.data.paceTolerance, 0);
+  assert.equal(page.data.rows.every(row => !row.outsidePaceRange), true, 'no range, no markers');
+  page.onPaceToleranceChange(tapValue('seconds', 3));
+  assert.equal(page.data.splitOpen, true, 'the sheet stays open');
+  assert.equal(page.data.paceTolerance, 3);
+  assert.equal(page.data.paceRangeText, '00:57 ~ 01:03');
+  assert.equal(page.data.rows.every(row => row.outsidePaceRange), true, 'rows follow the new range');
+  page.onPaceToleranceChange(tapValue('seconds', 5));
+  assert.equal(page.data.rows.every(row => !row.outsidePaceRange), true);
+  page.onPaceToleranceChange(tapValue('seconds', 0));
+  assert.equal(page.data.paceRangeText, '');
+});

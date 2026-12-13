@@ -1,3 +1,8 @@
+<template name="paceRangeOptions">
+  <view class="options pace-range-options" aria-role="radiogroup" aria-label="{{label}}">
+    <button wx:for="{{values}}" wx:key="*this" id="{{prefix}}pace-tolerance-{{item}}" class="choice numeric {{current === item ? 'selected' : ''}}" aria-pressed="{{current === item}}" hover-class="control-hover" data-seconds="{{item}}" bindtap="onPaceToleranceChange">±{{item}}</button>
+  </view>
+</template>
 <view class="wrapper locale-{{locale}}" style="--navigation-height: {{navigation.height}}px">
   <view class="home-nav" style="padding-top: {{navigation.top}}px; padding-right: {{navigation.right}}px">
     <text id="home-title" class="home-title" style="line-height: {{navigation.bar}}px">{{m.appTitle}}</text>
@@ -21,58 +26,6 @@
       </button>
     </view>
   </view>
-  <view wx:if="{{finishDuration}}" id="result-card" class="result">
-    <view class="result-light" aria-hidden="true"></view>
-    <view class="result-lanes" aria-hidden="true"></view>
-    <view class="result-content">
-      <text class="result-kicker">{{distanceOptions[distanceIndex]}} · {{finishDistance}} {{m.km}}</text>
-      <text class="result-label">{{mode === 'target' ? m.averagePace : m.finishTime}}</text>
-      <view class="result-readout">
-        <block wx:if="{{mode === 'target'}}">
-          <text id="pace" class="result-primary numeric {{paceText.length > 5 ? 'result-primary-long' : ''}}">{{paceText}}</text>
-          <text class="result-unit">{{m.perKm}}</text>
-        </block>
-        <text wx:else id="finish-duration" class="result-primary result-duration numeric">{{finishDuration}}</text>
-      </view>
-      <view class="result-metrics">
-        <view class="result-metric">
-          <block wx:if="{{mode === 'target'}}">
-            <text class="result-label">{{m.finishTime}}</text>
-            <text id="finish-duration" class="result-secondary numeric">{{finishDuration}}</text>
-          </block>
-          <block wx:else>
-            <text class="result-label">{{m.averagePace}}</text>
-            <view class="result-secondary"><text id="pace" class="numeric">{{paceText}}</text><text class="result-unit"> {{m.perKm}}</text></view>
-          </block>
-        </view>
-        <view wx:if="{{finishArrival}}" class="result-metric result-arrival">
-          <text class="result-label">{{m.estimatedFinish}}</text>
-          <text id="finish-arrival" class="result-secondary numeric">{{finishArrival}}</text>
-        </view>
-      </view>
-      <view class="pace-range">
-        <text class="result-label">{{m.paceRange}}</text>
-        <view class="options pace-range-options" aria-role="radiogroup" aria-label="{{m.paceRange}}">
-          <button wx:for="{{paceTolerances}}" wx:key="*this" id="pace-tolerance-{{item}}" class="choice numeric {{paceTolerance === item ? 'selected' : ''}}" aria-pressed="{{paceTolerance === item}}" hover-class="control-hover" data-seconds="{{item}}" bindtap="onPaceToleranceChange">±{{item}}</button>
-        </view>
-        <text wx:if="{{paceRangeText}}" id="pace-range" class="pace-range-value numeric">{{paceRangeText}} {{m.perKm}}</text>
-      </view>
-      <view class="result-actions">
-        <button id="copy-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onCopyPlan">
-          <view class="copy-icon" aria-hidden="true"></view>
-          <text>{{m.copyPlan}}</text>
-        </button>
-        <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share">{{m.sharePlan}}</button>
-        <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{m.exportImage}}</button>
-        <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites">{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</button>
-        <button wx:if="{{needsAlbumPermission}}" id="album-settings" class="choice result-action" hover-class="control-hover" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button>
-      </view>
-    </view>
-  </view>
-  <view wx:elif="{{emptyResult}}" id="result-empty" class="result result-empty">{{m.firstRunHint}}</view>
-  <view wx:elif="{{error}}" id="error" class="result result-error" aria-role="alert">{{error}}</view>
-  <view wx:if="{{error && finishDuration}}" id="result-input-error" class="result-notice result-notice-error" aria-role="alert">{{error}}</view>
-  <view wx:if="{{staleResult}}" id="stale-result" class="result-notice result-notice-stale" aria-role="status">{{m.showingLastResult}}</view>
 
   <view class="field">
     <view class="field-heading">
@@ -103,9 +56,6 @@
       </picker>
     </view>
     <text wx:if="{{targetInputError}}" id="target-duration-error" class="duration-error" aria-role="alert">{{m.durationInputError}}</text>
-    <view wx:if="{{targetPresets.length}}" class="options target-presets">
-      <button wx:for="{{targetPresets}}" wx:key="seconds" id="target-preset-{{item.seconds}}" class="choice numeric {{selectedTargetSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" data-kind="target" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
-    </view>
   </view>
   <view wx:else class="field">
     <view class="field-heading"><text class="label">{{m.pacePerKm}}</text><text class="meta">{{m.hms}}</text></view>
@@ -115,12 +65,42 @@
         <view class="picker-action"><text class="meta">{{m.adjust}}</text><view class="chevron" aria-hidden="true"></view></view>
       </view>
     </picker>
-    <view class="options pace-presets">
-      <button wx:for="{{pacePresets}}" wx:key="seconds" id="pace-preset-{{item.seconds}}" class="choice numeric {{selectedPaceSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" data-kind="pace" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
-    </view>
   </view>
 
-  <button id="open-forecast" class="text-button forecast-entry" hover-class="control-hover" bindtap="onOpenForecast">{{m.openForecast}}</button>
+  <view wx:if="{{finishDuration}}" id="result-card" class="result">
+    <view class="result-light" aria-hidden="true"></view>
+    <view class="result-lanes" aria-hidden="true"></view>
+    <view class="result-content">
+      <text class="result-prefix">{{mode === 'target' ? m.averagePace : m.estimatedFinish}}</text>
+      <view class="result-readout">
+        <block wx:if="{{mode === 'target'}}">
+          <text id="pace" class="result-primary numeric {{paceText.length > 5 ? 'result-primary-long' : ''}}">{{paceText}}</text>
+          <text class="result-unit">{{m.perKm}}</text>
+        </block>
+        <text wx:else id="finish-duration" class="result-primary result-duration numeric">{{finishDuration}}</text>
+      </view>
+      <view class="result-metrics">
+        <view class="result-metric">
+          <text class="result-label">{{mode === 'target' ? m.finishTime : m.averagePace}}</text>
+          <text wx:if="{{mode === 'target'}}" id="finish-duration" class="result-secondary numeric">{{finishDuration}}</text>
+          <view wx:else class="result-secondary"><text id="pace" class="numeric">{{paceText}}</text><text class="result-unit"> {{m.perKm}}</text></view>
+        </view>
+        <view wx:if="{{finishArrival}}" class="result-metric result-arrival">
+          <text class="result-label">{{m.estimatedArrival}}</text>
+          <text id="finish-arrival" class="result-secondary numeric">{{finishArrival}}</text>
+        </view>
+      </view>
+      <view class="pace-range">
+        <text class="result-label">{{m.paceRange}}</text>
+        <template is="paceRangeOptions" data="{{values: paceTolerances, current: paceTolerance, label: m.paceRange, prefix: ''}}" />
+        <text wx:if="{{paceRangeText}}" id="pace-range" class="pace-range-value numeric">{{paceRangeText}} {{m.perKm}}</text>
+      </view>
+    </view>
+  </view>
+  <view wx:elif="{{emptyResult}}" id="result-empty" class="result result-empty">{{m.firstRunHint}}</view>
+  <view wx:elif="{{error}}" id="error" class="result result-error" aria-role="alert">{{error}}</view>
+  <view wx:if="{{error && finishDuration}}" id="result-input-error" class="result-notice result-notice-error" aria-role="alert">{{error}}</view>
+  <view wx:if="{{staleResult}}" id="stale-result" class="result-notice result-notice-stale" aria-role="status">{{m.showingLastResult}}</view>
 
   <block wx:if="{{finishDuration}}">
     <view class="route">
@@ -154,6 +134,23 @@
       </view>
     </button>
   </block>
+
+  <button id="open-forecast" class="text-button forecast-entry" hover-class="control-hover" bindtap="onOpenForecast">{{m.openForecast}}</button>
+
+  <view wx:if="{{timePresets.length}}" class="options {{mode === 'target' ? 'target-presets' : 'pace-presets'}}">
+    <button wx:for="{{timePresets}}" wx:key="seconds" id="{{mode}}-preset-{{item.seconds}}" class="choice numeric {{selectedPresetSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" data-kind="{{mode}}" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
+  </view>
+
+  <view wx:if="{{finishDuration}}" class="result-actions">
+    <button id="copy-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onCopyPlan">
+      <view class="copy-icon" aria-hidden="true"></view>
+      <text>{{m.copyPlan}}</text>
+    </button>
+    <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share">{{m.sharePlan}}</button>
+    <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{m.exportImage}}</button>
+    <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites">{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</button>
+    <button wx:if="{{needsAlbumPermission}}" id="album-settings" class="choice result-action" hover-class="control-hover" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button>
+  </view>
 
   <view class="advanced {{advancedOpen ? 'advanced-open' : ''}}">
     <button id="advanced-toggle" class="advanced-head" hover-class="control-hover" bindtap="onToggleAdvanced">
@@ -205,6 +202,10 @@
     <view class="split-panel-head">
       <text class="section-title">{{m.splits}}</text>
       <button id="close-splits" class="text-button split-close" hover-class="control-hover" bindtap="onCloseSheet">{{m.close}}</button>
+    </view>
+    <view class="split-range">
+      <text class="meta">{{m.paceRange}}</text>
+      <template is="paceRangeOptions" data="{{values: paceTolerances, current: paceTolerance, label: m.paceRange, prefix: 'sheet-'}}" />
     </view>
     <view class="options split-options split-panel-options" aria-role="radiogroup" aria-label="{{m.splits}}">
       <button id="split-key" class="choice {{splitMode === 'key' ? 'selected' : ''}}" aria-pressed="{{splitMode === 'key'}}" hover-class="control-hover" data-split="key" bindtap="onSplitChange">{{m.keySplits}}</button>
