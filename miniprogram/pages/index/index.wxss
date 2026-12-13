@@ -136,6 +136,26 @@
   color: var(--error-ink);
   box-shadow: none;
 }
+.result-empty {
+  display: flex;
+  align-items: center;
+  min-height: 128rpx;
+  padding: 26rpx 28rpx;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--card-muted);
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+.result-notice {
+  display: block;
+  margin: -20rpx 0 24rpx;
+  padding: 0 6rpx;
+  font-size: 24rpx;
+  line-height: 1.35;
+}
+.result-notice-error { color: var(--error-ink); }
+.result-notice-stale { color: var(--muted); }
 .sticky-result {
   position: fixed;
   z-index: 4;
@@ -185,6 +205,7 @@
   line-height: 1.25;
 }
 .choice { border: 1px solid transparent; border-radius: 14rpx; background: var(--control); color: var(--ink); }
+.choice[disabled], .text-button[disabled] { opacity: .45; }
 .choice::after, .text-button::after { border: 0; }
 .action-icon {
   display: block;

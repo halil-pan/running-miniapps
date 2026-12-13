@@ -19,6 +19,18 @@ const DISTANCE_DEBOUNCE_MS = 180;
 const MAX_KILOMETER_ROWS = 300;
 const SPLIT_BATCH_SIZE = 50;
 const MAX_CHECKPOINT_QUERY_LENGTH = MAX_CHECKPOINTS * 6 - 1;
+// A first visit shows these inputs but no plan the user never picked.
+const emptySummary = {
+  paceText: '',
+  paceRangeText: '',
+  finishDuration: '',
+  finishArrival: '',
+  halfwayText: '',
+  finishDistance: '',
+  splitCountText: '',
+  isFullMarathon: false,
+  rows: []
+};
 const defaultPlan = {
   distanceIndex: 3,
   customDistance: '',
@@ -173,18 +185,24 @@ Page({
     checkpoints: [],
     splitLimitText: '',
     isFullMarathon: false,
-    rows: []
+    rows: [],
+    emptyResult: false,
+    staleResult: false
   },
   onLoad(query = {}) {
     this._planStorage = createPlanStorage(wx);
     const locale = getLocale(wx);
-    const state = pacePlanPatch(query) || this._planStorage.loadLastState() || defaultPlan;
+    const sharedPlan = pacePlanPatch(query);
+    const lastState = sharedPlan ? null : this._planStorage.loadLastState();
+    // Only a plan the user shared or saved may fill the result card on open.
+    this._firstRun = !sharedPlan && !lastState;
+    const state = sharedPlan || lastState || defaultPlan;
     this.updateCalculation({
       ...languagePatch(locale),
       ...restorePlanPatch(state),
       navigation: homeNavigation(),
       favorites: this._planStorage.loadFavorites()
-    });
+    }, { initial: true });
     this._onAppShow = ({ path, query: incoming = {} }) => {
       if (path !== pagePath) return;
       const plan = pacePlanPatch(incoming);
@@ -194,7 +212,7 @@ Page({
   },
   onShow() {
     const locale = getLocale(wx);
-    if (locale !== this.data.locale) this.updateCalculation(languagePatch(locale));
+    if (locale !== this.data.locale) this.updateCalculation(languagePatch(locale), { initial: true });
     wx.setNavigationBarTitle({ title: this.data.m.appTitle });
     wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] });
     if (this._showAppliedTarget) {
@@ -319,7 +337,7 @@ Page({
     this.setData({ advancedOpen: !this.data.advancedOpen });
   },
   onOpenSplits() {
-    if (!this.data.finishDuration || this.data.splitOpen) return;
+    if (!this.data.finishDuration || this.data.splitOpen || this.data.staleResult) return;
     this.setData({ splitOpen: true });
   },
   onOpenFavorites() {
@@ -438,7 +456,7 @@ Page({
     return { title, query };
   },
   onSaveFavorite() {
-    if (!this._result.ok) return;
+    if (!this._result?.ok || this.data.staleResult) return;
     const { m, locale, finishDuration } = this.data;
     const t = createTranslator(locale);
     if (this.data.favorites.length >= MAX_FAVORITES) {
@@ -605,6 +623,7 @@ Page({
     }
   },
   onCopyPlan() {
+    if (!this._result?.ok) return;
     const { locale, m } = this.data;
     const data = formatPacePlan(calculationInput(this.data), { t: createTranslator(locale) });
     if (!data) return;
@@ -616,7 +635,7 @@ Page({
     });
   },
   dismissKeyboard() { wx.hideKeyboard(); },
-  updateCalculation(patch = {}) {
+  updateCalculation(patch = {}, { initial = false } = {}) {
     clearTimeout(this._distanceTimer);
     this._distanceTimer = undefined;
     if (this._pendingDistance !== undefined) {
@@ -626,6 +645,9 @@ Page({
     if (patch.targetValue || patch.paceValue || patch.distanceIndex !== undefined || patch.customDistance !== undefined) {
       this._modeSource = undefined;
     }
+    // The first visit keeps showing hints until the user changes an input.
+    const firstRun = Boolean(this._firstRun) && initial;
+    if (!initial) this._firstRun = false;
     const state = Object.assign({}, this.data, patch);
     const t = createTranslator(state.locale);
     const input = calculationInput(state);
@@ -643,13 +665,31 @@ Page({
     const startSummary = startText ? t('startAt', { time: startText }) : state.m.noStart;
     const advancedSummary = state.mode === 'target' ? `${strategyLabel} · ${startSummary}` : startSummary;
     const result = calculate({ ...input, keySplits: splitMode === 'key' }, t);
-    this._result = result;
-    if (result.ok) this._planStorage.queueLastState(state);
-    else this._resultBottom = undefined;
     const keySplits = splitMode === 'key' || (splitMode === 'custom' && !result.customSplits);
     const { units: finishUnits } = parseDistance(input.distance);
     const finish = result.rows[result.rows.length - 1];
     const firstRows = result.rows.slice(0, SPLIT_BATCH_SIZE);
+    const summary = {
+      paceText: result.paceText,
+      paceRangeText: result.paceRangeText || '',
+      finishDuration: finish ? finish.time : '',
+      finishArrival: finish ? finish.finishTime : '',
+      halfwayText: result.halfway ? result.halfway.finishTime || result.halfway.time : '',
+      finishDistance: finish ? finish.km : '',
+      splitCountText: t('splitCount', { count: result.rows.length }),
+      isFullMarathon: Boolean(result.halfway),
+      rows: firstRows
+    };
+    // Keep the previous numbers when only a time or the split gap is wrong; a broken
+    // distance leaves nothing to show. Copy and export stay off while the view is stale.
+    const stale = !result.ok && !firstRun && Boolean(this._lastSummary) && !parseDistance(input.distance).error;
+    this._result = firstRun ? null : result;
+    if (result.ok && !firstRun) {
+      this._lastSummary = { ...summary };
+      this._planStorage.queueLastState(state);
+    } else {
+      this._resultBottom = undefined;
+    }
     this.setData(Object.assign({}, patch, {
       ...(patch.targetValue && { targetPickerValue: state.targetValue.slice(), targetDraft: targetText, targetInputError: false }),
       targetPresets: targetPresets[state.distanceIndex],
@@ -660,25 +700,19 @@ Page({
       paceInputText: formatDuration(paceSeconds),
       startText,
       advancedSummary,
-      splitCountText: t('splitCount', { count: result.rows.length }),
       deltaText: state.deltaValue.map(value => String(value).padStart(2, '0')).join(':'),
       strategyError: result.strategyError || '',
       error: result.error,
       checkpointError: state.checkpointErrorKey ? t(state.checkpointErrorKey, { max: MAX_CHECKPOINTS }) : '',
-      paceText: result.paceText,
-      paceRangeText: result.paceRangeText || '',
-      finishDuration: finish ? finish.time : '',
-      finishArrival: finish ? finish.finishTime : '',
-      ...(!result.ok && { showStickyResult: false }),
-      halfwayText: result.halfway ? result.halfway.finishTime || result.halfway.time : '',
-      finishDistance: finish ? finish.km : '',
+      ...(firstRun ? emptySummary : stale ? this._lastSummary : summary),
+      emptyResult: firstRun,
+      staleResult: stale,
+      ...((!result.ok || firstRun) && { showStickyResult: false }),
       keySplits,
       splitMode,
       checkpoints: state.checkpointUnits.map(units => ({ units, km: units / DISTANCE_SCALE, active: units < finishUnits })),
-      splitLimitText: splitLimited ? t('splitLimit', { max: MAX_KILOMETER_ROWS }) : '',
-      isFullMarathon: Boolean(result.halfway),
-      rows: firstRows
-    }), result.ok ? () => {
+      splitLimitText: splitLimited ? t('splitLimit', { max: MAX_KILOMETER_ROWS }) : ''
+    }), result.ok && !firstRun ? () => {
       this.measureResultBottom(result);
       if (firstRows.length < result.rows.length) this.appendSplitRows(result, firstRows.length);
     } : undefined);

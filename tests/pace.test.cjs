@@ -6,6 +6,7 @@ const { runInNewContext } = require('node:vm');
 const { calculate, formatPace, formatPacePlan, parseDistance } = require('../miniprogram/utils/pace');
 const { createPlanStorage } = require('../miniprogram/utils/storage');
 const { parseDurationInput } = require('../miniprogram/utils/duration-input');
+const { messagesFor } = require('../miniprogram/i18n/index');
 const run = (distance, targetValue, startValue = [8, 0, 0]) => calculate({ distance, targetValue, startValue });
 
 test('zero delta preserves the baseline pace, duration and split counts', () => {
@@ -290,7 +291,7 @@ test('copied short custom plan uses the selected pace and preserves the fraction
   assert.equal(formatPacePlan({ ...input, distance: '2.' }), '');
 });
 
-function loadCalculatorPage(query, wxOverrides) {
+function loadCalculatorPage(query, wxOverrides, { firstVisit = false } = {}) {
   const file = require.resolve('../miniprogram/pages/index/index.js');
   const timers = new Map();
   const viewCallbacks = [];
@@ -354,7 +355,10 @@ function loadCalculatorPage(query, wxOverrides) {
     while (viewCallbacks.length) viewCallbacks.shift()();
   };
   page.onLoad(query);
-  if (!query) {
+  // Unless a test drives the very first visit, the harness behaves like a user
+  // returning to a page that already rendered a plan.
+  if (page.data.emptyResult && !firstVisit) page.onStrategyChange(tapValue('strategy', 'even'));
+  if (!query && !firstVisit) {
     page.onDistanceChange({ currentTarget: { dataset: { index: 4 } } });
     page.onSplitChange({ currentTarget: { dataset: { split: 'kilometers' } } });
   }
@@ -769,4 +773,110 @@ test('sticky result tracks the measured card, clears on errors and uses animated
   assert.equal(page.data.showStickyResult, false);
   page.onPageScroll({ scrollTop: 400 });
   assert.equal(page.data.showStickyResult, false);
+});
+
+test('a first visit shows a hint instead of a plan the user never chose', () => {
+  const entries = new Map();
+  let copied = false;
+  const wx = {
+    getStorageSync: key => entries.get(key),
+    setStorageSync: (key, value) => entries.set(key, structuredClone(value)),
+    setClipboardData: () => { copied = true; }
+  };
+  const { page } = loadCalculatorPage({}, wx, { firstVisit: true });
+  assert.equal(page.data.emptyResult, true);
+  assert.equal(page.data.staleResult, false);
+  assert.equal(page.data.m.firstRunHint, '配速与分段会显示在这里');
+  assert.ok(Array.from(page.data.m.firstRunHint).length <= 12);
+  assert.equal(messagesFor('en').firstRunHint.length > 0, true);
+  for (const key of ['finishDuration', 'finishArrival', 'paceText', 'halfwayText', 'finishDistance']) {
+    assert.equal(page.data[key], '', key);
+  }
+  assert.equal(page.data.rows.length, 0);
+  assert.equal(page.data.targetDraft, '04:00:00', 'the editable target default stays visible');
+
+  // Nothing to copy, export, share or save before the user picks anything.
+  page.onCopyPlan();
+  assert.equal(copied, false);
+  page.onExportImage();
+  assert.equal(page.data.exportOpen, false);
+  page.onOpenSplits();
+  assert.equal(page.data.splitOpen, false);
+  const emptyShare = page.onShareAppMessage();
+  assert.equal(emptyShare.title, '马拉松配速计算器');
+  assert.equal(emptyShare.path, '/pages/index/index');
+  page.onHide();
+  assert.equal(entries.size, 0, 'an untouched first visit is not remembered as a plan');
+
+  // The first input change renders the result as usual.
+  page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [3, 30, 0] } });
+  assert.equal(page.data.emptyResult, false);
+  assert.equal(page.data.finishDuration, '03:30:00');
+  assert.equal(page.data.rows.length, 10);
+  assert.match(page.onShareTimeline().query, /seconds=12600/);
+  page.onHide();
+
+  // A saved plan or a shared link fills the card straight away.
+  const reopened = loadCalculatorPage({}, wx).page;
+  assert.equal(reopened.data.emptyResult, false);
+  assert.equal(reopened.data.finishDuration, '03:30:00');
+  const shared = Object.fromEntries(new URLSearchParams(reopened.onShareTimeline().query));
+  const restored = loadCalculatorPage(shared, wx).page;
+  assert.equal(restored.data.emptyResult, false);
+  assert.equal(restored.data.finishDuration, '03:30:00');
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  assert.match(wxml, /wx:elif="\{\{emptyResult\}\}"[^>]*>\{\{m\.firstRunHint\}\}/);
+});
+
+test('a mistyped input keeps the last result and only adds an inline note', () => {
+  let copied = '';
+  const { page } = loadCalculatorPage({}, {
+    setClipboardData: ({ data }) => { copied = data; }
+  });
+  assert.equal(page.data.finishDuration, '04:00:00');
+
+  // A half-typed target time stays next to its field and the result survives.
+  page.onDurationInput({ detail: { value: '03:7' } });
+  page.onDurationCommit();
+  assert.equal(page.data.finishDuration, '04:00:00');
+  assert.equal(page.data.targetInputError, true);
+  assert.equal(page.data.staleResult, false);
+  assert.equal(page.data.error, '');
+
+  // A calculation the inputs cannot satisfy keeps the previous numbers on screen.
+  page.onStrategyChange(tapValue('strategy', 'negative'));
+  page.onTimeChange({ ...tapValue('kind', 'delta'), detail: { value: [9, 0] } });
+  const lastRows = page.data.rows;
+  page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [0, 30, 0] } });
+  assert.ok(page.data.error);
+  assert.equal(page.data.staleResult, true);
+  assert.equal(page.data.finishDuration, '04:00:00');
+  assert.equal(page.data.paceText, '05:41');
+  assert.equal(page.data.finishArrival, '11:00:00');
+  assert.deepEqual(page.data.rows, lastRows);
+  page.onCopyPlan();
+  assert.equal(copied, '');
+  page.onExportImage();
+  assert.equal(page.data.exportOpen, false);
+  page.onOpenSplits();
+  assert.equal(page.data.splitOpen, false);
+
+  // Correcting the input clears the note and renders the new plan.
+  page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [2, 0, 0] } });
+  assert.equal(page.data.staleResult, false);
+  assert.equal(page.data.error, '');
+  assert.equal(page.data.finishDuration, '02:00:00');
+
+  // A distance that cannot be parsed still empties the result area.
+  page.onDistanceChange(tapValue('index', 4));
+  assert.equal(page.data.staleResult, false);
+  assert.equal(page.data.finishDuration, '');
+  assert.ok(page.data.error);
+  assert.equal(page.data.rows.length, 0);
+
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  for (const id of ['copy-plan', 'share-plan', 'export-image', 'open-splits', 'sticky-copy-plan']) {
+    assert.match(wxml, new RegExp(`id="${id}"[^>]*disabled="\\{\\{staleResult\\}\\}"`), id);
+  }
+  assert.match(wxml, /id="stale-result"[^>]*>\{\{m\.showingLastResult\}\}/);
 });

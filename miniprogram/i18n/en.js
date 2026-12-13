@@ -96,6 +96,8 @@ module.exports = {
   segmentPrefix: 'Split',
   outOfRange: 'Out of range',
   roundingNote: 'Times are rounded to the nearest second.',
+  firstRunHint: 'Your paces and splits appear here',
+  showingLastResult: 'Showing your last result',
   sourceDistance: 'Past race distance',
   sourceTime: 'Past race time',
   durationInputError: 'Enter a valid time, such as 50:00 or 3:49:34.',

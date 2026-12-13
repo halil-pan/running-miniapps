@@ -12,7 +12,7 @@
         <text class="sticky-label">{{finishArrival ? m.estimatedFinish : mode === 'target' ? m.finishTime : m.averagePacePerKm}}</text>
         <text id="sticky-secondary" class="sticky-value numeric">{{finishArrival || (mode === 'target' ? finishDuration : paceText)}}</text>
       </view>
-      <button id="sticky-copy-plan" class="choice sticky-action" hover-class="control-hover" aria-label="{{m.copyPlan}}" bindtap="onCopyPlan">
+      <button id="sticky-copy-plan" class="choice sticky-action" disabled="{{staleResult}}" hover-class="control-hover" aria-label="{{m.copyPlan}}" bindtap="onCopyPlan">
         <view class="copy-icon" aria-hidden="true"></view>
       </button>
       <button id="back-to-top" class="choice sticky-action" hover-class="control-hover" aria-label="{{m.backToTop}}" bindtap="onBackToTop">
@@ -58,18 +58,21 @@
         <text wx:if="{{paceRangeText}}" id="pace-range" class="pace-range-value numeric">{{paceRangeText}} {{m.perKm}}</text>
       </view>
       <view class="result-actions">
-        <button id="copy-plan" class="choice result-action" hover-class="control-hover" bindtap="onCopyPlan">
+        <button id="copy-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onCopyPlan">
           <view class="copy-icon" aria-hidden="true"></view>
           <text>{{m.copyPlan}}</text>
         </button>
-        <button id="share-plan" class="choice result-action" hover-class="control-hover" open-type="share">{{m.sharePlan}}</button>
-        <button id="export-image" class="choice result-action" hover-class="control-hover" bindtap="onExportImage">{{m.exportImage}}</button>
+        <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share">{{m.sharePlan}}</button>
+        <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{m.exportImage}}</button>
         <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites">{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</button>
         <button wx:if="{{needsAlbumPermission}}" id="album-settings" class="choice result-action" hover-class="control-hover" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button>
       </view>
     </view>
   </view>
+  <view wx:elif="{{emptyResult}}" id="result-empty" class="result result-empty">{{m.firstRunHint}}</view>
   <view wx:elif="{{error}}" id="error" class="result result-error" aria-role="alert">{{error}}</view>
+  <view wx:if="{{error && finishDuration}}" id="result-input-error" class="result-notice result-notice-error" aria-role="alert">{{error}}</view>
+  <view wx:if="{{staleResult}}" id="stale-result" class="result-notice result-notice-stale" aria-role="status">{{m.showingLastResult}}</view>
 
   <view class="field">
     <view class="field-heading">
@@ -143,7 +146,7 @@
         </view>
       </view>
     </view>
-    <button id="open-splits" class="choice split-entry" hover-class="control-hover" bindtap="onOpenSplits">
+    <button id="open-splits" class="choice split-entry" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onOpenSplits">
       <text>{{m.viewSplits}}</text>
       <view class="split-entry-action">
         <text class="meta">{{splitCountText}}</text>
@@ -249,7 +252,7 @@
       <text class="section-title">{{m.savedPlans}}</text>
       <button id="close-favorites" class="text-button split-close" hover-class="control-hover" bindtap="onCloseSheet">{{m.close}}</button>
     </view>
-    <button id="save-favorite" class="choice favorites-save" disabled="{{!finishDuration}}" hover-class="control-hover" bindtap="onSaveFavorite">
+    <button id="save-favorite" class="choice favorites-save" disabled="{{!finishDuration || staleResult}}" hover-class="control-hover" bindtap="onSaveFavorite">
       <image class="action-icon action-icon-light" src="/assets/kubai-line/bookmark-plus-light.svg" aria-hidden="true" />
       <image class="action-icon action-icon-dark" src="/assets/kubai-line/bookmark-plus-dark.svg" aria-hidden="true" />
       <text>{{m.saveCurrent}}</text>

@@ -55,20 +55,39 @@ const automator = require('miniprogram-automator');
       return elements.at(-1).text();
     };
     const initial = await page.data();
+    // Storage was cleared above, so this is a first visit: inputs keep their defaults
+    // but the result card stays empty until the user changes an input.
     assert.equal(initial.distanceIndex, 3);
     assert.equal(initial.mode, 'target');
     assert.deepEqual(initial.targetValue, [4, 0, 0]);
     assert.deepEqual(initial.startValue, [7, 0, 0]);
-    assert.equal(initial.paceText, '05:41');
-    assert.deepEqual(initial.rows.map(row => row.km), ['5', '10', '15', '20', '21.0975', '25', '30', '35', '40', '42.195']);
-    assert.equal(initial.rows.at(-1).time, '04:00:00');
+    assert.equal(initial.emptyResult, true);
+    assert.equal(initial.staleResult, false);
+    assert.equal(initial.paceText, '');
+    assert.equal(initial.finishDuration, '');
+    assert.equal((await page.data('rows')).length, 0);
+    assert.equal(await (await get('#result-empty')).text(), '配速与分段会显示在这里');
+    assert.equal(await page.$('#pace'), null, 'a first visit has no result card');
+    assert.equal(await page.$('#copy-plan'), null, 'a first visit has nothing to copy');
+    assert.equal(await page.$('#open-splits'), null, 'a first visit has no splits entry');
+    steps.push({ name: 'first-visit-hint', hint: '配速与分段会显示在这里', rows: 0 });
+    await mini.pageScrollTo(0);
+    await screenshot('first-visit');
+
+    // The first input change renders the default plan that the rest of the run expects.
+    await select('#target-picker', [4, 0, 0]);
+    const restored = await page.data();
+    assert.equal(restored.emptyResult, false);
+    assert.equal(restored.paceText, '05:41');
+    assert.deepEqual(restored.rows.map(row => row.km), ['5', '10', '15', '20', '21.0975', '25', '30', '35', '40', '42.195']);
+    assert.equal(restored.rows.at(-1).time, '04:00:00');
     assert.equal(await (await get('#pace')).text(), '05:41');
     assert.equal(await (await get('#finish-duration')).text(), '04:00:00');
     assert.equal(await (await get('#copy-plan')).text(), '复制配速计划');
     assert.equal(await (await get('#finish-arrival')).text(), '11:00:00');
     assert.equal(await (await get('#halfway-time')).text(), '09:00:00');
     assert.equal(await (await get('#route-finish-time')).text(), '11:00:00');
-    steps.push({ name: 'initial-full-marathon-with-start', target: initial.targetText, start: initial.startText, checkpoints: initial.rows.length });
+    steps.push({ name: 'initial-full-marathon-with-start', target: restored.targetText, start: restored.startText, checkpoints: restored.rows.length });
     await mini.pageScrollTo(0);
     await screenshot('home');
 
@@ -170,18 +189,24 @@ const automator = require('miniprogram-automator');
     steps.push({ name: 'event-confirm-and-cancel', committed: [1, 23, 45], cancelledDraft: [9, 23, 45], scope: 'events; not actual popup' });
     await tap('.keyboard-button');
 
+    // A zero target no longer wipes the card: the last valid numbers stay with an inline note.
     await select('#target-picker', [0, 0, 0]);
     assert.ok(await page.data('error'));
-    assert.equal((await page.data('rows')).length, 0, 'zero target clears stale rows');
-    assert.equal(await page.$('#copy-plan'), null, 'invalid result has no copy action');
-    assert.equal(await page.$('#open-splits'), null, 'invalid result has no splits entry');
-    await screenshot('invalid');
+    assert.equal(await page.data('staleResult'), true);
+    assert.ok((await page.data('rows')).length > 0, 'a stale view keeps the last rows');
+    assert.equal(await (await get('#stale-result')).text(), '显示上一次结果');
+    assert.ok(await page.$('#copy-plan'), 'a stale view keeps the copy action visible');
+    assert.ok(await page.$('#open-splits'), 'a stale view keeps the splits entry visible');
+    await screenshot('invalid-target');
     await select('#target-picker', [1, 23, 45]);
+    assert.equal(await page.data('staleResult'), false);
+    // A distance that cannot be parsed still empties the result area.
     await (await get('#custom-distance')).input('0');
     await page.waitFor(() => page.data('customDistance').then(v => v === '0'));
     assert.ok(await page.data('error'));
+    assert.equal(await page.data('staleResult'), false);
     assert.equal((await page.data('rows')).length, 0);
-    steps.push({ name: 'invalid-inputs-clear-results', checked: ['empty custom', '12.', 'zero target', 'zero distance'] });
+    steps.push({ name: 'invalid-inputs', cleared: ['empty custom', '12.', 'zero distance'], staleKept: ['zero target'] });
 
     await tap('#distance-3');
     await tap('#target-preset-14400');

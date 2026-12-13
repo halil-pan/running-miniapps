@@ -72,6 +72,8 @@ module.exports = {
   segmentPrefix: '本段',
   outOfRange: '越界',
   roundingNote: '时间四舍五入到秒。',
+  firstRunHint: '配速与分段会显示在这里',
+  showingLastResult: '显示上一次结果',
   sourceDistance: '已有成绩距离',
   sourceTime: '已有成绩用时',
   durationInputError: '请输入有效用时，如 50:00 或 3:49:34',
