@@ -130,7 +130,18 @@ const automator = require('miniprogram-automator');
     await page.waitFor(700);
     steps.push({ name: 'splits-sheet-open-close-and-pace-range', rows: 10, tolerance: 3 });
 
-    await tapAtBottom('#target-preset-12600');
+    await scrollTo(100000);
+    // The caption names the entry the presets belong to, and hugs the row below it instead of
+    // reading as part of the forecast entry above.
+    const presetLabel = await get('#preset-label');
+    const labelBox = await presetLabel.offset();
+    const labelHeight = Number((await presetLabel.size()).height);
+    const presetRow = await (await get('.target-presets')).offset();
+    assert.equal(await presetLabel.text(), '常用目标用时');
+    assert.ok(presetRow.top - (labelBox.top + labelHeight) < 20, 'the caption sits on its own row');
+    assert.ok(presetRow.top - (labelBox.top + labelHeight) >= 0, 'the caption is above its row');
+    await screenshot('presets-target');
+    await tap('#target-preset-12600');
     assert.equal(await page.data('targetText'), '03:30:00');
     await tap('#target-preset-14400');
     assert.equal(await page.data('targetText'), '04:00:00');
@@ -164,6 +175,10 @@ const automator = require('miniprogram-automator');
     await tapAtTop('#mode-pace');
     assert.equal(await page.data('mode'), 'pace');
     assert.equal((await page.$$('.target-presets')).length, 0);
+    await scrollTo(100000);
+    assert.equal(await (await get('#preset-label')).text(), '常用配速', 'the caption follows the mode');
+    await screenshot('presets-pace');
+    await scrollTo(0);
     await select('#pace-picker', [0, 6, 0]);
     assert.equal(await (await get('#finish-duration')).text(), '01:14:04');
     await tapAtTop('#distance-2');
@@ -223,6 +238,16 @@ const automator = require('miniprogram-automator');
     assert.equal(await (await get('#stale-result')).text(), '显示上一次结果');
     assert.ok(await page.$('#copy-plan'), 'a stale view keeps the copy action visible');
     assert.ok(await page.$('#open-splits'), 'a stale view keeps the splits entry visible');
+    // The stale note now labels the card it describes, and the message follows the entry that
+    // produced it instead of sitting about 500px below it.
+    assert.ok(await (await get('#result-card')).$('#stale-result'), 'the stale note is on the card');
+    assert.equal(await (await get('#target-input-error')).text(), '目标用时须在 00:00:01～23:59:59 之间');
+    assert.equal(await page.$('#result-input-error'), null, 'no notice under the card');
+    assert.equal(await page.$('#error'), null, 'no red box in the result slot');
+    const targetEntry = await (await get('#target-duration-input')).offset();
+    const targetError = await (await get('#target-input-error')).offset();
+    assert.ok(targetError.top > targetEntry.top && targetError.top - targetEntry.top < 80,
+      'the message follows the target entry');
     await screenshot('invalid-target');
     await select('#target-picker', [1, 23, 45]);
     assert.equal(await page.data('staleResult'), false);
@@ -230,6 +255,8 @@ const automator = require('miniprogram-automator');
     await (await get('#custom-distance')).input('0');
     await page.waitFor(() => page.data('customDistance').then(v => v === '0'));
     assert.ok(await page.data('error'));
+    assert.ok(await page.$('#distance-error'), 'the distance message follows the custom distance field');
+    await screenshot('invalid-distance');
     assert.equal(await page.data('staleResult'), false);
     assert.equal((await page.data('rows')).length, 0);
     steps.push({ name: 'invalid-inputs', cleared: ['empty custom', '12.', 'zero distance'], staleKept: ['zero target'] });
@@ -278,11 +305,20 @@ const automator = require('miniprogram-automator');
     await page.waitFor(700);
     assert.ok(await page.$('#save-favorite'), 'favorites sheet offers saving the current plan');
     assert.ok(await page.$('#close-favorites'));
+    // Title left, count centred, close right: three columns, not one clump.
+    const titleBox = await (await get('.favorites-panel-head .section-title')).offset();
+    const countBox = await (await get('#favorites-count')).offset();
+    const closeBox = await (await get('#close-favorites')).offset();
+    const countWidth = Number((await (await get('#favorites-count')).size()).width);
+    const headGaps = { titleToCount: Math.round(countBox.left - titleBox.left),
+      countToClose: Math.round(closeBox.left - (countBox.left + countWidth)) };
+    assert.ok(headGaps.titleToCount > 40, 'the count clears the title');
+    assert.ok(headGaps.countToClose > 40, 'the close clears the count');
     await screenshot('favorites-sheet');
     await tap('#close-favorites');
     await waitForData('favoritesOpen', false);
     await page.waitFor(700);
-    steps.push({ name: 'favorites-sheet-open-close', favorites: (await page.data('favorites')).length });
+    steps.push({ name: 'favorites-sheet-open-close', favorites: (await page.data('favorites')).length, headGaps });
     assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
     const result = { passed: true, environment, steps, exceptions,
       pending: ['manual keyboard input', 'actual picker popup confirm/cancel/reopen', 'iPhone', 'Android', 'phone keyboard and lifecycle', 'packaged size',

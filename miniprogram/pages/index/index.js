@@ -85,6 +85,20 @@ function planAt({ rows, startValue, nowMs, t }) {
   };
 }
 
+// calculate() reports one message for the whole plan, and the result card sits far below the
+// entries. The page keeps the message next to the entry that produced it, so it names that
+// entry here: the distance, the time entry in play, the half-time gap, or the start clock.
+function errorEntry(state, result, distanceError) {
+  if (result.ok) return '';
+  if (distanceError) return 'distance';
+  if (secondsFromTime(state.mode === 'pace' ? state.paceValue : state.targetValue) === null) return state.mode;
+  if (result.strategyError) return 'delta';
+  if (state.startValue && secondsFromTime(state.startValue) === null) return 'start';
+  // A finish time past 23:59:59 comes from the distance and the time together; the time entry
+  // is the one the user can still change on the spot.
+  return state.mode;
+}
+
 function homeNavigation() {
   const { statusBarHeight = 0, windowWidth = 0 } = wx.getWindowInfo?.() || {};
   const menu = wx.getMenuButtonBoundingClientRect?.();
@@ -203,6 +217,7 @@ Page({
     startInputError: false,
     startText: '',
     error: '',
+    errorField: '',
     paceText: '',
     paceTolerances: PACE_TOLERANCES,
     paceRangeText: '',
@@ -732,6 +747,7 @@ Page({
     const startSummary = startText ? t('startAt', { time: startText }) : state.m.noStart;
     const advancedSummary = state.mode === 'target' ? `${strategyLabel} · ${startSummary}` : startSummary;
     const result = calculate({ ...input, keySplits: splitMode === 'key' }, t);
+    const distanceError = parseDistance(input.distance).error;
     const keySplits = splitMode === 'key' || (splitMode === 'custom' && !result.customSplits);
     const { units: finishUnits } = parseDistance(input.distance);
     const finish = result.rows[result.rows.length - 1];
@@ -749,7 +765,7 @@ Page({
     };
     // A wrong time or gap keeps the last numbers and turns copy, share and export off; a broken
     // distance leaves nothing to show.
-    const stale = !result.ok && !firstRun && Boolean(this._lastSummary) && !parseDistance(input.distance).error;
+    const stale = !result.ok && !firstRun && Boolean(this._lastSummary) && !distanceError;
     this._result = firstRun ? null : result;
     if (result.ok && !firstRun) {
       this._lastSummary = { ...summary };
@@ -778,6 +794,7 @@ Page({
       deltaText: state.deltaValue.map(value => String(value).padStart(2, '0')).join(':'),
       strategyError: result.strategyError || '',
       error: result.error,
+      errorField: errorEntry(state, result, distanceError),
       checkpointError: state.checkpointErrorKey ? t(state.checkpointErrorKey, { max: MAX_CHECKPOINTS }) : '',
       ...(firstRun ? emptySummary : stale ? this._lastSummary : summary),
       // Rows or labels may change while the sheet is open; the clock reading never does.

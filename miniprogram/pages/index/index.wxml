@@ -45,6 +45,7 @@
       <button wx:for="{{distanceOptions}}" wx:key="*this" id="distance-{{index}}" class="choice {{distanceIndex === index ? 'selected' : ''}}" aria-pressed="{{distanceIndex === index}}" hover-class="control-hover" data-index="{{index}}" bindtap="onDistanceChange">{{item}}</button>
     </view>
     <input wx:if="{{distanceIndex === 4}}" id="custom-distance" class="input" type="digit" value="{{customDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="input-placeholder" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
+    <text wx:if="{{errorField === 'distance'}}" id="distance-error" class="duration-error" aria-role="alert">{{error}}</text>
     <view wx:if="{{distanceIndex === 4}}" class="custom-detail">
       <text class="meta">{{m.distanceHint}}</text>
       <button class="text-button keyboard-button" hover-class="control-hover" bindtap="dismissKeyboard">{{m.hideKeyboard}}</button>
@@ -59,16 +60,19 @@
   <view wx:if="{{mode === 'target'}}" class="field">
     <view class="field-heading"><text class="label">{{m.targetTime}}</text></view>
     <template is="timeEntry" data="{{kind: 'target', draft: targetDraft, placeholder: '03:49:34', label: m.targetTime, value: targetPickerValue, ranges: timeRanges, error: targetInputError, m: m}}" />
+    <text wx:if="{{errorField === 'target'}}" id="target-input-error" class="duration-error" aria-role="alert">{{error}}</text>
   </view>
   <view wx:else class="field">
     <view class="field-heading"><text class="label">{{m.pacePerKm}}</text></view>
     <template is="timeEntry" data="{{kind: 'pace', draft: paceDraft, placeholder: '05:30', label: m.pacePerKm, value: pacePickerValue, ranges: timeRanges, error: paceInputError, m: m}}" />
+    <text wx:if="{{errorField === 'pace'}}" id="pace-input-error" class="duration-error" aria-role="alert">{{error}}</text>
   </view>
 
   <view wx:if="{{finishDuration}}" id="result-card" class="result">
     <view class="result-light" aria-hidden="true"></view>
     <view class="result-lanes" aria-hidden="true"></view>
     <view class="result-content">
+      <text wx:if="{{staleResult}}" id="stale-result" class="result-stale" aria-role="status">{{m.showingLastResult}}</text>
       <text class="result-prefix">{{mode === 'target' ? m.averagePace : m.estimatedFinish}}</text>
       <view class="result-readout">
         <block wx:if="{{mode === 'target'}}">
@@ -96,9 +100,6 @@
     </view>
   </view>
   <view wx:elif="{{emptyResult}}" id="result-empty" class="result result-empty">{{m.firstRunHint}}</view>
-  <view wx:elif="{{error}}" id="error" class="result result-error" aria-role="alert">{{error}}</view>
-  <view wx:if="{{error && finishDuration}}" id="result-input-error" class="result-notice result-notice-error" aria-role="alert">{{error}}</view>
-  <view wx:if="{{staleResult}}" id="stale-result" class="result-notice result-notice-stale" aria-role="status">{{m.showingLastResult}}</view>
 
   <block wx:if="{{finishDuration}}">
     <view class="route">
@@ -135,6 +136,7 @@
 
   <button id="open-forecast" class="text-button forecast-entry" hover-class="control-hover" bindtap="onOpenForecast">{{m.openForecast}}</button>
 
+  <text wx:if="{{timePresets.length}}" id="preset-label" class="meta preset-label">{{mode === 'target' ? m.presetTargetLabel : m.presetPaceLabel}}</text>
   <view wx:if="{{timePresets.length}}" class="options {{mode === 'target' ? 'target-presets' : 'pace-presets'}}">
     <button wx:for="{{timePresets}}" wx:key="seconds" id="{{mode}}-preset-{{item.seconds}}" class="choice numeric {{selectedPresetSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" data-kind="{{mode}}" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
   </view>
@@ -156,6 +158,7 @@
       <text class="advanced-summary">{{advancedSummary}}</text>
       <view class="chevron advanced-chevron" aria-hidden="true"></view>
     </button>
+    <text wx:if="{{strategyError && !advancedOpen}}" id="advanced-error" class="duration-error advanced-error" aria-role="alert">{{strategyError}}</text>
     <view wx:if="{{advancedOpen}}" id="advanced-body" class="advanced-body">
       <view wx:if="{{mode === 'target'}}" class="field advanced-field">
         <view class="field-heading">
@@ -173,7 +176,7 @@
               <view class="duration-picker"><view class="chevron" aria-hidden="true"></view></view>
             </view>
           </picker>
-          <view wx:if="{{strategyError}}" class="strategy-error" aria-role="alert">{{strategyError}}</view>
+          <view wx:if="{{strategyError}}" id="delta-error" class="strategy-error" aria-role="alert">{{strategyError}}</view>
         </block>
       </view>
       <view class="field-heading advanced-heading">
@@ -185,6 +188,7 @@
         </button>
       </view>
       <template is="timeEntry" data="{{kind: 'start', draft: startDraft, placeholder: '07:00', label: m.startTime, value: startPickerValue, ranges: timeRanges, error: startInputError, m: m}}" />
+      <text wx:if="{{errorField === 'start'}}" id="start-input-error" class="duration-error" aria-role="alert">{{error}}</text>
     </view>
   </view>
 

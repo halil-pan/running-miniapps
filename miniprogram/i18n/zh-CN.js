@@ -23,6 +23,8 @@ module.exports = {
   pacePerKm: '每公里配速',
   ms: '分 : 秒',
   openForecast: '用已有成绩估算',
+  presetTargetLabel: '常用目标用时',
+  presetPaceLabel: '常用配速',
   strategy: '配速策略',
   advanced: '高级设置',
   noStart: '未设起跑时刻',

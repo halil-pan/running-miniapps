@@ -47,6 +47,8 @@ module.exports = {
   pacePerKm: 'Pace per km',
   ms: 'min : sec',
   openForecast: 'Predict from a past race',
+  presetTargetLabel: 'Common target times',
+  presetPaceLabel: 'Common paces',
   strategy: 'Pacing strategy',
   advanced: 'Advanced',
   noStart: 'No start time',

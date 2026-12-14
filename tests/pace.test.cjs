@@ -1078,6 +1078,8 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
   page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [0, 30, 0] } });
   assert.ok(page.data.error);
   assert.equal(page.data.staleResult, true);
+  // The gap, not the target, is the entry that cannot be honoured any more.
+  assert.equal(page.data.errorField, 'delta');
   assert.equal(page.data.finishDuration, '04:00:00');
   assert.equal(page.data.paceText, '05:41');
   assert.equal(page.data.finishArrival, '11:00:00');
@@ -1090,23 +1092,77 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
   assert.equal(page.data.splitOpen, false);
 
   // Correcting the input clears the note and renders the new plan.
+  page.onStrategyChange(tapValue('strategy', 'even'));
+  page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [0, 0, 0] } });
+  assert.equal(page.data.staleResult, true);
+  // A target outside 00:00:01～23:59:59 belongs to the target entry, not to the card below it.
+  assert.equal(page.data.errorField, 'target');
+  assert.equal(page.data.error, messagesFor('zh-CN').invalidTarget);
   page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [2, 0, 0] } });
   assert.equal(page.data.staleResult, false);
   assert.equal(page.data.error, '');
+  assert.equal(page.data.errorField, '');
   assert.equal(page.data.finishDuration, '02:00:00');
 
-  // A distance that cannot be parsed still empties the result area.
+  // A distance that cannot be parsed still empties the result area, and the message follows the
+  // custom distance field it came from.
   page.onDistanceChange(tapValue('index', 4));
   assert.equal(page.data.staleResult, false);
   assert.equal(page.data.finishDuration, '');
   assert.ok(page.data.error);
+  assert.equal(page.data.errorField, 'distance');
   assert.equal(page.data.rows.length, 0);
 
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
   for (const id of ['copy-plan', 'share-plan', 'export-image', 'open-splits', 'sticky-copy-plan']) {
     assert.match(wxml, new RegExp(`id="${id}"[^>]*disabled="\\{\\{staleResult\\}\\}"`), id);
   }
-  assert.match(wxml, /id="stale-result"[^>]*>\{\{m\.showingLastResult\}\}/);
+  // The stale note labels the card; the message sits under the entry that produced it.
+  const card = wxml.slice(wxml.indexOf('id="result-card"'), wxml.indexOf('id="result-empty"'));
+  assert.match(card, /id="stale-result"[^>]*>\{\{m\.showingLastResult\}\}/);
+  for (const [field, id] of [['distance', 'distance-error'], ['target', 'target-input-error'],
+    ['pace', 'pace-input-error'], ['start', 'start-input-error']]) {
+    assert.match(wxml, new RegExp(`wx:if="\\{\\{errorField === '${field}'\\}\\}" id="${id}" class="duration-error" aria-role="alert"`), id);
+  }
+  assert.match(wxml, /id="delta-error" class="strategy-error" aria-role="alert"/);
+  assert.match(wxml, /wx:if="\{\{strategyError && !advancedOpen\}\}"[^>]*id="advanced-error"/,
+    'a collapsed gap hides its picker but not the reason the card is stale');
+  assert.doesNotMatch(wxml, /id="result-input-error"|id="error"|class="result result-error"/, 'no notice below the card');
+});
+
+test('the favorites header lines up title, count and close as three columns', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  const head = wxml.slice(wxml.indexOf('class="favorites-panel-head"'), wxml.indexOf('id="save-favorite"'));
+  ['{{m.savedPlans}}', 'id="favorites-count"', 'id="close-favorites"'].reduce((previous, marker) => {
+    const at = head.indexOf(marker);
+    assert.ok(at > previous, `${marker} comes after the item before it`);
+    return at;
+  }, -1);
+
+  const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
+  // The count is a plain flex item now: an auto margin used to push it against the close button.
+  assert.doesNotMatch(wxss, /\.favorites-count \{[^}]*margin/, 'no auto margin glues the count to the close');
+  assert.match(wxss, /\.split-panel-head, \.favorites-panel-head \{[^}]*justify-content: space-between/,
+    'both sheet headers share one set of flex rules');
+  assert.match(wxss, /\.split-close \{ min-height: 44px; justify-content: flex-end;/);
+});
+
+test('the preset row is captioned with the entry it belongs to', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  assert.match(wxml, /<text wx:if="\{\{timePresets.length\}\}" id="preset-label" class="meta preset-label">\{\{mode === 'target' \? m\.presetTargetLabel : m\.presetPaceLabel\}\}<\/text>/);
+  const label = wxml.indexOf('id="preset-label"');
+  // The caption stays with the row below the card: #21's first-screen order is untouched.
+  assert.ok(label > wxml.indexOf('id="open-forecast"'), 'the caption is not above the forecast entry');
+  assert.ok(label > wxml.indexOf('id="result-card"'), 'the caption is not back in the first screen');
+  assert.ok(label < wxml.indexOf('class="options {{mode'), 'the caption sits directly above its row');
+
+  const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
+  assert.match(wxss, /\.preset-label \{ display: block; margin-top: 24rpx; \}/);
+  assert.match(wxss, /\.target-presets, \.pace-presets \{ margin-top: 6rpx; \}/, 'the row closes up to its caption');
+  assert.equal(messagesFor('zh-CN').presetTargetLabel, '常用目标用时');
+  assert.equal(messagesFor('zh-CN').presetPaceLabel, '常用配速');
+  assert.equal(messagesFor('en').presetTargetLabel, 'Common target times');
+  assert.equal(messagesFor('en').presetPaceLabel, 'Common paces');
 });
 
 test('the first screen runs distance, mode, time and the main result, and nothing else', () => {
