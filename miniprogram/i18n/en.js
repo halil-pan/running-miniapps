@@ -68,7 +68,6 @@ module.exports = {
   sharePlan: 'Share plan',
   backToTop: 'Back to top',
   exportImage: 'Create image',
-  exportImageWithAd: 'Create image · watch ad',
   enableAlbum: 'Allow photo access',
   savedPlans: 'Saved plans',
   saved: 'Saved',

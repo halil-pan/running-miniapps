@@ -147,7 +147,7 @@
       <text>{{m.copyPlan}}</text>
     </button>
     <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share">{{m.sharePlan}}</button>
-    <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{exportNeedsAd ? m.exportImageWithAd : m.exportImage}}</button>
+    <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{m.exportImage}}</button>
     <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites">{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</button>
     <button wx:if="{{needsAlbumPermission}}" id="album-settings" class="choice result-action" hover-class="control-hover" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button>
   </view>

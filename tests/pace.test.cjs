@@ -767,23 +767,20 @@ test('one rewarded video unlocks the selected image and closing early cancels th
   assert.equal(destroyed, true);
 });
 
-test('the export entry carries the ad condition before the sheet opens', () => {
+test('the export entry always says the same thing and the ad condition stays inside the sheet', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
   const entry = wxml.slice(wxml.indexOf('<button id="export-image"'), wxml.indexOf('</button>', wxml.indexOf('<button id="export-image"')));
-  assert.match(entry, /\{\{exportNeedsAd \? m\.exportImageWithAd : m\.exportImage\}\}/);
+  assert.match(entry, /\{\{m\.exportImage\}\}/, 'the card button never mentions the ad');
+  assert.doesNotMatch(entry, /exportNeedsAd/, 'the card button does not switch on the ad');
   assert.match(wxml, /id="export-ad-note"/, 'the sheet keeps its own reminder');
-  assert.match(wxml, /id="generate-image"[^>]*>\{\{exportNeedsAd \? m\.watchExportAd : m\.exportImage\}\}/);
+  assert.match(wxml, /id="generate-image"[^>]*>\{\{exportNeedsAd \? m\.watchExportAd : m\.exportImage\}\}/, 'the sheet still switches on the ad');
 
-  // Both languages say the same thing before and inside the sheet.
+  // The shortened label left no copy behind in either language.
   for (const locale of ['zh-CN', 'en']) {
-    const m = messagesFor(locale);
-    assert.notEqual(m.exportImageWithAd, m.exportImage, locale);
-    assert.ok(m.exportImageWithAd.length > m.exportImage.length, locale);
+    assert.equal(messagesFor(locale).exportImageWithAd, undefined, locale);
   }
-  assert.equal(messagesFor('zh-CN').exportImageWithAd, '导出图片 · 看广告');
-  assert.equal(messagesFor('en').exportImageWithAd, 'Create image · watch ad');
 
-  // The ad object is created with the page, so the card knows before the sheet is opened.
+  // The ad object is created with the page so the sheet can report the condition as soon as it opens.
   const video = { onClose() {}, offClose() {}, onError() {}, offError() {}, destroy() {} };
   const withAd = loadCalculatorPage({}, { createRewardedVideoAd: () => video }).page;
   assert.equal(withAd.data.exportNeedsAd, true);

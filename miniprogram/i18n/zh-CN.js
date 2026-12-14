@@ -44,7 +44,6 @@ module.exports = {
   sharePlan: '分享计划',
   backToTop: '回到顶部',
   exportImage: '生成图片',
-  exportImageWithAd: '导出图片 · 看广告',
   enableAlbum: '开启相册权限',
   savedPlans: '收藏计划',
   saved: '收藏',
