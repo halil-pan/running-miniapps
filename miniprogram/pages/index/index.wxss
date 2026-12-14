@@ -336,7 +336,7 @@
 .advanced-field { margin-bottom: 0; }
 .advanced-label { font-size: 26rpx; }
 .secondary-button { color: var(--muted); padding-left: 14rpx; }
-.advanced-error { padding: 0 22rpx 18rpx; }
+.advanced-error { padding: 0 22rpx 18rpx 12rpx; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 8rpx; margin: 21rpx 0 28rpx; }
 .result-action {
   width: auto;
@@ -378,7 +378,7 @@
 .clear-start { width: auto; flex-shrink: 0; white-space: nowrap; }
 .delta-value { display: flex; align-items: center; }
 .strategy-options .choice { flex: 1; min-width: 0; padding: 8rpx 6rpx; overflow-wrap: anywhere; }
-.strategy-error { margin-top: 8rpx; color: var(--error-ink); font-size: 22rpx; }
+.strategy-error { font-size: 22rpx; }
 
 .favorite-row {
   display: flex;

@@ -63,7 +63,7 @@ page {
     --card-number-shadow: 0 0 48rpx rgba(81, 187, 246, .15);
     --card-button: #1c2d3c;
     --card-button-ink: #f2f7fa;
-    --error-ink: #fecaca;
+    --error-ink: #fda4af;
     --error-edge: #664251;
     --error-bg: #3a2028;
   }
@@ -112,4 +112,10 @@ button, input { font-family: var(--font-sans); }
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
 }
-.duration-error { display: block; margin-top: 8rpx; color: var(--error-ink); }
+.duration-error, .strategy-error {
+  display: block;
+  margin-top: 8rpx;
+  padding-inline-start: 12rpx;
+  box-shadow: inset 3px 0 0 var(--error-ink);
+  color: var(--error-ink);
+}
