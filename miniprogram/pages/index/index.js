@@ -19,6 +19,8 @@ const DISTANCE_DEBOUNCE_MS = 180;
 const MAX_KILOMETER_ROWS = 300;
 const SPLIT_BATCH_SIZE = 50;
 const MAX_CHECKPOINT_QUERY_LENGTH = MAX_CHECKPOINTS * 6 - 1;
+const DAY_SECONDS = 86400;
+const emptyNow = { nowHint: '', nowKm: '' };
 // A first visit shows the inputs but not a plan the user never picked.
 const emptySummary = {
   paceText: '', paceRangeText: '', finishDuration: '', finishArrival: '', halfwayText: '',
@@ -47,6 +49,39 @@ function languagePatch(locale) {
       { value: 'negative', label: m.negativeSplit },
       { value: 'positive', label: m.positiveSplit }
     ]
+  };
+}
+
+// Where the plan stands at a wall-clock time, for the splits sheet. Only the clock part of the
+// start is known, so both readings of that clock are tried (today and yesterday) and the one
+// closest to the plan window wins; an overnight plan therefore keeps counting after 00:00.
+// Rows are the splits themselves: the marked one is the next point on the way, so its pace and
+// the distance left to it answer both questions.
+function planAt({ rows, startValue, nowMs, t }) {
+  if (!rows.length || !startValue || nowMs === undefined) return emptyNow;
+  const startSeconds = secondsFromTime(startValue);
+  const clock = new Date(nowMs);
+  const nowSeconds = clock.getHours() * 3600 + clock.getMinutes() * 60 + clock.getSeconds();
+  const total = rows[rows.length - 1].elapsedSeconds;
+  const behind = nowSeconds - startSeconds;
+  // 0 inside the plan, otherwise seconds until the start or since the finish.
+  const gapToPlan = seconds => seconds < 0 ? -seconds : seconds > total ? seconds - total : 0;
+  const today = gapToPlan(behind);
+  const yesterday = gapToPlan(behind + DAY_SECONDS);
+  const elapsed = yesterday < today ? behind + DAY_SECONDS : behind;
+  if (gapToPlan(elapsed) > 0) {
+    return elapsed < 0
+      ? { nowHint: t('nowBeforeStart', { time: formatDuration(startSeconds) }), nowKm: '' }
+      : { nowHint: t('nowFinished', { time: rows[rows.length - 1].finishTime }), nowKm: '' };
+  }
+  const index = Math.max(0, rows.findIndex(row => elapsed <= row.elapsedSeconds));
+  const row = rows[index];
+  const segmentSeconds = row.elapsedSeconds - (index ? rows[index - 1].elapsedSeconds : 0);
+  // Inside a segment the pace is constant, so the time left scales to the kilometers left.
+  const left = segmentSeconds > 0 ? (row.elapsedSeconds - elapsed) * Number(row.segmentKm) / segmentSeconds : 0;
+  return {
+    nowHint: t('nowNext', { pace: row.segmentPaceText, km: String(Math.round(left * 10) / 10) }),
+    nowKm: row.km
   };
 }
 
@@ -335,9 +370,21 @@ Page({
   onToggleAdvanced() {
     this.setData({ advancedOpen: !this.data.advancedOpen });
   },
+  // The one clock read per open. Nothing ticks while the sheet is up; a later open reads again.
+  _now() { return Date.now(); },
+  nowPosition(nowMs, startValue = this.data.startValue, locale = this.data.locale) {
+    const result = this._result;
+    return planAt({
+      rows: result?.ok ? result.rows : [],
+      startValue,
+      nowMs,
+      t: createTranslator(locale)
+    });
+  },
   onOpenSplits() {
     if (!this.data.finishDuration || this.data.splitOpen || this.data.staleResult) return;
-    this.setData({ splitOpen: true });
+    this._nowMs = this._now();
+    this.setData({ splitOpen: true, ...this.nowPosition(this._nowMs) });
   },
   onOpenFavorites() {
     if (this.data.favoritesOpen) return;
@@ -733,6 +780,9 @@ Page({
       error: result.error,
       checkpointError: state.checkpointErrorKey ? t(state.checkpointErrorKey, { max: MAX_CHECKPOINTS }) : '',
       ...(firstRun ? emptySummary : stale ? this._lastSummary : summary),
+      // Rows or labels may change while the sheet is open; the clock reading never does.
+      ...(state.splitOpen && result.ok && !firstRun && this._nowMs !== undefined
+        ? this.nowPosition(this._nowMs, state.startValue, state.locale) : emptyNow),
       emptyResult: firstRun,
       staleResult: stale,
       ...((!result.ok || firstRun) && { showStickyResult: false }),

@@ -113,6 +113,8 @@ const automator = require('miniprogram-automator');
     assert.equal((await page.$$('.list-row')).length, 10);
     assert.equal(await lastText('.km'), '42.195');
     assert.equal(await lastText('.finish'), '11:00:00');
+    // Issue #18 P2: a start time turns the table into "where am I now" while the sheet is open.
+    assert.ok(await page.$('#now-hint'), 'the sheet says where the plan stands right now');
     await screenshot('splits-sheet');
     // The sheet repeats the active pace range and can change it without leaving the sheet.
     await tap('#sheet-pace-tolerance-3');

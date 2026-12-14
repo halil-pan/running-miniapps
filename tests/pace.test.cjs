@@ -1172,3 +1172,131 @@ test('the splits sheet repeats the pace range and changes it with the shared con
   page.onPaceToleranceChange(tapValue('seconds', 0));
   assert.equal(page.data.paceRangeText, '');
 });
+
+const atClock = (hour, minute, second = 0) => new Date(2025, 0, 1, hour, minute, second).getTime();
+
+function splitsPage(startSeconds = '25200', wxOverrides) {
+  return loadCalculatorPage({
+    pacePlan: '1', distanceKm: '42.195', mode: 'target', seconds: '14400', split: 'key',
+    ...(startSeconds === null ? {} : { startSeconds })
+  }, wxOverrides).page;
+}
+
+test('the splits sheet marks the next row and says what is left from a single clock read', () => {
+  const page = splitsPage();
+  let reads = 0;
+  page._now = () => { reads++; return atClock(7, 30); };
+  page.onOpenSplits();
+  assert.equal(page.data.splitOpen, true);
+  assert.equal(reads, 1, 'one clock read when the sheet opens');
+  const rows = page.data.rows;
+  assert.equal(rows.length, 10);
+  assert.equal(rows[0].km, '5');
+  assert.equal(page.data.nowKm, '10', '07:30 sits between the 5 km and 10 km rows');
+  assert.equal(page.data.nowHint, `下一段 ${rows[1].segmentPaceText} / 公里 · 还剩 4.7 公里`);
+
+  // Rows change while the sheet is open, so the marker follows them — still at the same instant.
+  page.onSplitChange(tapValue('split', 'kilometers'));
+  assert.equal(reads, 1, 'no timer and no second read');
+  assert.equal(page.data.nowKm, page.data.rows.find(row => row.elapsedSeconds >= 1800).km);
+  assert.equal(page.data.nowKm, '6');
+  const source = readFileSync(new URL('../miniprogram/pages/index/index.js', `file://${__filename}`), 'utf8');
+  assert.doesNotMatch(source, /setInterval|requestAnimationFrame/);
+
+  // Closing and reopening reads the clock again.
+  page.onCloseSheet();
+  assert.equal(page.data.splitOpen, false);
+  page._now = () => { reads++; return atClock(9, 30); };
+  page.onOpenSplits();
+  assert.equal(reads, 2);
+  assert.equal(page.data.nowKm, '27', 'the per-kilometer table is still open');
+  assert.equal(page.data.nowHint, '下一段 05:41 / 公里 · 还剩 0.6 公里');
+});
+
+test('before the start and after the finish the sheet says where it stands instead of marking a row', () => {
+  const early = splitsPage();
+  early._now = () => atClock(6, 0);
+  early.onOpenSplits();
+  assert.equal(early.data.nowHint, '还没起跑 · 07:00:00 起跑');
+  assert.equal(early.data.nowKm, '');
+
+  const late = splitsPage();
+  late._now = () => atClock(12, 0);
+  late.onOpenSplits();
+  assert.equal(late.data.nowHint, '已过终点 · 完赛时刻 11:00:00');
+  assert.equal(late.data.nowKm, '');
+
+  // Exactly on the start line the first row is already the next point.
+  const atStart = splitsPage();
+  atStart._now = () => atClock(7, 0);
+  atStart.onOpenSplits();
+  assert.equal(atStart.data.nowKm, '5');
+  assert.equal(atStart.data.nowHint, '下一段 05:41 / 公里 · 还剩 5 公里');
+
+  // Exactly on the finish row is still inside the plan, not past it.
+  const atFinish = splitsPage();
+  atFinish._now = () => atClock(11, 0);
+  atFinish.onOpenSplits();
+  assert.equal(atFinish.data.nowKm, '42.195');
+  assert.equal(atFinish.data.nowHint, '下一段 05:41 / 公里 · 还剩 0 公里');
+});
+
+test('a plan crossing midnight keeps marking rows after 00:00 and waits before its start', () => {
+  const page = splitsPage('85800');
+  page._now = () => atClock(23, 0);
+  page.onOpenSplits();
+  assert.equal(page.data.nowHint, '还没起跑 · 23:50:00 起跑');
+  assert.equal(page.data.nowKm, '');
+
+  // 00:30 is 40 minutes into the run, so the clock wraps by one day instead of going backwards.
+  page.onCloseSheet();
+  page._now = () => atClock(0, 30);
+  page.onOpenSplits();
+  assert.equal(page.data.finishArrival, '次日 03:50:00');
+  assert.equal(page.data.nowKm, '10');
+  assert.equal(page.data.nowHint, '下一段 05:41 / 公里 · 还剩 3 公里');
+
+  // Past the overnight finish the next-day arrival is quoted back.
+  page.onCloseSheet();
+  page._now = () => atClock(4, 0);
+  page.onOpenSplits();
+  assert.equal(page.data.nowHint, '已过终点 · 完赛时刻 次日 03:50:00');
+  assert.equal(page.data.nowKm, '');
+});
+
+test('no start time means no position line and no marked row', () => {
+  const page = splitsPage('25200');
+  page.onClearStart();
+  page._now = () => atClock(7, 30);
+  page.onOpenSplits();
+  assert.equal(page.data.splitOpen, true);
+  assert.equal(page.data.startText, '');
+  assert.equal(page.data.nowHint, '');
+  assert.equal(page.data.nowKm, '');
+  assert.equal(page.data.rows.length, 10);
+});
+
+test('the position line and the row marker follow the page language', () => {
+  const english = splitsPage('25200', { getAppBaseInfo: () => ({ language: 'en_GB' }) });
+  english._now = () => atClock(7, 30);
+  english.onOpenSplits();
+  assert.equal(english.data.nowHint, 'Next split 05:41 / km · 4.7 km to go');
+  assert.equal(messagesFor('en').nowMarker, 'Next');
+  assert.equal(messagesFor('zh-CN').nowMarker, '下一段');
+});
+
+test('the sheet renders the position line as a status and marks the row from data, using page tokens', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  const sheet = wxml.slice(wxml.indexOf('id="splits-sheet"'), wxml.indexOf('id="favorites-sheet"'));
+  assert.match(sheet, /id="now-hint"[^>]*aria-role="status"[^>]*>\{\{nowHint\}\}/);
+  assert.match(sheet, /wx:for="\{\{rows\}\}"[^>]*item\.km === nowKm \? 'now-row' : ''/);
+  assert.match(sheet, /wx:if="\{\{item\.km === nowKm\}\}" class="split-label now-label"/);
+
+  const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
+  for (const name of ['now-hint', 'now-row', 'now-label']) {
+    const blocks = Array.from(wxss.matchAll(new RegExp(`\\.${name} \\{[^}]*\\}`, 'g')), match => match[0]);
+    assert.ok(blocks.length, name);
+    for (const block of blocks) assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b|rgba?\(/, `${name} adds no colour`);
+    assert.ok(blocks.some(block => /var\(--/.test(block)), `${name} reuses page tokens`);
+  }
+});

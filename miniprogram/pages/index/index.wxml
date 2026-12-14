@@ -197,6 +197,7 @@
       <text class="section-title">{{m.splits}}</text>
       <button id="close-splits" class="text-button split-close" hover-class="control-hover" bindtap="onCloseSheet">{{m.close}}</button>
     </view>
+    <view wx:if="{{nowHint}}" id="now-hint" class="now-hint" aria-role="status">{{nowHint}}</view>
     <view class="split-range">
       <text class="meta">{{m.paceRange}}</text>
       <template is="paceRangeOptions" data="{{values: paceTolerances, current: paceTolerance, label: m.paceRange, prefix: 'sheet-'}}" />
@@ -224,11 +225,12 @@
     </view>
     <view class="list-header {{startText ? 'has-arrival' : ''}}"><text>{{m.distanceKm}}</text><text class="segment-pace">{{m.segmentPace}}</text><text class="elapsed">{{m.elapsed}}</text><text wx:if="{{startText}}" class="finish">{{m.arrival}}</text></view>
     <scroll-view scroll-y class="split-panel-body" enhanced show-scrollbar="{{false}}">
-      <view wx:for="{{rows}}" wx:key="km" class="list-row {{startText ? 'has-arrival' : ''}} {{item.km === finishDistance ? 'finish-row' : isFullMarathon && item.km === '21.0975' ? 'halfway-row' : ''}}">
+      <view wx:for="{{rows}}" wx:key="km" class="list-row {{startText ? 'has-arrival' : ''}} {{item.km === nowKm ? 'now-row' : ''}} {{item.km === finishDistance ? 'finish-row' : isFullMarathon && item.km === '21.0975' ? 'halfway-row' : ''}}">
         <view class="split-distance">
           <text class="km numeric">{{item.km}}</text>
           <text wx:if="{{item.km === finishDistance}}" class="split-label">{{m.finish}}</text>
           <text wx:elif="{{isFullMarathon && item.km === '21.0975'}}" class="split-label">{{m.halfway}}</text>
+          <text wx:if="{{item.km === nowKm}}" class="split-label now-label">{{m.nowMarker}}</text>
           <text wx:if="{{keySplits || splitMode === 'custom'}}" class="split-subtext">{{m.segmentPrefix}} {{item.segmentKm}} km</text>
         </view>
         <view class="segment-pace">
