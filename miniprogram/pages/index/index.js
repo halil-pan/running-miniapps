@@ -19,7 +19,7 @@ const DISTANCE_DEBOUNCE_MS = 180;
 const MAX_KILOMETER_ROWS = 300;
 const SPLIT_BATCH_SIZE = 50;
 const MAX_CHECKPOINT_QUERY_LENGTH = MAX_CHECKPOINTS * 6 - 1;
-// A first visit shows the inputs but no unchosen plan.
+// A first visit shows the inputs but not a plan the user never picked.
 const emptySummary = {
   paceText: '', paceRangeText: '', finishDuration: '', finishArrival: '', halfwayText: '',
   finishDistance: '', splitCountText: '', isFullMarathon: false, rows: []
@@ -142,6 +142,8 @@ Page({
     checkpointError: '',
     timeRanges: [range(24), range(60), range(60)],
     favorites: [],
+    maxFavorites: MAX_FAVORITES,
+    replaceMode: false,
     needsAlbumPermission: false,
     exportOpen: false,
     exportKind: 'card',
@@ -185,6 +187,8 @@ Page({
   },
   onLoad(query = {}) {
     this._planStorage = createPlanStorage(wx);
+    // Rewarded ads are created once per page, before the result card needs the label.
+    this._exportAd = createExportAd(wx, exportAdUnitId);
     const locale = getLocale(wx);
     const sharedPlan = pacePlanPatch(query);
     const lastState = sharedPlan ? null : this._planStorage.loadLastState();
@@ -195,7 +199,8 @@ Page({
       ...languagePatch(locale),
       ...restorePlanPatch(state),
       navigation: homeNavigation(),
-      favorites: this._planStorage.loadFavorites()
+      favorites: this._planStorage.loadFavorites(),
+      exportNeedsAd: Boolean(this._exportAd)
     }, { initial: true });
     this._onAppShow = ({ path, query: incoming = {} }) => {
       if (path !== pagePath) return;
@@ -271,7 +276,7 @@ Page({
     if (mode === previousMode) return;
     if (this._pendingDistance !== undefined) this.updateCalculation();
     const patch = { mode };
-    // Keep the original input when returning from a rounded conversion.
+    // Keep the original input when returning from an unedited, rounded conversion.
     if (mode === this._modeSource) {
       this.updateCalculation(patch);
       return;
@@ -336,12 +341,12 @@ Page({
   },
   onOpenFavorites() {
     if (this.data.favoritesOpen) return;
-    this.setData({ favoritesOpen: true });
+    this.setData({ favoritesOpen: true, replaceMode: false });
   },
   // One page-container hosts every sheet; only the first renders.
   onCloseSheet() {
     if (this.data.splitOpen) this.setData({ splitOpen: false });
-    else if (this.data.favoritesOpen) this.setData({ favoritesOpen: false });
+    else if (this.data.favoritesOpen) this.setData({ favoritesOpen: false, replaceMode: false });
     else this.onCloseExport();
   },
   onStrategyChange(event) {
@@ -454,14 +459,15 @@ Page({
     const title = t(mode === 'pace' ? 'shareByPace' : 'shareByTarget', { distance, pace, time: finishDuration });
     return { title, query };
   },
+  // A full list has no free slot, so the same button asks which saved plan to overwrite.
   onSaveFavorite() {
     if (!this._result?.ok || this.data.staleResult) return;
-    const { m, locale, finishDuration } = this.data;
-    const t = createTranslator(locale);
     if (this.data.favorites.length >= MAX_FAVORITES) {
-      wx.showToast({ title: t('favoriteLimit', { max: MAX_FAVORITES }), icon: 'none' });
+      this.setData({ replaceMode: true });
       return;
     }
+    const { m, locale, finishDuration } = this.data;
+    const t = createTranslator(locale);
     const state = snapshotState(this.data);
     const defaultName = `${t('kmValue', { km: this._result.distanceKm })} · ${finishDuration}`;
     wx.showModal({
@@ -477,12 +483,24 @@ Page({
           wx.showToast({ title: t('favoriteNameLimit', { max: MAX_NAME_LENGTH }), icon: 'none' });
           return;
         }
-        const favorites = this.data.favorites;
-        let updatedAt = Date.now();
-        while (favorites.some(item => item.updatedAt === updatedAt)) updatedAt++;
-        this.saveFavorites([{ name, updatedAt, state }, ...favorites]);
+        this.saveFavorites([{ name, updatedAt: this.nextFavoriteTime(), state }, ...this.data.favorites]);
       }
     });
+  },
+  // Keep the slot's name and overwrite only the plan; the replaced one moves to the front.
+  onReplaceFavorite(event) {
+    if (!this._result?.ok || this.data.staleResult) return;
+    const updatedAt = Number(event.currentTarget.dataset.updatedAt);
+    const index = this.data.favorites.findIndex(item => item.updatedAt === updatedAt);
+    if (index < 0) return;
+    const replaced = { name: this.data.favorites[index].name, updatedAt: this.nextFavoriteTime(), state: snapshotState(this.data) };
+    const others = this.data.favorites.filter(item => item.updatedAt !== updatedAt);
+    if (this.saveFavorites([replaced, ...others])) this.setData({ replaceMode: false });
+  },
+  nextFavoriteTime() {
+    let updatedAt = Date.now();
+    while (this.data.favorites.some(item => item.updatedAt === updatedAt)) updatedAt++;
+    return updatedAt;
   },
   onLoadFavorite(event) {
     const updatedAt = Number(event.currentTarget.dataset.updatedAt);
@@ -507,14 +525,17 @@ Page({
     });
   },
   saveFavorites(favorites) {
-    if (this._planStorage.saveFavorites(favorites)) this.setData({ favorites });
-    else wx.showToast({ title: this.data.m.favoriteError, icon: 'none' });
+    if (!this._planStorage.saveFavorites(favorites)) {
+      wx.showToast({ title: this.data.m.favoriteError, icon: 'none' });
+      return false;
+    }
+    this.setData({ favorites });
+    return true;
   },
   onExportImage() {
     if (this._exporting || this.data.exportOpen) return;
     if (this._pendingDistance !== undefined) this.updateCalculation();
     if (!this._result?.ok) return;
-    this._exportAd ??= createExportAd(wx, exportAdUnitId);
     this.setData({ exportOpen: true, exportKind: 'card', exportNeedsAd: Boolean(this._exportAd) });
   },
   onSelectExportKind(event) {
@@ -611,7 +632,7 @@ Page({
     if (!filePath || this._exporting) return;
     this._exporting = true;
     try {
-      // WeChat requires a direct tap to open settings.
+      // WeChat requires a direct button tap to open settings.
       const { authSetting } = await wx.openSetting();
       if (authSetting?.[albumScope]) await this.savePaceImage(filePath);
       else wx.showToast({ title: this.data.m.albumDisabled, icon: 'none' });
@@ -679,8 +700,8 @@ Page({
       isFullMarathon: Boolean(result.halfway),
       rows: firstRows
     };
-    // A wrong time or gap keeps the last numbers and turns copy/export off; a broken distance
-    // leaves nothing to show.
+    // A wrong time or gap keeps the last numbers and turns copy, share and export off; a broken
+    // distance leaves nothing to show.
     const stale = !result.ok && !firstRun && Boolean(this._lastSummary) && !parseDistance(input.distance).error;
     this._result = firstRun ? null : result;
     if (result.ok && !firstRun) {

@@ -767,6 +767,103 @@ test('one rewarded video unlocks the selected image and closing early cancels th
   assert.equal(destroyed, true);
 });
 
+test('the export entry carries the ad condition before the sheet opens', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  const entry = wxml.slice(wxml.indexOf('<button id="export-image"'), wxml.indexOf('</button>', wxml.indexOf('<button id="export-image"')));
+  assert.match(entry, /\{\{exportNeedsAd \? m\.exportImageWithAd : m\.exportImage\}\}/);
+  assert.match(wxml, /id="export-ad-note"/, 'the sheet keeps its own reminder');
+  assert.match(wxml, /id="generate-image"[^>]*>\{\{exportNeedsAd \? m\.watchExportAd : m\.exportImage\}\}/);
+
+  // Both languages say the same thing before and inside the sheet.
+  for (const locale of ['zh-CN', 'en']) {
+    const m = messagesFor(locale);
+    assert.notEqual(m.exportImageWithAd, m.exportImage, locale);
+    assert.ok(m.exportImageWithAd.length > m.exportImage.length, locale);
+  }
+  assert.equal(messagesFor('zh-CN').exportImageWithAd, '导出图片 · 看广告');
+  assert.equal(messagesFor('en').exportImageWithAd, 'Create image · watch ad');
+
+  // The ad object is created with the page, so the card knows before the sheet is opened.
+  const video = { onClose() {}, offClose() {}, onError() {}, offError() {}, destroy() {} };
+  const withAd = loadCalculatorPage({}, { createRewardedVideoAd: () => video }).page;
+  assert.equal(withAd.data.exportNeedsAd, true);
+  assert.equal(withAd.data.exportOpen, false, 'no sheet needed to learn about the ad');
+  const withoutAd = loadCalculatorPage({}).page;
+  assert.equal(withoutAd.data.exportNeedsAd, false);
+  assert.notEqual(withAd.data.exportNeedsAd, withoutAd.data.exportNeedsAd);
+});
+
+test('a full favorites list asks which plan to replace and stays at ten', () => {
+  const entries = new Map();
+  const toasts = [];
+  const modals = [];
+  let modalHandler = ({ success }) => success({ confirm: true, content: '' });
+  const wx = {
+    getStorageSync: key => entries.get(key),
+    setStorageSync: (key, value) => entries.set(key, structuredClone(value)),
+    showToast: ({ title }) => toasts.push(title),
+    showModal: options => modalHandler(options)
+  };
+  const { page } = loadCalculatorPage({}, wx);
+  for (let second = 0; second < 10; second++) {
+    page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [3, 0, second] } });
+    page.onSaveFavorite();
+  }
+  assert.equal(page.data.favorites.length, 10);
+  const saved = Array.from(page.data.favorites, item => item.updatedAt);
+  assert.deepEqual(saved, [...saved].sort((a, b) => b - a), 'the newest save comes first');
+
+  // A full list turns the save entry into a replace entry instead of a toast.
+  page.onTimeChange({ ...tapValue('kind', 'target'), detail: { value: [2, 0, 0] } });
+  page.onSaveFavorite();
+  assert.equal(page.data.replaceMode, true);
+  assert.equal(page.data.favorites.length, 10);
+  assert.deepEqual(toasts, []);
+
+  // Replacing one slot keeps the count, the slot's name and the order of the other nine.
+  const replacedSlot = page.data.favorites[4];
+  page.onReplaceFavorite(tapValue('updatedAt', replacedSlot.updatedAt));
+  assert.equal(page.data.replaceMode, false);
+  assert.equal(page.data.favorites.length, 10);
+  const [first, ...rest] = page.data.favorites;
+  assert.equal(first.name, replacedSlot.name);
+  assert.deepEqual([...first.state.targetValue], [2, 0, 0]);
+  assert.equal(rest.some(item => item.updatedAt === replacedSlot.updatedAt), false);
+  assert.deepEqual(Array.from(rest, item => item.updatedAt), saved.filter(updatedAt => updatedAt !== replacedSlot.updatedAt));
+
+  // Reopening the sheet leaves the replace prompt behind, and storage keeps the ten most recent plans.
+  page.onOpenFavorites();
+  assert.equal(page.data.replaceMode, false);
+  page.onSaveFavorite();
+  page.onCloseSheet();
+  assert.equal(page.data.favoritesOpen, false);
+  assert.equal(page.data.replaceMode, false);
+  const reopened = loadCalculatorPage({}, wx).page;
+  assert.deepEqual(Array.from(reopened.data.favorites, item => item.updatedAt), Array.from(page.data.favorites, item => item.updatedAt));
+
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  const head = wxml.slice(wxml.indexOf('id="favorites-sheet"'), wxml.indexOf('id="save-favorite"'));
+  assert.match(head, /\{\{m\.favoritesSaved\}\} \{\{favorites\.length\}\}\/\{\{maxFavorites\}\}/);
+  const save = wxml.slice(wxml.indexOf('id="save-favorite"'), wxml.indexOf('favorites-list'));
+  assert.match(save, /\{\{favorites\.length >= maxFavorites \? m\.replaceFavorite : m\.saveCurrent\}\}/);
+  assert.match(wxml, /wx:if="\{\{replaceMode\}\}"[^>]*bindtap="onReplaceFavorite"/);
+  assert.match(wxml, /wx:if="\{\{replaceMode\}\}"[^>]*>\{\{m\.replaceHint\}\}/);
+  assert.match(wxml, /bindtap="onDeleteFavorite"/, 'deleting a plan still has its own path');
+  assert.equal(page.data.maxFavorites, 10);
+
+  // Deleting still asks first, and cancelling keeps the list as it was.
+  modalHandler = ({ title, success }) => {
+    modals.push(title);
+    success({ confirm: false });
+  };
+  page.onDeleteFavorite(tapValue('updatedAt', page.data.favorites[0].updatedAt));
+  assert.deepEqual(modals, ['删除配速计划']);
+  assert.equal(page.data.favorites.length, 10);
+  modalHandler = ({ success }) => success({ confirm: true });
+  page.onDeleteFavorite(tapValue('updatedAt', page.data.favorites[0].updatedAt));
+  assert.equal(page.data.favorites.length, 9);
+});
+
 test('unavailable video retries once and the export can continue', async () => {
   let shows = 0;
   let loads = 0;

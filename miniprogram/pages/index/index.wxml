@@ -145,7 +145,7 @@
       <text>{{m.copyPlan}}</text>
     </button>
     <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share">{{m.sharePlan}}</button>
-    <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{m.exportImage}}</button>
+    <button id="export-image" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onExportImage">{{exportNeedsAd ? m.exportImageWithAd : m.exportImage}}</button>
     <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites">{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</button>
     <button wx:if="{{needsAlbumPermission}}" id="album-settings" class="choice result-action" hover-class="control-hover" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button>
   </view>
@@ -245,16 +245,20 @@
   <view wx:elif="{{favoritesOpen}}" id="favorites-sheet" class="favorites-panel">
     <view class="favorites-panel-head">
       <text class="section-title">{{m.savedPlans}}</text>
+      <text id="favorites-count" class="meta favorites-count">{{m.favoritesSaved}} {{favorites.length}}/{{maxFavorites}}</text>
       <button id="close-favorites" class="text-button split-close" hover-class="control-hover" bindtap="onCloseSheet">{{m.close}}</button>
     </view>
+    <view wx:if="{{replaceMode}}" class="meta favorites-hint" aria-role="status">{{m.replaceHint}}</view>
     <button id="save-favorite" class="choice favorites-save" disabled="{{!finishDuration || staleResult}}" hover-class="control-hover" bindtap="onSaveFavorite">
       <image class="action-icon action-icon-light" src="/assets/kubai-line/bookmark-plus-light.svg" aria-hidden="true" />
       <image class="action-icon action-icon-dark" src="/assets/kubai-line/bookmark-plus-dark.svg" aria-hidden="true" />
-      <text>{{m.saveCurrent}}</text>
+      <text>{{favorites.length >= maxFavorites ? m.replaceFavorite : m.saveCurrent}}</text>
     </button>
     <scroll-view scroll-y class="favorites-list" enhanced show-scrollbar="{{false}}">
       <view wx:for="{{favorites}}" wx:key="updatedAt" class="favorite-row">
-        <button class="text-button favorite-name" hover-class="control-hover" data-updated-at="{{item.updatedAt}}" bindtap="onLoadFavorite">{{item.name}}</button>
+        <button wx:if="{{!replaceMode}}" class="text-button favorite-name" hover-class="control-hover" data-updated-at="{{item.updatedAt}}" bindtap="onLoadFavorite">{{item.name}}</button>
+        <text wx:else class="favorite-name">{{item.name}}</text>
+        <button wx:if="{{replaceMode}}" class="text-button favorite-replace" hover-class="control-hover" data-updated-at="{{item.updatedAt}}" bindtap="onReplaceFavorite">{{m.replace}}</button>
         <button class="text-button secondary-button favorite-delete" hover-class="control-hover" data-updated-at="{{item.updatedAt}}" bindtap="onDeleteFavorite" aria-label="{{m.remove}} {{item.name}}">{{m.remove}}</button>
       </view>
       <view wx:if="{{!favorites.length}}" class="meta favorites-empty">{{m.favoritesEmpty}}</view>

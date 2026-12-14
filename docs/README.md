@@ -28,7 +28,7 @@
 
 ```sh
 node --test tests/                                    # 计算、缓存与出图测试
-python3 scripts/check-package.py --max-bytes 412000   # 源文件总量上限
+python3 scripts/check-package.py --max-bytes 420000   # 源文件总量上限
 ```
 
 工程结构、模拟器自动化和汇总验证配置见 [development.md](development.md)。

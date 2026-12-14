@@ -402,7 +402,8 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.favorite-delete, .checkpoint-input-row .choice { width: auto; flex-shrink: 0; }
+.favorite-delete, .favorite-replace, .checkpoint-input-row .choice { width: auto; flex-shrink: 0; }
+.favorites-count { margin-left: auto; }
 
 .split-limit, .split-panel-head, .split-panel-options { margin-bottom: 14rpx; }
 .split-options {
