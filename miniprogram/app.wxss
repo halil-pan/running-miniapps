@@ -1,14 +1,14 @@
 page {
-  --ink: #0b1624;
-  --ink-soft: #16465f;
-  --sky: #38bdf8;
-  --sun: #e0c28f;
-  --sun-deep: #d8a58c;
-  --paper: #f3f7f9;
-  --surface: #ffffff;
-  --muted: #6b7a86;
-  --line: #dce6ec;
-  --danger: #c2410c;
+  --ink: #fff9ed;
+  --ink-soft: #eaff43;
+  --sky: #eaff43;
+  --sun: #eaff43;
+  --sun-deep: #eaff43;
+  --paper: #0d192b;
+  --surface: #172840;
+  --muted: #aab9cc;
+  --line: #394b63;
+  --danger: #ffae9f;
 
   background: var(--paper);
   color: var(--ink);
@@ -101,13 +101,13 @@ button.btn {
 }
 
 .btn--primary {
-  color: var(--ink);
-  background: linear-gradient(120deg, var(--sun) 0%, var(--sun-deep) 100%);
+  color: var(--paper);
+  background: var(--sun);
 }
 
 .btn--dark {
-  color: #ffffff;
-  background: var(--ink);
+  color: var(--paper);
+  background: var(--sun);
 }
 
 .btn--ghost {
@@ -145,7 +145,7 @@ button.btn {
 }
 
 .tag--sun {
-  color: #7c4a12;
+  color: var(--sun);
   background: rgba(224, 194, 143, 0.28);
 }
 

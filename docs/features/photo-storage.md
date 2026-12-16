@@ -6,28 +6,13 @@
 
 ## 1. 范围
 
-用户可以在海报顶部放一张自己的照片：从相册选或现拍，裁成 16:9 后作为可选槽位。首版只做 **1 种版式**「顶部大图 + 下方信息」，不做多版式切换、不做滤镜/亮度、不做 9:16、不做背景铺满。
-
-- 槽位：**1080 × 620**，位于画布顶部（`PHOTO_SLOT_HEIGHT`）。
-- 未选图：海报版式与加配图之前 **逐像素一致**（`verify:devtools` 用基线导出图比对，品牌字样区外不允许有差异）。
-- 选图后：顶部 620px 放图，下方 820px 重排信息（品牌/日期压在图片上，一句话放在图片下缘，距离、时间/配速/感受、路线、装备、页脚依次下移）。
+照片铺满分享卡信息带上方。用相册或相机选图后进入 1:1 裁剪，Canvas 再按数据与装备的实际占高居中裁切。无照片时保留深海军蓝背景。
 
 ## 2. 交互
 
-预览页「配图」区块：
-
-| 状态 | 交互                                                      |
-| ---- | --------------------------------------------------------- |
-| 空态 | 「从相册选择」「拍一张」两个按钮                          |
-| 已选 | 缩略图（`aspectFill`）+ 尺寸信息 + 「更换」「移除」       |
-| 处理 | 按钮置灰 + 「正在处理配图…」；取消裁剪静默返回，不报错    |
-| 失败 | 区块内红色提示 + 引导（权限被拒去设置，隐私被拒查看指引） |
-
-技术链路：`wx.requirePrivacyAuthorize` → `wx.chooseMedia({ mediaType: ['image'], sourceType: ['album' | 'camera'] })` → `wx.cropImage({ cropScale: '16:9' })` → `wx.getFileSystemManager().saveFile()` → 写当天记录。
-
-- 隐私授权复用 `services/privacy.ts` 的 `ensurePrivacyAuthorize()`，与保存相册是同一条链路；不再单独实现一套。
-- 用户取消裁剪/选图：静默结束，不提示、不重试。
-- 裁剪接口不可用或裁剪失败：使用原图继续，导出时仍按 `cover` 裁切，不变形。
+- 「从相册选择」「拍照」调用 `wx.chooseMedia`，随后用 `wx.cropImage` 裁剪。已选照片可替换或移除。
+- 取消选图或裁剪时保留原图。裁剪接口不可用或裁剪失败时使用原图，由 Canvas 等比铺满。
+- 读取权限被拒时可打开设置。隐私授权被拒时可查看隐私保护指引。
 
 ## 3. 存储：跟随当天记录，按天保留
 
@@ -67,22 +52,13 @@ interface PhotoMeta {
 
 ## 4. 导出
 
-- `drawPoster()` 在绘制前 `canvas.createImage()` 预载配图，按 `cover` 逻辑裁切绘制到 1080 × 620：等比缩放到铺满槽位，居中裁掉多余部分，**不拉伸**。
-- 预载失败（文件被系统清理、路径失效）时：**回退无图版式重新绘制**，页面提示「配图加载失败，已按无图版式导出。」，绝不导出白图或半张图。
-- 图片上的文字有 scrim 兜底：顶部压暗放品牌/日期，底部渐深放「一句话」，避免浅色照片导致白字不可读。
+`drawPoster()` 在绘制前加载照片，以等比缩放和居中裁切铺满上方区域。亮图叠加渐变保证文字可读，轨迹使用深色描边。读图失败时用无图背景并显示可操作的错误提示。
+
+预览直接显示 1080 × 1440 PNG。保存图片和分享菜单接收同一文件路径。
 
 ## 5. 验证
 
-`npm run verify:devtools` 覆盖（截图在 [`docs/prototype/screenshots/`](../prototype/screenshots/)）：
-
-| 覆盖点                                 | 截图                                                                                                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 选图后预览                             | [19-poster-photo-picked.png](../prototype/screenshots/19-poster-photo-picked.png)                   |
-| 选图后 1080×1440 导出                  | [20-export-canvas-photo.png](../prototype/screenshots/20-export-canvas-photo.png)                   |
-| 配图文件丢失的回退态                   | [21-poster-photo-missing.png](../prototype/screenshots/21-poster-photo-missing.png)                 |
-| 回退后的导出（应与无图导出逐像素一致） | [22-export-canvas-photo-fallback.png](../prototype/screenshots/22-export-canvas-photo-fallback.png) |
-
-未覆盖：真机相册/相机授权、iOS/Android 的裁剪 UI、不同照片 EXIF 方向。这些仍需在拿到 AppID 后按 [device-checklist](../release/device-checklist.md) 真机验收。
+开发者工具验证选图、裁剪接口接入、移除、预览与导出。真机相册、相机权限和系统裁剪界面待验收。见 [#15 验收记录](../release/issue-15-validation.md)。
 
 ## 6. 隐私
 

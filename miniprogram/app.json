@@ -7,11 +7,11 @@
     "pages/poster/poster"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#F3F7F9",
-    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#0D192B",
+    "navigationBarTextStyle": "white",
     "navigationBarTitleText": "ROTD",
-    "backgroundColor": "#F3F7F9",
-    "backgroundTextStyle": "dark"
+    "backgroundColor": "#0D192B",
+    "backgroundTextStyle": "light"
   },
   "style": "v2",
   "componentFramework": "glass-easel",

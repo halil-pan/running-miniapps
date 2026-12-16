@@ -1,4 +1,5 @@
-export type GearCategory = 'shoes' | 'top' | 'bottom' | 'hat' | 'other';
+export type GearCategory =
+  'shoes' | 'top' | 'bottom' | 'hat' | 'watch' | 'glasses' | 'socks' | 'other';
 
 export type PosterTemplate = 'day' | 'night';
 
@@ -59,10 +60,11 @@ export interface RunRecord {
   durationSec: number;
   startedAt: string;
   routeName: string;
-  feeling: RunFeeling;
+  feeling?: RunFeeling;
+  temperatureC?: number;
   note: string;
   isDemo?: boolean;
-  /** 真实轨迹（FIT 导入）；没有时海报用装饰曲线 */
+  /** 真实轨迹（FIT 导入） */
   track?: TrackShape;
   /** FIT 导入附带的心率/步频/卡路里 */
   metrics?: RunMetrics;
@@ -77,9 +79,13 @@ export interface PhotoMeta {
   addedAt: string;
 }
 
+export type PosterMetric = 'time' | 'pace' | 'feeling' | 'temperature';
+
 export interface DayEntry {
   run: RunRecord | null;
   gearIds: string[];
+  posterGearIds?: string[];
+  posterMetrics?: PosterMetric[];
   template: PosterTemplate;
   showNickname: boolean;
   photo?: PhotoMeta;
@@ -87,15 +93,4 @@ export interface DayEntry {
 
 export interface Profile {
   nickname: string;
-}
-
-export interface PosterData {
-  run: RunRecord;
-  paceSecPerKm: number;
-  gear: GearItem[];
-  template: PosterTemplate;
-  nickname: string;
-  showNickname: boolean;
-  dateLabel: string;
-  dayIndex: string;
 }

@@ -79,7 +79,7 @@
   height: 84rpx;
   padding: 0 20rpx;
   border-radius: 14rpx;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 26rpx;
 }
 
@@ -123,15 +123,15 @@
   padding: 0 20rpx;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 21rpx;
   color: var(--ink-soft);
 }
 
 .brand-chip--on {
   border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .form__categories {
@@ -148,15 +148,15 @@
   padding: 0 26rpx;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 23rpx;
   color: var(--ink-soft);
 }
 
 .category-chip--active {
   border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .form__error {
@@ -266,7 +266,7 @@
 }
 
 .gear-row--archived {
-  background: #f6f9fb;
+  background: var(--paper);
 }
 
 .gear-row--archived .gear-row__name {

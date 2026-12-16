@@ -1,279 +1,127 @@
-import type { GearItem, PhotoMeta, PosterTemplate, RunRecord } from '../../models/index';
-import {
-  getDayEntry,
-  getGearLibrary,
-  getProfile,
-  saveProfile,
-  saveShowNickname,
-  saveTemplate,
-} from '../../services/storage';
-import { buildPosterData } from '../../services/poster';
+import type { PosterMetric } from '../../models/index';
+import { getDayEntry, getGearLibrary, savePosterMetrics } from '../../services/storage';
+import { buildPosterData, type CanvasPosterModel } from '../../services/poster';
 import { POSTER_HEIGHT, POSTER_WIDTH, drawPoster } from '../../services/poster-canvas';
-import { drawTrackPolyline } from '../../services/track-canvas';
 import { PHOTO_CROP_SCALE, commitDayPhoto, removeDayPhoto } from '../../services/photo-store';
 import { ensurePrivacyAuthorize } from '../../services/privacy';
 import { todayKey } from '../../utils/date';
-import {
-  FEELING_LABELS,
-  formatDistance,
-  formatDurationClock,
-  formatPace,
-} from '../../utils/format';
 import { classifyChooseFailure } from '../../utils/choose-failure';
 import { classifySaveFailure, isAlbumSaveFailure } from '../../utils/save-failure';
 import type { AlbumSaveFailure, SaveFailure } from '../../utils/save-failure';
 
-type InputEvent = WechatMiniprogram.CustomEvent<{ value: string }>;
-type SwitchEvent = WechatMiniprogram.CustomEvent<{ value: boolean }>;
-type TapEvent = WechatMiniprogram.BaseEvent;
-
-interface TemplateOption {
-  value: PosterTemplate;
-  label: string;
-  en: string;
-  bg: string;
-}
-
-interface PosterGear extends GearItem {
-  indexLabel: string;
-}
-
-interface PhotoView extends PhotoMeta {
-  /** 缩略图下方的一行元信息，例如「1080 × 620 · 16:9」 */
-  label: string;
-}
-
 interface PosterDataView {
   dateKey: string;
-  hasRun: boolean;
-  template: PosterTemplate;
-  run: RunRecord | null;
-  distance: string;
-  distanceSize: number;
-  duration: string;
-  pace: string;
-  feeling: string;
-  dateLabel: string;
-  dayIndex: string;
-  routeName: string;
-  hasTrack: boolean;
-  trackLabel: string;
-  trackPreviewError: string;
-  note: string;
-  gear: PosterGear[];
-  gearMore: number;
-  nickname: string;
-  showNickname: boolean;
-  templates: TemplateOption[];
-  photo: PhotoView | null;
+  model: CanvasPosterModel | null;
   photoBusy: boolean;
   photoNotice: string;
   exporting: boolean;
   exportError: string;
   lastExportPath: string;
   saveFailure: SaveFailure | '';
+  previewPath: string;
+  previewBusy: boolean;
+  previewVersion: number;
+  sharing: boolean;
 }
-
-function posterDistanceSize(label: string): number {
-  if (label.length >= 6) {
-    return 138;
-  }
-  if (label.length === 5) {
-    return 166;
-  }
-  return 196;
-}
-
-function photoLabel(photo: PhotoMeta): string {
-  const size = photo.width > 0 && photo.height > 0 ? `${photo.width} × ${photo.height}` : '配图';
-  return `${size} · ${PHOTO_CROP_SCALE}`;
-}
-
-function toPhotoView(photo: PhotoMeta | undefined): PhotoView | null {
-  if (!photo) {
-    return null;
-  }
-  return { ...photo, label: photoLabel(photo) };
-}
-
-const TEMPLATES: TemplateOption[] = [
-  {
-    value: 'day',
-    label: '日光',
-    en: 'DAY',
-    bg: 'linear-gradient(135deg, #f7fafc 0%, #e0c28f 100%)',
-  },
-  {
-    value: 'night',
-    label: '夜色',
-    en: 'NIGHT',
-    bg: 'linear-gradient(135deg, #16465f 0%, #0b1624 72%)',
-  },
-];
 
 Page({
   data: {
     dateKey: '',
-    hasRun: false,
-    template: 'day',
-    run: null,
-    distance: '00.00',
-    distanceSize: 196,
-    duration: '00:00',
-    pace: '--\'--"',
-    feeling: '',
-    dateLabel: '',
-    dayIndex: '',
-    routeName: '',
-    hasTrack: false,
-    trackLabel: '',
-    trackPreviewError: '',
-    note: '',
-    gear: [],
-    gearMore: 0,
-    nickname: 'STP',
-    showNickname: true,
-    templates: TEMPLATES,
-    photo: null,
+    model: null,
     photoBusy: false,
     photoNotice: '',
     exporting: false,
     exportError: '',
     lastExportPath: '',
     saveFailure: '',
+    previewPath: '',
+    previewBusy: false,
+    previewVersion: 0,
+    sharing: false,
   } as PosterDataView,
 
   onLoad(options: Record<string, string | undefined>) {
     this.setData({ dateKey: options.date || todayKey() });
+    wx.hideShareMenu();
+  },
+
+  onReady() {
     this.refresh();
   },
 
   onShow() {
-    if (this.data.dateKey) {
-      this.refresh();
-    }
+    if (this.data.previewVersion > 0 && !this.data.exporting && !this.data.sharing) this.refresh();
   },
 
-  onReady() {
-    this.drawTrackPreview();
+  onUnload() {
+    this.setData({ model: null, previewVersion: this.data.previewVersion + 1 });
+    this.removePreviewFile(this.data.previewPath);
   },
 
-  /** 与最终海报共用轨迹投影与绘制，不再用装饰线代替已导入的轨迹。 */
-  drawTrackPreview() {
-    const track = this.data.run?.track;
-    if (!this.data.hasTrack || !track) {
-      return;
-    }
-    wx.createSelectorQuery()
-      .select('#track-preview')
-      .fields({ node: true, size: true })
-      .exec((res) => {
-        const canvas = res?.[0]?.node as WechatMiniprogram.Canvas | undefined;
-        if (!canvas) {
-          return;
-        }
-        try {
-          canvas.width = 936;
-          canvas.height = 96;
-          const ctx = canvas.getContext('2d');
-          const night = this.data.template === 'night';
-          drawTrackPolyline(
-            ctx,
-            track,
-            {
-              routeLine: night ? 'rgba(255, 255, 255, 0.35)' : 'rgba(11, 22, 36, 0.35)',
-              text: night ? '#FFFFFF' : '#0B1624',
-            },
-            { x: 12, y: 7, width: 912, height: 82 },
-          );
-          this.setData({ trackPreviewError: '' });
-        } catch (_error) {
-          this.setData({ trackPreviewError: '轨迹预览加载失败，请重新进入此页。' });
-        }
-      });
+  removePreviewFile(filePath: string) {
+    if (filePath) wx.getFileSystemManager().unlink({ filePath, fail() {} });
   },
 
   refresh() {
-    const entry = getDayEntry(this.data.dateKey);
-    const library = getGearLibrary();
-    const profile = getProfile();
-    const gear = entry.gearIds
-      .map((id) => library.find((item) => item.id === id))
-      .filter((item): item is GearItem => Boolean(item));
-
-    if (!entry.run) {
-      this.setData({
-        hasRun: false,
-        template: entry.template,
-        gear: [],
-        gearMore: 0,
-        nickname: profile.nickname,
-        showNickname: entry.showNickname,
-        photo: toPhotoView(entry.photo),
-        hasTrack: false,
-        trackLabel: '',
-      });
-      return;
-    }
-
-    const poster = buildPosterData(entry.run, gear, entry.template, profile, entry.showNickname);
-    const visibleGear = poster.gear.slice(0, 3).map((item, index) => ({
-      ...item,
-      indexLabel: `0${index + 1}`,
-    }));
-    const track = poster.run.track;
-    const hasTrack = Boolean(track && track.points.length > 1);
-
+    const model = buildPosterData(getDayEntry(this.data.dateKey), getGearLibrary());
     this.setData(
       {
-        hasRun: true,
-        template: poster.template,
-        run: poster.run,
-        distance: formatDistance(poster.run.distanceKm),
-        distanceSize: posterDistanceSize(formatDistance(poster.run.distanceKm)),
-        duration: formatDurationClock(poster.run.durationSec),
-        pace: formatPace(poster.paceSecPerKm),
-        feeling: FEELING_LABELS[poster.run.feeling],
-        dateLabel: poster.dateLabel,
-        dayIndex: poster.dayIndex,
-        routeName: poster.run.routeName,
-        hasTrack,
-        trackLabel: hasTrack && track ? `真实轨迹 ${track.points.length} 点` : '',
-        note: poster.run.note,
-        gear: visibleGear,
-        gearMore: Math.max(0, poster.gear.length - visibleGear.length),
-        nickname: poster.nickname,
-        showNickname: poster.showNickname,
-        photo: toPhotoView(entry.photo),
-        trackPreviewError: '',
+        model,
+        previewVersion: this.data.previewVersion + 1,
+        exportError: '',
+        lastExportPath: '',
       },
-      () => this.drawTrackPreview(),
+      () => void this.renderPreview(),
     );
   },
 
-  selectTemplate(event: TapEvent) {
-    const template = event.currentTarget.dataset.value as PosterTemplate;
-    if (template !== 'day' && template !== 'night') {
-      return;
+  async renderPreview() {
+    const { model, previewVersion, previewPath } = this.data;
+    if (!model || this.data.previewBusy) return;
+    this.setData({ previewBusy: true });
+    try {
+      const canvas = await this.getPosterCanvas();
+      const result = await drawPoster(canvas, model);
+      const filePath = await this.canvasToFile(canvas);
+      if (previewVersion !== this.data.previewVersion) {
+        this.removePreviewFile(filePath);
+        return;
+      }
+      this.setData({
+        previewPath: filePath,
+        photoNotice: result.photoError ? '配图加载失败，当前使用无图版式。可替换或移除配图。' : '',
+      });
+      this.removePreviewFile(previewPath);
+    } catch (error) {
+      if (previewVersion === this.data.previewVersion) {
+        this.setData({
+          previewPath: '',
+          exportError: error instanceof Error ? error.message : '预览生成失败，请重试。',
+        });
+        this.removePreviewFile(previewPath);
+      }
+    } finally {
+      this.setData({ previewBusy: false });
+      if (previewVersion !== this.data.previewVersion && this.data.model) void this.renderPreview();
     }
-    saveTemplate(this.data.dateKey, template);
-    this.setData({ template, exportError: '', lastExportPath: '' }, () => this.drawTrackPreview());
   },
 
-  onNicknameInput(event: InputEvent) {
-    this.setData({ nickname: event.detail.value, exportError: '' });
+  toggleMetric(event: WechatMiniprogram.BaseEvent) {
+    const key = event.currentTarget.dataset.key as PosterMetric;
+    const options = this.data.model?.options;
+    if (!options?.some((option) => option.key === key && option.value)) return;
+    const selected = options.filter((option) =>
+      option.key === key ? !option.selected : option.selected,
+    );
+    savePosterMetrics(
+      this.data.dateKey,
+      selected.map((option) => option.key),
+    );
+    this.refresh();
   },
 
-  onNicknameBlur() {
-    const nickname = this.data.nickname.trim() || 'RUNNER';
-    saveProfile({ nickname });
-    this.setData({ nickname });
-  },
-
-  onShowNicknameChange(event: SwitchEvent) {
-    const showNickname = event.detail.value;
-    saveShowNickname(this.data.dateKey, showNickname);
-    this.setData({ showNickname });
+  openGear() {
+    wx.navigateTo({ url: `/pages/gear/gear?date=${this.data.dateKey}&from=poster` });
   },
 
   chooseFromAlbum() {
@@ -289,7 +137,7 @@ Page({
    * 隐私授权前置在这里，和保存相册共用同一条链路（见 utils/privacy.ts）。
    */
   async pickPhoto(source: 'album' | 'camera') {
-    if (this.data.photoBusy) {
+    if (this.data.photoBusy || this.data.exporting || this.data.sharing) {
       return;
     }
     this.setData({ photoBusy: true, photoNotice: '' });
@@ -311,8 +159,9 @@ Page({
     try {
       const tempFilePath = await this.chooseMediaTempFile(source);
       const croppedPath = await this.cropToSlot(tempFilePath);
-      const photo = await commitDayPhoto(this.data.dateKey, croppedPath);
-      this.setData({ photo: toPhotoView(photo), photoBusy: false, photoNotice: '' });
+      await commitDayPhoto(this.data.dateKey, croppedPath);
+      this.setData({ photoBusy: false, photoNotice: '' });
+      this.refresh();
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
       if (code === 'PHOTO_CANCEL') {
@@ -390,14 +239,10 @@ Page({
     });
   },
 
-  replacePhoto() {
-    void this.pickPhoto('album');
-  },
-
   removePhoto() {
+    if (this.data.photoBusy || this.data.exporting || this.data.sharing) return;
     removeDayPhoto(this.data.dateKey);
-    this.setData({ photo: null, photoNotice: '' });
-    wx.showToast({ title: '已移除配图', icon: 'none' });
+    this.refresh();
   },
 
   getPosterCanvas(): Promise<WechatMiniprogram.Canvas> {
@@ -489,7 +334,7 @@ Page({
     this.setData({ exporting: false, photoBusy: false });
     wx.showModal({
       title: '需要同意隐私授权',
-      content: `${actionHint}需要先同意《隐私保护指引》。你也可以先用「复制成绩文案」，或直接把小程序转发出去。`,
+      content: `${actionHint}需要先同意《隐私保护指引》。授权后可继续处理本地图片。`,
       confirmText: '查看指引',
       cancelText: '稍后',
       success: (res) => {
@@ -562,18 +407,24 @@ Page({
   },
 
   async savePoster() {
-    if (this.data.exporting || !this.data.hasRun) {
+    if (
+      this.data.exporting ||
+      this.data.sharing ||
+      this.data.photoBusy ||
+      this.data.previewBusy ||
+      !this.data.previewPath
+    ) {
       return;
     }
+    const filePath = this.data.previewPath;
     this.setData({
       exporting: true,
       exportError: '',
       lastExportPath: '',
-      photoNotice: '',
       saveFailure: '',
     });
 
-    // 授权前置：用户拒绝隐私就直接停链，不白跑一次绘制，也不去相册设置页找不存在的开关
+    // 保存前先确认隐私授权，以便区分隐私指引和相册权限。
     const privacy = await ensurePrivacyAuthorize();
     if (privacy === 'denied') {
       this.handleSaveFailure('PRIVACY_DENIED');
@@ -585,34 +436,6 @@ Page({
     }
 
     try {
-      const canvas = await this.getPosterCanvas();
-      const model = {
-        template: this.data.template,
-        distance: this.data.distance,
-        duration: this.data.duration,
-        pace: this.data.pace,
-        feeling: this.data.feeling,
-        dateLabel: this.data.dateLabel,
-        dayIndex: this.data.dayIndex,
-        routeName: this.data.routeName,
-        note: this.data.note,
-        gear: this.data.gear,
-        gearMore: this.data.gearMore,
-        nickname: this.data.nickname,
-        showNickname: this.data.showNickname,
-        photo: this.data.photo ? this.data.photo.path : null,
-        track: this.data.run ? this.data.run.track : null,
-      };
-
-      const drawResult = await drawPoster(canvas, model);
-      if (drawResult.photoError) {
-        // 配图读不出来：重画无图版式，绝不导出白图
-        await drawPoster(canvas, { ...model, photo: null });
-        this.setData({ photoNotice: '配图加载失败，已按无图版式导出。' });
-        wx.showToast({ title: '配图加载失败，已用无图版式', icon: 'none' });
-      }
-
-      const filePath = await this.canvasToFile(canvas);
       this.setData({ lastExportPath: filePath });
       await this.saveToAlbum(filePath);
       this.setData({ exporting: false });
@@ -632,21 +455,32 @@ Page({
     }
   },
 
-  copyCaption() {
-    const caption = `ROTD ${this.data.distance} km｜${this.data.duration}｜配速 ${this.data.pace}｜${this.data.routeName}`;
-    wx.setClipboardData({ data: caption });
+  sharePoster() {
+    const { previewPath, previewBusy, photoBusy, exporting, sharing } = this.data;
+    if (!previewPath || previewBusy || photoBusy || exporting || sharing) return;
+    if (!wx.canIUse('showShareImageMenu')) {
+      this.showShareFallback();
+      return;
+    }
+    this.setData({ sharing: true, exportError: '' });
+    wx.showShareImageMenu({
+      path: previewPath,
+      fail: ({ errMsg }) => {
+        if (!errMsg?.toLowerCase().includes('cancel')) {
+          this.showShareFallback();
+        }
+      },
+      complete: () => this.setData({ sharing: false }),
+    });
+  },
+
+  showShareFallback() {
+    this.setData({ exportError: '请先保存图片，再从微信相册选择这张分享卡发送。' });
+    wx.nextTick(() => wx.pageScrollTo({ selector: '#export-error', duration: 250 }));
   },
 
   goEdit() {
-    wx.navigateTo({ url: `/pages/run-edit/run-edit?date=${this.data.dateKey}` });
-  },
-
-  onShareAppMessage() {
-    return {
-      title: this.data.hasRun
-        ? `今日 ${this.data.distance} km · ${this.data.duration} · 配速 ${this.data.pace}`
-        : 'ROTD · 记录今天的跑量',
-      path: '/pages/index/index',
-    };
+    const from = this.data.model ? '&from=poster' : '';
+    wx.navigateTo({ url: `/pages/run-edit/run-edit?date=${this.data.dateKey}${from}` });
   },
 });

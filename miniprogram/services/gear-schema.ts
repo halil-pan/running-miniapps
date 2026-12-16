@@ -8,13 +8,25 @@ import type { GearCategory, GearItem } from '../models/index';
  * Node 的类型剥离能力加载，避免为了跑迁移测试再引入一套编译链。
  */
 
-export const GEAR_CATEGORY_ORDER: GearCategory[] = ['shoes', 'top', 'bottom', 'hat', 'other'];
+export const GEAR_CATEGORY_ORDER: GearCategory[] = [
+  'shoes',
+  'top',
+  'bottom',
+  'watch',
+  'hat',
+  'glasses',
+  'socks',
+  'other',
+];
 
 export const GEAR_CATEGORY_LABELS: Record<GearCategory, string> = {
   shoes: '跑鞋',
   top: '上衣',
   bottom: '裤子',
   hat: '帽子',
+  watch: '手表',
+  glasses: '眼镜',
+  socks: '袜子',
   other: '其他',
 };
 
@@ -23,15 +35,21 @@ export const GEAR_CATEGORY_ACCENT: Record<GearCategory, string> = {
   top: '#38BDF8',
   bottom: '#8AA9BC',
   hat: '#D8A58C',
+  watch: '#A9B5FC',
+  glasses: '#B4DF8E',
+  socks: '#EDAFCE',
   other: '#A5B2BB',
 };
 
-/** 旧版三分类到新五分类的映射：apparel 拆上衣，accessory 归其他 */
+/** 旧版三分类到当前分类的映射：apparel 拆上衣，accessory 归其他 */
 export const LEGACY_CATEGORY_MAP: Record<string, GearCategory> = {
   shoes: 'shoes',
   top: 'top',
   bottom: 'bottom',
   hat: 'hat',
+  watch: 'watch',
+  glasses: 'glasses',
+  socks: 'socks',
   other: 'other',
   apparel: 'top',
   accessory: 'other',
@@ -53,16 +71,22 @@ export interface GearMigrationResult {
 }
 
 export function isGearCategory(value: unknown): value is GearCategory {
-  return typeof value === 'string' && value in GEAR_CATEGORY_ACCENT;
+  return (
+    typeof value === 'string' && Object.prototype.hasOwnProperty.call(GEAR_CATEGORY_ACCENT, value)
+  );
 }
 
-/** 把任意历史分类值收敛到当前五分类 */
+/** 把任意历史分类值收敛到当前分类 */
 export function normalizeCategory(value: unknown): GearCategory {
   if (typeof value !== 'string') {
     return 'other';
   }
   const key = value.trim().toLowerCase();
-  return LEGACY_CATEGORY_MAP[key] ?? 'other';
+  return (
+    (Object.prototype.hasOwnProperty.call(LEGACY_CATEGORY_MAP, key)
+      ? LEGACY_CATEGORY_MAP[key]
+      : undefined) ?? 'other'
+  );
 }
 
 function asTrimmedString(value: unknown): string {

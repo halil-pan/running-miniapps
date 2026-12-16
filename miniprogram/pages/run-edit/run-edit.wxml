@@ -14,7 +14,7 @@
     <text class="edit__sub">只记必要的数据，剩下的交给分享图。</text>
   </view>
 
-  <view class="fit-import">
+  <view wx:if="{{!fromPoster}}" class="fit-import">
     <view class="fit-import__head">
       <view class="fit-import__copy">
         <text class="eyebrow">FIT Import</text>
@@ -41,7 +41,7 @@
       </view>
       <text wx:if="{{fitMissing}}" class="fit-result__missing">{{fitMissing}}</text>
       <view class="fit-result__actions">
-        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">写入 {{fitSummary.dateKey || dateKey}} 的记录</button>
+        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">填入本次记录</button>
         <button class="btn btn--ghost fit-result__cancel" bindtap="dismissFit">取消</button>
       </view>
     </view>
@@ -59,10 +59,12 @@
         <text class="field__label">日期</text>
         <text class="field__meta">{{dateKey}}</text>
       </view>
-      <view class="date-row">
-        <text class="date-row__main">{{dateLabel}}</text>
-        <text class="date-row__sub">{{weekday}}</text>
-      </view>
+      <picker mode="date" value="{{dateKey}}" bindchange="onDateChange" disabled="{{fromPoster}}">
+        <view class="date-row">
+          <text class="date-row__main">{{dateLabel}}</text>
+          <text class="date-row__sub">{{weekday}}{{fromPoster ? '' : ' · 更改日期'}}</text>
+        </view>
+      </picker>
     </view>
 
     <view class="field field--distance">
@@ -97,7 +99,7 @@
           value="{{minutesInput}}"
           placeholder="00"
           placeholder-class="input-placeholder"
-          maxlength="3"
+          maxlength="4"
           bindinput="onMinutesInput"
         />
         <text class="duration-colon display">:</text>
@@ -125,36 +127,8 @@
 
     <view class="field">
       <view class="field__head">
-        <text class="field__label">出发时间</text>
-        <text class="field__meta">选填</text>
-      </view>
-      <picker mode="time" value="{{startedAt}}" bindchange="onTimeChange">
-        <view class="time-picker">
-          <text class="time-picker__value display">{{startedAt}}</text>
-          <text class="time-picker__action">调整</text>
-        </view>
-      </picker>
-    </view>
-
-    <view class="field">
-      <view class="field__head">
-        <text class="field__label">路线</text>
-        <text class="field__meta">选填</text>
-      </view>
-      <input
-        class="text-input"
-        value="{{routeName}}"
-        placeholder="例如：滨江绿道 · 北岸折返"
-        placeholder-class="input-placeholder"
-        maxlength="24"
-        bindinput="onRouteInput"
-      />
-    </view>
-
-    <view class="field">
-      <view class="field__head">
         <text class="field__label">训练感受</text>
-        <text class="field__meta">{{feelings[feeling - 1].label}}</text>
+        <text class="field__meta">选填</text>
       </view>
       <view class="feelings">
         <view
@@ -164,7 +138,7 @@
           data-value="{{item.value}}"
           bindtap="onFeelingTap"
         >
-          <text class="feeling__index display">0{{item.value}}</text>
+
           <text class="feeling__label">{{item.label}}</text>
         </view>
       </view>
@@ -172,24 +146,16 @@
 
     <view class="field">
       <view class="field__head">
-        <text class="field__label">一句话</text>
-        <text class="field__meta">{{noteCount}} / 60</text>
+        <text class="field__label">天气温度（°C）</text>
+        <text class="field__meta">选填</text>
       </view>
-      <textarea
-        class="note-input"
-        value="{{note}}"
-        placeholder="今天的风、最后两公里，或者什么都不说。"
-        placeholder-class="input-placeholder"
-        maxlength="60"
-        auto-height
-        bindinput="onNoteInput"
-      />
-      <text wx:if="{{errors.note}}" class="field__error">{{errors.note}}</text>
+      <input class="text-input" value="{{temperatureInput}}" placeholder="例如 -2 或 18.5" maxlength="8" bindinput="onTemperatureInput" />
+      <text wx:if="{{errors.temperature}}" class="field__error">{{errors.temperature}}</text>
     </view>
   </view>
 
   <view class="edit__actions">
-    <button class="btn btn--primary" bindtap="save">保存并选择装备</button>
+    <button class="btn btn--primary" bindtap="save" disabled="{{fitBusy || fitCells.length || saving}}">{{fromPoster ? '保存并返回' : '保存并选择装备'}}</button>
     <button class="btn btn--ghost edit__cancel" bindtap="cancel">取消</button>
   </view>
 </view>

@@ -38,15 +38,15 @@ export function drawTrackPolyline(
 
   const start = points[0];
   const end = points[points.length - 1];
-  ctx.strokeStyle = '#38BDF8';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = theme.text;
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.arc(start.x, start.y, 6, 0, Math.PI * 2);
+  ctx.arc(start.x, start.y, 10, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = '#D8A58C';
+  ctx.fillStyle = theme.text;
   ctx.beginPath();
-  ctx.arc(end.x, end.y, 5, 0, Math.PI * 2);
+  ctx.arc(end.x, end.y, 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

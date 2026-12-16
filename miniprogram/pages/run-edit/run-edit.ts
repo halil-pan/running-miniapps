@@ -3,7 +3,6 @@ import { getDayEntry, saveRun } from '../../services/storage';
 import {
   FIT_MAX_BYTES,
   appendTrackMissing,
-  isSummaryWritable,
   summarizeFit,
   type FitImportSummary,
 } from '../../services/fit-import';
@@ -44,9 +43,12 @@ interface EditData {
   secondsInput: string;
   startedAt: string;
   routeName: string;
-  feeling: RunFeeling;
+  feeling: RunFeeling | null;
+  temperatureInput: string;
+  fromPoster: boolean;
+  editingDate: string;
+  saving: boolean;
   note: string;
-  noteCount: number;
   paceLabel: string;
   isDemo: boolean;
   feelings: FeelingOption[];
@@ -62,7 +64,7 @@ interface EditData {
   errors: {
     distance: string;
     duration: string;
-    note: string;
+    temperature: string;
   };
 }
 
@@ -92,21 +94,11 @@ function fitCells(summary: FitResult): FitCell[] {
       value: summary.durationSec === null ? '—' : formatDurationClock(summary.durationSec),
     },
     { label: '配速', value: formatPace(summary.paceSecPerKm ?? 0) },
-    { label: '开始', value: summary.startedAt ?? '—' },
     {
       label: '轨迹',
       value: summary.track ? `${summary.track.points.length} 点` : '无',
     },
   ];
-  if (summary.avgHeartRate !== null) {
-    cells.push({ label: '平均心率', value: `${summary.avgHeartRate} bpm` });
-  }
-  if (summary.avgCadence !== null) {
-    cells.push({ label: '平均步频', value: `${summary.avgCadence}` });
-  }
-  if (summary.calories !== null) {
-    cells.push({ label: '卡路里', value: `${summary.calories} kcal` });
-  }
   return cells;
 }
 
@@ -120,9 +112,12 @@ Page({
     secondsInput: '',
     startedAt: '06:30',
     routeName: '',
-    feeling: 3,
+    feeling: null,
+    temperatureInput: '',
+    fromPoster: false,
+    editingDate: '',
+    saving: false,
     note: '',
-    noteCount: 0,
     paceLabel: '--\'--"',
     isDemo: false,
     feelings: FEELINGS,
@@ -138,14 +133,14 @@ Page({
     errors: {
       distance: '',
       duration: '',
-      note: '',
+      temperature: '',
     },
   } as EditData,
 
   onLoad(options: Record<string, string | undefined>) {
     const dateKey = options.date || todayKey();
     const entry = getDayEntry(dateKey);
-    const run = entry.run;
+    const run = options.mode === 'import' ? null : entry.run;
     const minutes = run ? Math.floor(run.durationSec / 60) : 0;
     const seconds = run ? run.durationSec % 60 : 0;
     const track = run?.track ?? null;
@@ -159,15 +154,18 @@ Page({
       secondsInput: run ? String(seconds) : '',
       startedAt: run?.startedAt || '06:30',
       routeName: run?.routeName || '',
-      feeling: run?.feeling || 3,
+      feeling: run?.feeling ?? null,
+      temperatureInput: run?.temperatureC == null ? '' : String(run.temperatureC),
+      fromPoster: options.from === 'poster',
+      editingDate: run ? dateKey : '',
       note: run?.note || '',
-      noteCount: (run?.note || '').length,
       paceLabel: run ? formatPace(calculatePace(run.distanceKm, run.durationSec)) : '--\'--"',
       isDemo: Boolean(run?.isDemo),
       track,
       metrics: run?.metrics ?? null,
       trackLabel: track ? `真实轨迹 ${track.points.length} 点` : '',
     });
+    if (options.mode === 'import') this.importFit();
   },
 
   onDistanceInput(event: InputEvent) {
@@ -197,27 +195,19 @@ Page({
     });
   },
 
-  onTimeChange(event: InputEvent) {
-    this.setData({ startedAt: event.detail.value });
+  onDateChange(event: InputEvent) {
+    const dateKey = event.detail.value;
+    this.setData({ dateKey, dateLabel: formatDateCn(dateKey), weekday: weekdayCn(dateKey) });
   },
 
-  onRouteInput(event: InputEvent) {
-    this.setData({ routeName: event.detail.value });
-  },
-
-  onNoteInput(event: InputEvent) {
-    const note = event.detail.value;
-    this.setData({
-      note,
-      noteCount: note.length,
-      'errors.note': '',
-    });
+  onTemperatureInput(event: InputEvent) {
+    this.setData({ temperatureInput: event.detail.value, 'errors.temperature': '' });
   },
 
   onFeelingTap(event: TapEvent) {
     const value = Number(event.currentTarget.dataset.value) as RunFeeling;
     if (value >= 1 && value <= 5) {
-      this.setData({ feeling: value });
+      this.setData({ feeling: value === this.data.feeling ? null : value });
     }
   },
 
@@ -230,14 +220,14 @@ Page({
     if (this.data.fitBusy) {
       return;
     }
-    this.setData({ fitBusy: true, fitError: '', fitSummary: null, fitCells: [], fitMissing: '' });
+    this.setData({ fitBusy: true, fitError: '' });
 
     let tempFilePath = '';
     try {
       const file = await this.chooseFitFile();
       tempFilePath = file.path;
       if (!file.name.toLowerCase().endsWith('.fit')) {
-        throw new Error('请选择 .fit 文件。开发者工具不会按扩展名过滤，需要在代码里再校验一次。');
+        throw new Error('请选择 .fit 文件。');
       }
       if (file.size > FIT_MAX_BYTES) {
         throw new Error('文件超过 5MB，请在运动 App 里导出精简版本后再试。');
@@ -253,13 +243,18 @@ Page({
         throw new Error('文件里没有距离和时长，请换一个包含运动数据的 FIT 文件。');
       }
 
-      const missing = appendTrackMissing(summary.missingFields, track);
+      const missing = appendTrackMissing(
+        summary.missingFields.filter((field) => field !== '开始时间'),
+        track,
+      );
       this.setData({
         fitBusy: false,
         fitFileName: file.name,
         fitSummary: result,
         fitCells: fitCells(result),
-        fitMissing: missing.length ? `未包含：${missing.join('、')}，可以手动补充。` : '',
+        fitMissing: missing.length
+          ? `文件未包含${missing.join('、')}。距离或时长缺失时可手动补齐。`
+          : '',
       });
     } catch (error) {
       if (error instanceof Error && error.message === 'FIT_CANCEL') {
@@ -331,27 +326,17 @@ Page({
     });
   },
 
-  /** 用户确认：按运动日期写入记录，日期缺失时保留当前表单日期 */
+  /** 把可用字段填入当前草稿，缺失的字段继续沿用表单值 */
   applyFit() {
     const summary = this.data.fitSummary;
     if (!summary) {
       return;
     }
-    if (
-      !isSummaryWritable(summary) ||
-      summary.distanceKm === null ||
-      summary.durationSec === null
-    ) {
-      this.setData({
-        fitError: '解析到的距离或时长超出可录入范围，请手动核对后填写。',
-      });
-      return;
-    }
-
-    const durationSec = Math.round(summary.durationSec);
-    const minutesInput = String(Math.floor(durationSec / 60));
-    const secondsInput = String(durationSec % 60);
-    const distanceInput = summary.distanceKm.toFixed(2);
+    const durationSec = summary.durationSec === null ? null : Math.round(summary.durationSec);
+    const minutesInput =
+      durationSec === null ? this.data.minutesInput : String(Math.floor(durationSec / 60));
+    const secondsInput = durationSec === null ? this.data.secondsInput : String(durationSec % 60);
+    const distanceInput = summary.distanceKm?.toFixed(2) ?? this.data.distanceInput;
     const startedAt = summary.startedAt || this.data.startedAt;
     const track = summary.track;
     const dateKey = summary.dateKey ?? this.data.dateKey;
@@ -367,20 +352,6 @@ Page({
       metrics.calories = summary.calories;
     }
 
-    const run: RunRecord = {
-      date: dateKey,
-      distanceKm: summary.distanceKm,
-      durationSec,
-      startedAt,
-      routeName: this.data.routeName.trim() || '未命名路线',
-      feeling: this.data.feeling,
-      note: this.data.note.trim().replace(/\s+/g, ' '),
-      isDemo: false,
-      ...(track ? { track } : {}),
-      ...(Object.keys(metrics).length > 0 ? { metrics } : {}),
-    };
-
-    saveRun(dateKey, run);
     this.setData({
       dateKey,
       dateLabel: formatDateCn(dateKey),
@@ -401,7 +372,6 @@ Page({
       'errors.distance': '',
       'errors.duration': '',
     });
-    wx.showToast({ title: '已写入运动日记录', icon: 'success' });
   },
 
   /**
@@ -433,10 +403,13 @@ Page({
   },
 
   save() {
+    if (this.data.fitBusy || this.data.fitSummary || this.data.saving) return;
     const distance = parsePositiveNumber(this.data.distanceInput.replace(',', '.'));
     const seconds = parsePositiveNumber(this.data.secondsInput);
     const durationSec = totalDuration(this.data.minutesInput, this.data.secondsInput);
-    const errors = { distance: '', duration: '', note: '' };
+    const errors = { distance: '', duration: '', temperature: '' };
+    const temp = this.data.temperatureInput.trim();
+    const temperatureC = temp ? Number(temp) : undefined;
 
     if (distance < 0.01 || distance > 100) {
       errors.distance = '请输入 0.01 - 100 之间的距离';
@@ -448,11 +421,11 @@ Page({
     } else if (durationSec > 86400) {
       errors.duration = '时长看起来不太对，请检查';
     }
-    if (this.data.note.length > 60) {
-      errors.note = '一句话最多 60 个字';
+    if (temp && (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(temp) || !Number.isFinite(temperatureC))) {
+      errors.temperature = '请输入有效的摄氏温度';
     }
 
-    if (errors.distance || errors.duration || errors.note) {
+    if (errors.distance || errors.duration || errors.temperature) {
       this.setData({ errors });
       return;
     }
@@ -463,19 +436,37 @@ Page({
       durationSec,
       startedAt: this.data.startedAt || '00:00',
       routeName: this.data.routeName.trim() || '未命名路线',
-      feeling: this.data.feeling,
+      ...(this.data.feeling ? { feeling: this.data.feeling } : {}),
+      ...(temperatureC !== undefined ? { temperatureC } : {}),
       note: this.data.note.trim().replace(/\s+/g, ' '),
       isDemo: false,
       ...(this.data.track ? { track: this.data.track } : {}),
       ...(this.data.metrics ? { metrics: this.data.metrics } : {}),
     };
 
-    saveRun(this.data.dateKey, run);
-    this.setData({ isDemo: false });
-    wx.showToast({ title: '已保存', icon: 'success' });
-    setTimeout(() => {
-      wx.navigateTo({ url: `/pages/gear/gear?date=${this.data.dateKey}` });
-    }, 300);
+    if (this.data.editingDate !== run.date && getDayEntry(run.date).run) {
+      this.setData({ saving: true });
+      wx.showModal({
+        title: '替换这一天的跑步？',
+        content: `${run.date} 已有记录。装备和照片会保留。`,
+        success: ({ confirm }) => {
+          if (confirm) this.commitRun(run);
+        },
+        complete: () => this.setData({ saving: false }),
+      });
+      return;
+    }
+    this.commitRun(run);
+  },
+
+  commitRun(run: RunRecord) {
+    if (!saveRun(run.date, run)) return;
+    this.setData({ isDemo: false, editingDate: run.date });
+    if (this.data.fromPoster) {
+      wx.navigateBack();
+      return;
+    }
+    wx.navigateTo({ url: `/pages/gear/gear?date=${this.data.dateKey}` });
   },
 
   cancel() {

@@ -7,14 +7,14 @@
 
   <view class="gear-head">
     <text class="eyebrow">The Kit</text>
-    <text class="gear-head__title">今天上脚了什么？</text>
+    <text class="gear-head__title">本次装备</text>
     <text class="gear-head__sub">选进分享图，顺序就是海报里的顺序。</text>
     <text class="gear-head__link" bindtap="openManage">管理装备库 →</text>
   </view>
 
   <view class="selected">
     <view class="between">
-      <text class="eyebrow">Selected / 今日装备</text>
+      <text class="eyebrow">分享卡装备</text>
       <text class="selected__count display">{{selectedCount}} / {{maxGear}}</text>
     </view>
 
@@ -63,7 +63,7 @@
       <input
         class="add-form__input"
         value="{{newName}}"
-        placeholder="名称，例如 Vaporfly 3"
+        placeholder="型号，例如 Vaporfly 3"
         placeholder-class="input-placeholder"
         maxlength="24"
         bindinput="onNameInput"
@@ -71,7 +71,7 @@
       <input
         class="add-form__input"
         value="{{newBrand}}"
-        placeholder="品牌，例如 Nike（收录的品牌会自动配 Logo）"
+        placeholder="品牌，例如 Nike"
         placeholder-class="input-placeholder"
         maxlength="20"
         bindinput="onBrandInput"
@@ -105,7 +105,7 @@
         >
           <view class="gear-card__accent" style="background: {{gear.accent}}"></view>
           <view class="gear-card__body">
-            <text class="gear-card__brand">{{gear.brand}}</text>
+            <text class="gear-card__brand">{{gear.brand}}{{gear.archived ? ' · 已归档' : ''}}</text>
             <text class="gear-card__name">{{gear.name}}</text>
           </view>
           <view class="gear-card__check">{{gear.selected ? '✓' : '+'}}</view>
@@ -119,7 +119,7 @@
   </view>
 
   <view class="gear-actions">
-    <button class="btn btn--primary" bindtap="goNext">下一步：预览分享图</button>
-    <text class="gear-actions__hint">未选装备也可以生成，海报里会显示「今天轻装上阵」。</text>
+    <button class="btn btn--primary" bindtap="goNext">{{editingPoster ? '完成' : '预览分享卡'}}</button>
+    <button class="btn btn--ghost" bindtap="skipGear">{{editingPoster ? '不展示装备' : '跳过装备'}}</button>
   </view>
 </view>

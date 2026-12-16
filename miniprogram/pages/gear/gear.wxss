@@ -1,6 +1,6 @@
 .gear-page {
   padding-top: 20rpx;
-  padding-bottom: 300rpx;
+  padding-bottom: calc(300rpx + env(safe-area-inset-bottom));
 }
 
 .gear-head {
@@ -35,7 +35,7 @@
   padding: 30rpx 28rpx;
   border-radius: 28rpx;
   background: linear-gradient(150deg, #16465f 0%, #0f2b3f 55%, #0b1624 100%);
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .selected .eyebrow {
@@ -217,7 +217,7 @@
   width: 40rpx;
   height: 40rpx;
   border-radius: 50%;
-  background: #eef4f8;
+  background: var(--paper);
   font-size: 24rpx;
   color: #93a1ab;
 }
@@ -228,7 +228,7 @@
 }
 
 .gear-card--on .gear-card__check {
-  background: var(--ink);
+  background: var(--paper);
   color: var(--sun);
 }
 
@@ -253,7 +253,7 @@
   margin-bottom: 12rpx;
   padding: 0 20rpx;
   border-radius: 14rpx;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 26rpx;
 }
 
@@ -271,15 +271,15 @@
   padding: 0 26rpx;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
-  background: #ffffff;
+  background: var(--surface);
   font-size: 23rpx;
   color: var(--ink-soft);
 }
 
 .category-chip--active {
   border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .add-form__error {
@@ -305,13 +305,15 @@
 }
 
 .gear-actions {
+  display: grid;
+  gap: 12rpx;
   position: fixed;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 10;
   padding: 60rpx 40rpx calc(24rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(243, 247, 249, 0) 0%, #f3f7f9 34%);
+  background: linear-gradient(180deg, rgba(13, 25, 43, 0) 0%, #0d192b 34%);
 }
 
 .gear-actions__hint {

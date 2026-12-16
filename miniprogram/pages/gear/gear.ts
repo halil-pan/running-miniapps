@@ -5,7 +5,14 @@ import {
   GEAR_CATEGORY_ORDER,
 } from '../../services/gear-schema';
 import { findBrand } from '../../data/brands';
-import { addGear, getDayEntry, getGearLibrary, saveGearSelection } from '../../services/storage';
+import {
+  addGear,
+  getDayEntry,
+  getGearLibrary,
+  savePosterGear,
+  getPosterGearIds,
+  MAX_POSTER_GEAR,
+} from '../../services/storage';
 import { todayKey } from '../../utils/date';
 
 type InputEvent = WechatMiniprogram.CustomEvent<{ value: string }>;
@@ -39,9 +46,10 @@ interface GearData {
   newCategory: GearCategory;
   categories: CategoryOption[];
   addError: string;
+  editingPoster: boolean;
 }
 
-const MAX_GEAR = 5;
+const MAX_GEAR = MAX_POSTER_GEAR;
 
 function toView(item: GearItem, selectedIds: string[]): GearView {
   return {
@@ -67,10 +75,11 @@ Page({
       label: GEAR_CATEGORY_LABELS[value],
     })),
     addError: '',
+    editingPoster: false,
   } as GearData,
 
   onLoad(options: Record<string, string | undefined>) {
-    this.setData({ dateKey: options.date || todayKey() });
+    this.setData({ dateKey: options.date || todayKey(), editingPoster: options.from === 'poster' });
     this.refresh();
   },
 
@@ -84,15 +93,19 @@ Page({
     const entry = getDayEntry(this.data.dateKey);
     // 全库用于解析已选（含已归档），分组只用未归档的
     const library = getGearLibrary();
-    const active = library.filter((item) => !item.archived);
-    const selected = entry.gearIds
+    const active = library.filter(
+      (item) =>
+        !item.archived || entry.gearIds.includes(item.id) || entry.posterGearIds?.includes(item.id),
+    );
+    const selectedIds = getPosterGearIds(entry);
+    const selected = selectedIds
       .map((id) => library.find((item) => item.id === id))
       .filter((item): item is GearItem => Boolean(item))
-      .map((item) => toView(item, entry.gearIds));
+      .map((item) => toView(item, selectedIds));
     const groups = GEAR_CATEGORY_ORDER.map((category) => {
       const items = active
         .filter((item) => item.category === category)
-        .map((item) => toView(item, entry.gearIds));
+        .map((item) => toView(item, selectedIds));
       return {
         category,
         label: GEAR_CATEGORY_LABELS[category],
@@ -108,7 +121,7 @@ Page({
   },
 
   persist(ids: string[]) {
-    saveGearSelection(this.data.dateKey, ids);
+    savePosterGear(this.data.dateKey, ids);
     this.refresh();
   },
 
@@ -187,7 +200,7 @@ Page({
     if (autoSelected) {
       ids.push(item.id);
     }
-    saveGearSelection(this.data.dateKey, ids);
+    savePosterGear(this.data.dateKey, ids);
 
     this.setData({
       showAddForm: false,
@@ -207,7 +220,16 @@ Page({
     wx.navigateTo({ url: '/pages/gear-manage/gear-manage' });
   },
 
+  skipGear() {
+    this.persist([]);
+    this.goNext();
+  },
+
   goNext() {
+    if (this.data.editingPoster) {
+      wx.navigateBack();
+      return;
+    }
     const entry = getDayEntry(this.data.dateKey);
     if (!entry.run) {
       wx.showToast({ title: '先记录今天的跑步', icon: 'none' });

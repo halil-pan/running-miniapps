@@ -13,8 +13,8 @@ export const PHOTO_POLICY = {
   maxBytes: 24 * 1024 * 1024,
 };
 
-/** 槽位比例：1080 × 620 ≈ 16:9，与 `PHOTO_SLOT_HEIGHT` 对应 */
-export const PHOTO_CROP_SCALE = '16:9';
+/** 裁剪后由海报按信息带高度居中裁切 */
+export const PHOTO_CROP_SCALE = '1:1';
 
 const ALLOWED_EXTENSIONS = ['jpg', 'png', 'webp', 'heic'];
 
@@ -121,18 +121,20 @@ export function removePhotoFile(path: string | undefined): void {
 export async function commitDayPhoto(date: string, tempFilePath: string): Promise<PhotoMeta> {
   const previous = getDayEntry(date).photo;
   const meta = await storePhotoFile(tempFilePath, date);
+  if (!saveDayPhoto(date, meta)) {
+    removePhotoFile(meta.path);
+    throw new Error('配图保存失败，请重试。');
+  }
   if (previous && previous.path !== meta.path) {
     removePhotoFile(previous.path);
   }
-  saveDayPhoto(date, meta);
   prunePhotos();
   return meta;
 }
 
 export function removeDayPhoto(date: string): void {
   const previous = getDayEntry(date).photo;
-  saveDayPhoto(date, null);
-  removePhotoFile(previous?.path);
+  if (saveDayPhoto(date, null)) removePhotoFile(previous?.path);
 }
 
 export interface PruneResult {

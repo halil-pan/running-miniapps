@@ -2,6 +2,7 @@ import type {
   DayEntry,
   GearItem,
   PhotoMeta,
+  PosterMetric,
   PosterTemplate,
   Profile,
   RunRecord,
@@ -34,11 +35,13 @@ function read<T>(key: string): T | null {
   }
 }
 
-function write<T>(key: string, value: T): void {
+function write<T>(key: string, value: T): boolean {
   try {
     wx.setStorageSync(key, value);
+    return true;
   } catch (_error) {
     wx.showToast({ title: '本地保存失败', icon: 'none' });
+    return false;
   }
 }
 
@@ -63,25 +66,24 @@ export function getDayEntry(date: string): DayEntry {
   };
 }
 
-export function saveDayEntry(date: string, entry: DayEntry): void {
-  write(dayStorageKey(date), entry);
+export function saveDayEntry(date: string, entry: DayEntry): boolean {
+  return write(dayStorageKey(date), entry);
 }
 
-export function saveRun(date: string, run: RunRecord): void {
+export function saveRun(date: string, run: RunRecord): boolean {
   const entry = getDayEntry(date);
-  saveDayEntry(date, { ...entry, run });
+  return saveDayEntry(date, { ...entry, run });
 }
 
 /** 配图跟随当天记录保留；`null` 表示移除 */
-export function saveDayPhoto(date: string, photo: PhotoMeta | null): void {
+export function saveDayPhoto(date: string, photo: PhotoMeta | null): boolean {
   const entry = getDayEntry(date);
   if (!photo) {
     const next: DayEntry = { ...entry };
     delete next.photo;
-    saveDayEntry(date, next);
-    return;
+    return saveDayEntry(date, next);
   }
-  saveDayEntry(date, { ...entry, photo });
+  return saveDayEntry(date, { ...entry, photo });
 }
 
 /** 所有已写入 Storage 的日期 key（用于配图容量兜底） */
@@ -100,6 +102,22 @@ export function listDayDates(): string[] {
 export function saveGearSelection(date: string, gearIds: string[]): void {
   const entry = getDayEntry(date);
   saveDayEntry(date, { ...entry, gearIds });
+}
+
+export const MAX_POSTER_GEAR = 3;
+
+export function getPosterGearIds(entry: DayEntry): string[] {
+  return [...new Set(entry.posterGearIds ?? entry.gearIds)].slice(0, MAX_POSTER_GEAR);
+}
+
+export function savePosterGear(date: string, ids: string[]): void {
+  const entry = getDayEntry(date);
+  saveDayEntry(date, { ...entry, posterGearIds: [...new Set(ids)].slice(0, MAX_POSTER_GEAR) });
+}
+
+export function savePosterMetrics(date: string, posterMetrics: PosterMetric[]): void {
+  const entry = getDayEntry(date);
+  saveDayEntry(date, { ...entry, posterMetrics });
 }
 
 export function saveTemplate(date: string, template: PosterTemplate): void {

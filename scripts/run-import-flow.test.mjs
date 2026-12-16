@@ -95,13 +95,16 @@ test('FIT 日期贯穿实际页面与 Storage：写入、手动保存及装备�
   page.data.fitSummary = importResult('2026-12-09');
   page.applyFit();
   assert.equal(page.data.dateKey, '2026-12-09');
+  assert.equal(storage.get('rotd:v1:day:2026-12-09').run, undefined);
+  page.save();
   const run = storage.get('rotd:v1:day:2026-12-09').run;
   assert.equal(run.date, '2026-12-09');
   assert.equal(run.track.points.length, 2);
   assert.equal(storage.get('rotd:v1:day:2026-12-16'), source);
   assert.deepEqual(storage.get('rotd:v1:day:2026-12-09').gearIds, ['target']);
   page.save();
-  load('miniprogram/services/storage.ts').saveGearSelection('2026-12-09', ['selected']);
+  load('miniprogram/services/storage.ts').savePosterGear('2026-12-09', ['selected']);
+  assert.deepEqual(storage.get('rotd:v1:day:2026-12-09').gearIds, ['target']);
   assert.equal(storage.get('rotd:v1:day:2026-12-09').run.track.points.length, 2);
 });
 
@@ -113,5 +116,35 @@ test('没有运动日期时保留所选日期；新文件没有轨迹时清除�
   page.applyFit();
   assert.equal(page.data.dateKey, '2026-12-16');
   assert.equal(page.data.track, null);
+  page.save();
   assert.equal(storage.get('rotd:v1:day:2026-12-16').run.track, undefined);
+});
+
+test('FIT 缺少距离时保留手填距离与温度，确认后可保存解析到的时长和轨迹', () => {
+  const { page, storage } = runtime();
+  page.onLoad({ date: '2026-12-16' });
+  page.onDistanceInput({ detail: { value: '4.2' } });
+  page.onTemperatureInput({ detail: { value: '-2.5' } });
+  page.data.fitSummary = { ...importResult(null), distanceKm: null };
+  page.applyFit();
+  page.save();
+  const run = storage.get('rotd:v1:day:2026-12-16').run;
+  assert.equal(run.distanceKm, 4.2);
+  assert.equal(run.durationSec, 1243);
+  assert.equal(run.temperatureC, -2.5);
+  assert.equal(run.track.points.length, 2);
+});
+
+test('旧记录的装备顺序独立于卡片筛选，最多显示三件且支持归档', () => {
+  const { load } = runtime();
+  const { getPosterGearIds, getDayEntry, saveDayEntry, savePosterGear } = load(
+    'miniprogram/services/storage.ts',
+  );
+  const date = '2026-12-16';
+  saveDayEntry(date, { gearIds: ['a', 'b', 'c', 'd', 'e'] });
+  assert.deepEqual(Array.from(getPosterGearIds(getDayEntry(date))), ['a', 'b', 'c']);
+  savePosterGear(date, ['e', 'd', 'a']);
+  const entry = getDayEntry(date);
+  assert.deepEqual(entry.gearIds, ['a', 'b', 'c', 'd', 'e']);
+  assert.deepEqual(Array.from(getPosterGearIds(entry)), ['e', 'd', 'a']);
 });

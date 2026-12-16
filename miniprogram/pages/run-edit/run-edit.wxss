@@ -32,7 +32,7 @@
 
 .field {
   padding: 32rpx 0;
-  border-bottom: 1rpx solid #edf2f5;
+  border-bottom: 1rpx solid var(--line);
 }
 
 .field:last-child {
@@ -123,7 +123,7 @@
   letter-spacing: -2rpx;
   text-align: center;
   border-radius: 16rpx;
-  background: #f5f9fb;
+  background: var(--paper);
 }
 
 .duration-colon {
@@ -153,7 +153,7 @@
   display: block;
   font-size: 20rpx;
   letter-spacing: 2rpx;
-  color: #5b7d8f;
+  color: var(--muted);
 }
 
 .pace-card__value {
@@ -168,7 +168,7 @@
   padding-bottom: 6rpx;
   font-size: 20rpx;
   letter-spacing: 2rpx;
-  color: #5b7d8f;
+  color: var(--muted);
 }
 
 .time-picker {
@@ -178,7 +178,7 @@
   height: 92rpx;
   padding: 0 24rpx;
   border-radius: 16rpx;
-  background: #f5f9fb;
+  background: var(--paper);
 }
 
 .time-picker__value {
@@ -195,7 +195,7 @@
   height: 92rpx;
   padding: 0 24rpx;
   border-radius: 16rpx;
-  background: #f5f9fb;
+  background: var(--paper);
   font-size: 28rpx;
 }
 
@@ -213,7 +213,7 @@
   height: 108rpx;
   border: 1rpx solid var(--line);
   border-radius: 16rpx;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .feeling__index {
@@ -229,7 +229,7 @@
 
 .feeling--active {
   border-color: var(--ink);
-  background: var(--ink);
+  background: var(--paper);
 }
 
 .feeling--active .feeling__index {
@@ -237,7 +237,7 @@
 }
 
 .feeling--active .feeling__label {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .note-input {
@@ -245,7 +245,7 @@
   min-height: 150rpx;
   padding: 20rpx 24rpx;
   border-radius: 16rpx;
-  background: #f5f9fb;
+  background: var(--paper);
   font-size: 27rpx;
   line-height: 1.6;
 }
@@ -257,7 +257,7 @@
   left: 0;
   z-index: 10;
   padding: 60rpx 40rpx calc(24rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(243, 247, 249, 0) 0%, #f3f7f9 34%);
+  background: linear-gradient(180deg, rgba(13, 25, 43, 0) 0%, #0d192b 34%);
 }
 
 .edit__cancel {
@@ -324,7 +324,7 @@ button.btn.fit-import__btn {
 .fit-result {
   margin-top: 20rpx;
   padding-top: 20rpx;
-  border-top: 1rpx solid #edf2f5;
+  border-top: 1rpx solid var(--line);
 }
 
 .fit-result__head {

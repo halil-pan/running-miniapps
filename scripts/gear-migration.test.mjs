@@ -73,14 +73,14 @@ test('旧版数组迁移：apparel → top，accessory → other，条目不丢'
   );
 });
 
-test('分类映射覆盖新五分类，未知值收敛到 other', () => {
+test('分类映射覆盖当前八分类，未知值收敛到 other', () => {
   assert.equal(normalizeCategory('apparel'), 'top');
   assert.equal(normalizeCategory('accessory'), 'other');
   assert.equal(normalizeCategory('shoes'), 'shoes');
   assert.equal(normalizeCategory('top'), 'top');
   assert.equal(normalizeCategory('bottom'), 'bottom');
   assert.equal(normalizeCategory('hat'), 'hat');
-  assert.equal(normalizeCategory('SOCKS'), 'other');
+  assert.equal(normalizeCategory('SOCKS'), 'socks');
   assert.equal(normalizeCategory(undefined), 'other');
   assert.equal(normalizeCategory(42), 'other');
 });
