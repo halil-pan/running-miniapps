@@ -260,7 +260,7 @@ async function main() {
     });
     await page.callMethod('refresh');
     await waitFor(
-      async () => (await page.data('photoNotice')).includes('无图版式'),
+      async () => (await page.data('photoNotice')).includes('默认夜跑背景'),
       '丢失照片回退',
     );
     assert.deepEqual(await save(page, 'missing-photo-fallback'), noPhotoPng);
@@ -329,6 +329,45 @@ async function main() {
     page = await current('poster');
     await ready(page);
     assert.equal((await page.data('model')).track, undefined);
+    await tool.mockWxMethod('saveImageToPhotosAlbum', { errMsg: 'saveImageToPhotosAlbum:ok' });
+    const referenceGear = [
+      { ...fixtures[0], brand: 'ASICS', name: 'Novablast 5' },
+      { ...fixtures[1], brand: 'Tracksmith', name: 'Van Cortlandt Singlet' },
+      { ...fixtures[2], brand: 'Garmin', name: 'Forerunner 965' },
+    ];
+    await storage.set(gearKey, { schemaVersion: 2, items: referenceGear });
+    await storage.set(dayKey(importedDate), {
+      gearIds: referenceGear.map(({ id }) => id),
+      run: {
+        ...imported.run,
+        distanceKm: 2.47,
+        durationSec: 1243,
+        track: {
+          aspect: 0.72,
+          sourceCount: 13,
+          points: [
+            [0.44, 0.01],
+            [0.13, 0.024],
+            [0.042, 0.06],
+            [0, 0.128],
+            [0.146, 0.91],
+            [0.201, 0.981],
+            [0.28, 1],
+            [0.9, 0.87],
+            [0.973, 0.83],
+            [1, 0.7],
+            [0.992, 0.11],
+            [0.95, 0.022],
+            [0.88, 0],
+            [0.55, 0.005],
+          ].map(([x, y]) => ({ x, y })),
+        },
+      },
+    });
+    await tool.reLaunch(pageUrl('poster', importedDate));
+    page = await current('poster');
+    await save(page, 'reference-layout');
+    await shot('reference-preview');
     console.log(`DevTools 验收通过 → ${out}`);
   } finally {
     for (const [key, value] of original) {

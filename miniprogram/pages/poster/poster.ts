@@ -89,7 +89,9 @@ Page({
       }
       this.setData({
         previewPath: filePath,
-        photoNotice: result.photoError ? '配图加载失败，当前使用无图版式。可替换或移除配图。' : '',
+        photoNotice: result.photoError
+          ? '配图加载失败，当前使用默认夜跑背景。可替换或移除配图。'
+          : '',
       });
       this.removePreviewFile(previewPath);
     } catch (error) {

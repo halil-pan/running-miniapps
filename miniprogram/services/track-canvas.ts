@@ -28,25 +28,25 @@ export function drawTrackPolyline(
   ctx.stroke();
 
   ctx.strokeStyle = theme.text;
-  ctx.globalAlpha = 0.82;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
   points.slice(1).forEach((point) => ctx.lineTo(point.x, point.y));
   ctx.stroke();
-  ctx.globalAlpha = 1;
 
   const start = points[0];
   const end = points[points.length - 1];
   ctx.strokeStyle = theme.text;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3;
+  ctx.fillStyle = theme.routeLine;
   ctx.beginPath();
-  ctx.arc(start.x, start.y, 10, 0, Math.PI * 2);
+  ctx.arc(start.x, start.y, 7, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = theme.text;
   ctx.beginPath();
-  ctx.arc(end.x, end.y, 9, 0, Math.PI * 2);
+  ctx.arc(end.x, end.y, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

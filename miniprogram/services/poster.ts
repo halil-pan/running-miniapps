@@ -37,7 +37,7 @@ export function buildPosterData(entry: DayEntry, library: GearItem[]) {
     .map((id) => library.find((item) => item.id === id))
     .filter((item): item is GearItem => Boolean(item));
   return {
-    dateLabel: formatDateSlash(run.date),
+    dateLabel: `${formatDateSlash(run.date)} / ${run.date.slice(0, 4)}`,
     distance: formatDistance(run.distanceKm),
     options,
     metrics: options.filter(({ selected, value }) => selected && value),
