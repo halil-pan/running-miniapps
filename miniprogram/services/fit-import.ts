@@ -15,6 +15,8 @@ export const FIT_DISTANCE_RANGE = { min: 0.01, max: 100 } as const;
 export const FIT_MAX_BYTES = 5 * 1024 * 1024;
 
 export interface FitImportSummary {
+  /** 运动开始时的本地日期 YYYY-MM-DD；文件缺时间戳时留空 */
+  dateKey: string | null;
   distanceKm: number | null;
   durationSec: number | null;
   paceSecPerKm: number | null;
@@ -97,7 +99,7 @@ function pickPositive(...values: Array<number | null | undefined>): number | nul
  * 缺失的字段留空，由用户手动补充，绝不写 0 覆盖已有值。
  */
 export interface SummarizeOptions {
-  /** 文件里没有 activity.local_timestamp 时，用设备时区偏移兜底（秒，东八区 = 28800） */
+  /** 文件没有本地时区时的偏移（秒）；省略则用设备在运动日期的时区，包含夏令时 */
   deviceOffsetSec?: number;
 }
 
@@ -138,8 +140,9 @@ export function summarizeFit(
       ? Math.round(duration / distanceKm)
       : null;
 
+  let dateKey: string | null = null;
   let startedAt: string | null = null;
-  const startTimestamp = pickPositive(session?.startTime, lap?.startTime);
+  const startTimestamp = pickPositive(session?.startTime, lap?.startTime, firstTimestamp);
   if (startTimestamp !== null) {
     // activity.local_timestamp 与 activity.timestamp 的差就是设备时区偏移，
     // 用 UTC getter 读出「本地墙钟」，不依赖手机当前时区
@@ -147,9 +150,14 @@ export function summarizeFit(
       typeof activity?.localTimestamp === 'number' && typeof activity?.timestamp === 'number'
         ? activity.localTimestamp - activity.timestamp
         : null;
-    const localOffset = activityOffset ?? options.deviceOffsetSec ?? 0;
+    const deviceOffset =
+      options.deviceOffsetSec ??
+      -new Date((startTimestamp + FIT_EPOCH_OFFSET_SEC) * 1000).getTimezoneOffset() * 60;
+    const localOffset =
+      activityOffset !== null && Number.isFinite(activityOffset) ? activityOffset : deviceOffset;
     const start = new Date((startTimestamp + localOffset + FIT_EPOCH_OFFSET_SEC) * 1000);
     if (!Number.isNaN(start.getTime())) {
+      dateKey = `${start.getUTCFullYear()}-${pad2(start.getUTCMonth() + 1)}-${pad2(start.getUTCDate())}`;
       startedAt = `${pad2(start.getUTCHours())}:${pad2(start.getUTCMinutes())}`;
     }
   }
@@ -165,6 +173,9 @@ export function summarizeFit(
     .map((record) => ({ lat: record.latitude as number, lon: record.longitude as number }));
 
   const missingFields: string[] = [];
+  if (dateKey === null) {
+    missingFields.push('运动日期');
+  }
   if (distanceKm === null) {
     missingFields.push('距离');
   }
@@ -176,6 +187,7 @@ export function summarizeFit(
   }
 
   return {
+    dateKey,
     distanceKm,
     durationSec: duration,
     paceSecPerKm,

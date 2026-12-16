@@ -68,6 +68,7 @@ test('正常文件：record / session / lap / activity 都解析出来，CRC 通
   assert.equal(summary.distanceKm, 42.2);
   assert.equal(summary.durationSec, 15120);
   assert.equal(summary.startedAt, '06:30');
+  assert.equal(summary.dateKey, '2026-12-09');
   assert.ok(summary.paceSecPerKm > 300 && summary.paceSecPerKm < 400);
   assert.equal(summary.avgHeartRate, 148);
   assert.equal(summary.avgCadence, 180);
@@ -188,6 +189,45 @@ test('本地时区偏移：activity.local_timestamp 决定墙钟时间', () => {
   const fixture = buildActivityFit({ pointCount: 5, localOffsetSec: 0 });
   const summary = summarizeFit(parseFit(fixture.bytes));
   assert.equal(summary.startedAt, '22:30');
+  assert.equal(summary.dateKey, '2026-12-08');
+});
+
+test('日期和时间使用同一偏移：文件时区优先，跨午夜和跨年正确', () => {
+  const fixture = buildActivityFit({ pointCount: 5 });
+  const fit = parseFit(fixture.bytes);
+  assert.equal(summarizeFit(fit, { deviceOffsetSec: -3600 }).dateKey, '2026-12-09');
+  fit.activities = [];
+  assert.equal(summarizeFit(fit, { deviceOffsetSec: -3600 }).dateKey, '2026-12-08');
+  const startTime = fitTimestamp(Date.UTC(2026, 11, 31, 23, 30) / 1000);
+  const summary = summarizeFit(
+    { records: [], sessions: [{ startTime }], laps: [], activities: [], recordCount: 0 },
+    { deviceOffsetSec: 28800 },
+  );
+  assert.equal(summary.dateKey, '2027-01-01');
+  assert.equal(summary.startedAt, '07:30');
+});
+
+test('缺失日期：按 session、lap、首条 record 回退；没有时间戳时明确留空', () => {
+  const timestamp = fitTimestamp(Date.UTC(2026, 11, 9, 13, 18, 30) / 1000);
+  const input = {
+    records: [{ timestamp }],
+    sessions: [],
+    laps: [],
+    activities: [],
+    recordCount: 1,
+  };
+  assert.equal(summarizeFit(input, { deviceOffsetSec: 28800 }).dateKey, '2026-12-09');
+  input.laps = [{ startTime: timestamp - 86400 }];
+  assert.equal(summarizeFit(input, { deviceOffsetSec: 28800 }).dateKey, '2026-12-08');
+  input.sessions = [{ startTime: timestamp + 86400 }];
+  assert.equal(summarizeFit(input, { deviceOffsetSec: 28800 }).dateKey, '2026-12-10');
+  input.sessions = [];
+  input.laps = [];
+  input.records = [];
+  const summary = summarizeFit(input);
+  assert.equal(summary.dateKey, null);
+  assert.equal(summary.startedAt, null);
+  assert.ok(summary.missingFields.includes('运动日期'));
 });
 
 test('大端文件也能解析', () => {

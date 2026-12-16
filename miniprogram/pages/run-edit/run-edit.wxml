@@ -10,7 +10,7 @@
       <text class="eyebrow">Run Log</text>
       <view wx:if="{{isDemo}}" class="tag tag--sun">示例</view>
     </view>
-    <text class="edit__title">今天跑了多少？</text>
+    <text class="edit__title">这次跑了多少？</text>
     <text class="edit__sub">只记必要的数据，剩下的交给分享图。</text>
   </view>
 
@@ -19,7 +19,7 @@
       <view class="fit-import__copy">
         <text class="eyebrow">FIT Import</text>
         <text class="fit-import__title">从运动手表导入</text>
-        <text class="fit-import__hint">选一个 .fit 文件，自动填距离、时长与轨迹；只在本机解析，解析完立即删除临时文件。</text>
+        <text class="fit-import__hint">选一个 .fit 文件，按运动当天日期填入数据与轨迹；缺少日期时保留当前日期。只在本机解析，完成后删除临时文件。</text>
       </view>
       <button class="btn btn--ghost fit-import__btn" bindtap="importFit" disabled="{{fitBusy}}">
         {{fitBusy ? '解析中…' : '从 FIT 导入'}}
@@ -41,14 +41,14 @@
       </view>
       <text wx:if="{{fitMissing}}" class="fit-result__missing">{{fitMissing}}</text>
       <view class="fit-result__actions">
-        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">写入当天记录</button>
+        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">写入 {{fitSummary.dateKey || dateKey}} 的记录</button>
         <button class="btn btn--ghost fit-result__cancel" bindtap="dismissFit">取消</button>
       </view>
     </view>
 
     <view wx:if="{{trackLabel}}" class="fit-track">
       <text class="fit-track__dot"></text>
-      <text class="fit-track__text">{{trackLabel}} · 导出海报用真实轨迹</text>
+      <text class="fit-track__text">{{trackLabel}} · 预览与导出均使用真实轨迹</text>
       <text class="fit-track__clear" bindtap="clearTrack">清除</text>
     </view>
   </view>
@@ -57,7 +57,7 @@
     <view class="field">
       <view class="field__head">
         <text class="field__label">日期</text>
-        <text class="field__meta">当日记录</text>
+        <text class="field__meta">{{dateKey}}</text>
       </view>
       <view class="date-row">
         <text class="date-row__main">{{dateLabel}}</text>

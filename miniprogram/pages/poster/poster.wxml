@@ -7,7 +7,7 @@
 
   <view class="poster-head">
     <text class="eyebrow">Share Card</text>
-    <text class="poster-head__title">把今天带走。</text>
+    <text class="poster-head__title">把这次跑步带走。</text>
     <text class="poster-head__sub">选一个模板，预览发布到社交媒体的样子。</text>
   </view>
 
@@ -111,13 +111,15 @@
         </view>
 
         <view class="poster__route">
-          <view class="poster-route">
+          <canvas wx:if="{{hasTrack}}" type="2d" id="track-preview" class="poster-route-canvas"></canvas>
+          <view wx:else class="poster-route">
             <view class="poster-route__dot"></view>
             <view class="poster-route__line"></view>
             <view class="poster-route__bend"></view>
             <view class="poster-route__line poster-route__line--short"></view>
             <view class="poster-route__dot poster-route__dot--end"></view>
           </view>
+          <text wx:if="{{trackPreviewError}}" class="poster-route-error">{{trackPreviewError}}</text>
           <text class="poster__route-name">{{routeName}}</text>
         </view>
 

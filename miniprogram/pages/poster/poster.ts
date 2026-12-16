@@ -9,6 +9,7 @@ import {
 } from '../../services/storage';
 import { buildPosterData } from '../../services/poster';
 import { POSTER_HEIGHT, POSTER_WIDTH, drawPoster } from '../../services/poster-canvas';
+import { drawTrackPolyline } from '../../services/track-canvas';
 import { PHOTO_CROP_SCALE, commitDayPhoto, removeDayPhoto } from '../../services/photo-store';
 import { ensurePrivacyAuthorize } from '../../services/privacy';
 import { todayKey } from '../../utils/date';
@@ -57,6 +58,7 @@ interface PosterDataView {
   routeName: string;
   hasTrack: boolean;
   trackLabel: string;
+  trackPreviewError: string;
   note: string;
   gear: PosterGear[];
   gearMore: number;
@@ -125,6 +127,7 @@ Page({
     routeName: '',
     hasTrack: false,
     trackLabel: '',
+    trackPreviewError: '',
     note: '',
     gear: [],
     gearMore: 0,
@@ -149,6 +152,45 @@ Page({
     if (this.data.dateKey) {
       this.refresh();
     }
+  },
+
+  onReady() {
+    this.drawTrackPreview();
+  },
+
+  /** 与最终海报共用轨迹投影与绘制，不再用装饰线代替已导入的轨迹。 */
+  drawTrackPreview() {
+    const track = this.data.run?.track;
+    if (!this.data.hasTrack || !track) {
+      return;
+    }
+    wx.createSelectorQuery()
+      .select('#track-preview')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        const canvas = res?.[0]?.node as WechatMiniprogram.Canvas | undefined;
+        if (!canvas) {
+          return;
+        }
+        try {
+          canvas.width = 936;
+          canvas.height = 96;
+          const ctx = canvas.getContext('2d');
+          const night = this.data.template === 'night';
+          drawTrackPolyline(
+            ctx,
+            track,
+            {
+              routeLine: night ? 'rgba(255, 255, 255, 0.35)' : 'rgba(11, 22, 36, 0.35)',
+              text: night ? '#FFFFFF' : '#0B1624',
+            },
+            { x: 12, y: 7, width: 912, height: 82 },
+          );
+          this.setData({ trackPreviewError: '' });
+        } catch (_error) {
+          this.setData({ trackPreviewError: '轨迹预览加载失败，请重新进入此页。' });
+        }
+      });
   },
 
   refresh() {
@@ -182,27 +224,31 @@ Page({
     const track = poster.run.track;
     const hasTrack = Boolean(track && track.points.length > 1);
 
-    this.setData({
-      hasRun: true,
-      template: poster.template,
-      run: poster.run,
-      distance: formatDistance(poster.run.distanceKm),
-      distanceSize: posterDistanceSize(formatDistance(poster.run.distanceKm)),
-      duration: formatDurationClock(poster.run.durationSec),
-      pace: formatPace(poster.paceSecPerKm),
-      feeling: FEELING_LABELS[poster.run.feeling],
-      dateLabel: poster.dateLabel,
-      dayIndex: poster.dayIndex,
-      routeName: poster.run.routeName,
-      hasTrack,
-      trackLabel: hasTrack && track ? `真实轨迹 ${track.points.length} 点` : '',
-      note: poster.run.note,
-      gear: visibleGear,
-      gearMore: Math.max(0, poster.gear.length - visibleGear.length),
-      nickname: poster.nickname,
-      showNickname: poster.showNickname,
-      photo: toPhotoView(entry.photo),
-    });
+    this.setData(
+      {
+        hasRun: true,
+        template: poster.template,
+        run: poster.run,
+        distance: formatDistance(poster.run.distanceKm),
+        distanceSize: posterDistanceSize(formatDistance(poster.run.distanceKm)),
+        duration: formatDurationClock(poster.run.durationSec),
+        pace: formatPace(poster.paceSecPerKm),
+        feeling: FEELING_LABELS[poster.run.feeling],
+        dateLabel: poster.dateLabel,
+        dayIndex: poster.dayIndex,
+        routeName: poster.run.routeName,
+        hasTrack,
+        trackLabel: hasTrack && track ? `真实轨迹 ${track.points.length} 点` : '',
+        note: poster.run.note,
+        gear: visibleGear,
+        gearMore: Math.max(0, poster.gear.length - visibleGear.length),
+        nickname: poster.nickname,
+        showNickname: poster.showNickname,
+        photo: toPhotoView(entry.photo),
+        trackPreviewError: '',
+      },
+      () => this.drawTrackPreview(),
+    );
   },
 
   selectTemplate(event: TapEvent) {
@@ -211,7 +257,7 @@ Page({
       return;
     }
     saveTemplate(this.data.dateKey, template);
-    this.setData({ template, exportError: '', lastExportPath: '' });
+    this.setData({ template, exportError: '', lastExportPath: '' }, () => this.drawTrackPreview());
   },
 
   onNicknameInput(event: InputEvent) {

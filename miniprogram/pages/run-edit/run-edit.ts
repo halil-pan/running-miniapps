@@ -82,6 +82,7 @@ function computePaceLabel(distance: string, minutes: string, seconds: string): s
 
 function fitCells(summary: FitResult): FitCell[] {
   const cells: FitCell[] = [
+    { label: '运动日期', value: summary.dateKey ?? '未包含，保留当前日期' },
     {
       label: '距离',
       value: summary.distanceKm === null ? '—' : `${summary.distanceKm.toFixed(2)} km`,
@@ -244,10 +245,7 @@ Page({
 
       const buffer = await this.readFitFile(file.path);
       const fit = parseFit(buffer);
-      const summary = summarizeFit(fit, {
-        // 文件里没有 local_timestamp 时，用设备时区还原开始时间
-        deviceOffsetSec: -new Date().getTimezoneOffset() * 60,
-      });
+      const summary = summarizeFit(fit);
       const track = buildTrackShape(summary.positions);
       const result: FitResult = { ...summary, track };
 
@@ -320,8 +318,10 @@ Page({
         filePath,
         success: (res) => {
           const data = res.data;
-          if (data instanceof ArrayBuffer) {
-            resolve(data);
+          // DevTools 的文件系统可能返回另一个 JS 上下文创建的 ArrayBuffer，
+          // 此时 instanceof 为 false；按内建类型标记识别，真机行为保持一致。
+          if (Object.prototype.toString.call(data) === '[object ArrayBuffer]') {
+            resolve(data as ArrayBuffer);
             return;
           }
           reject(new Error('读取文件失败，请重新选择。'));
@@ -331,7 +331,7 @@ Page({
     });
   },
 
-  /** 用户确认：写入当天记录（同时回填表单，之后仍可手动修改） */
+  /** 用户确认：按运动日期写入记录，日期缺失时保留当前表单日期 */
   applyFit() {
     const summary = this.data.fitSummary;
     if (!summary) {
@@ -353,7 +353,8 @@ Page({
     const secondsInput = String(durationSec % 60);
     const distanceInput = summary.distanceKm.toFixed(2);
     const startedAt = summary.startedAt || this.data.startedAt;
-    const track = summary.track ?? this.data.track;
+    const track = summary.track;
+    const dateKey = summary.dateKey ?? this.data.dateKey;
 
     const metrics: RunMetrics = {};
     if (summary.avgHeartRate !== null) {
@@ -367,7 +368,7 @@ Page({
     }
 
     const run: RunRecord = {
-      date: this.data.dateKey,
+      date: dateKey,
       distanceKm: summary.distanceKm,
       durationSec,
       startedAt,
@@ -379,8 +380,11 @@ Page({
       ...(Object.keys(metrics).length > 0 ? { metrics } : {}),
     };
 
-    saveRun(this.data.dateKey, run);
+    saveRun(dateKey, run);
     this.setData({
+      dateKey,
+      dateLabel: formatDateCn(dateKey),
+      weekday: weekdayCn(dateKey),
       distanceInput,
       minutesInput,
       secondsInput,
@@ -397,7 +401,7 @@ Page({
       'errors.distance': '',
       'errors.duration': '',
     });
-    wx.showToast({ title: '已写入当天记录', icon: 'success' });
+    wx.showToast({ title: '已写入运动日记录', icon: 'success' });
   },
 
   /**

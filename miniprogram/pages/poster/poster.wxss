@@ -272,6 +272,17 @@
   height: 18rpx;
 }
 
+.poster-route-canvas {
+  display: block;
+  width: 100%;
+  height: 56rpx;
+}
+
+.poster-route-error {
+  font-size: 17rpx;
+  color: #d8a58c;
+}
+
 .poster-route__dot {
   width: 10rpx;
   height: 10rpx;
