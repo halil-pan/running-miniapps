@@ -98,6 +98,15 @@ async function loadLogo(src: string, color: string): Promise<BrandLogo | null> {
   }
 }
 
+/** 缩小海报品牌图形，将装备型号作为主要阅读信息。 */
+export function fitPosterBrandLogo(
+  logo: Pick<BrandLogo, 'width' | 'height'>,
+  showGearName: boolean,
+): { width: number; height: number } {
+  const scale = Math.min((showGearName ? 52 : 76) / logo.width, 25 / logo.height);
+  return { width: logo.width * scale, height: logo.height * scale };
+}
+
 export interface GearLogoMap {
   get(item: GearItem): BrandLogo | null;
 }

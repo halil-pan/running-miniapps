@@ -50,7 +50,7 @@ export function resolveGearBrand(
   return label ? findBrand(label) : findBrandById(item.brandId);
 }
 
-/** 仅返回已审核并随包部署的本地资源路径；其余统一由调用方显示文字。 */
+/** 仅返回目录登记的本地资源路径；未登记的名称由调用方回退到文字。 */
 export function brandLogoPath(item: Pick<GearItem, 'brand' | 'brandId'>): string {
   const file = resolveGearBrand(item)?.logo;
   return file && /^[a-z0-9-]+\.png$/.test(file) ? `${BRAND_LOGO_DIR}/${file}` : '';

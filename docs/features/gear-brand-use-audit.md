@@ -14,4 +14,6 @@
 
 具体例子：[COROS 网站条款](https://www.coros.com/terms)对 Logo 的复制、分发和修改另有限制；读取 COROS FIT 不附带 Logo 使用权。[Apple 第三方指南](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html)区分参照性名称使用和 Apple Logo。[Garmin 开发者指南](https://developer.garmin.com/downloads/brand/Garmin-Developer-API-Brand-Guidelines.pdf#page=1)针对特定设备数据场景的专用标识设有条件，不是所有 Garmin 图形、装备列表或改色海报的通用许可。[Nike 的说明](https://www.nike.com/help/a/nike-corporate-details/1000)承认某些情形可能依法使用，也没有给任意打包分发一张通行证。适用范围要看实际呈现是否仅用于说明装备、是否易被误认成合作或赞助，不能只看产品是不是免费的。
 
-当前候选保留品牌名、型号及自制的通用装备图标，不恢复来源未清楚的 PNG。若以后启用某个品牌图形，记录应用内展示、随包分发、改色、海报展示和用户分享各自的依据，不把一个素材下载地址填作全部许可。没有联系品牌方，也未获得新授权。
+## 后续产品决定
+
+#17 候选一度不含图形；历史 CSV 中的“候选包呈现”记录的是该版。项目维护者之后选择在后续候选恢复基线 88 枚，使用范围限于识别实际选择的装备：装备页和海报装备区，海报保留品牌名称/隐藏品牌选项。图形缩小、不改原有比例。此次决定不改变上面的复核结论，也不代表获得了任何品牌授权或平台审核通过。

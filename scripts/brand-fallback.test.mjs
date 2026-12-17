@@ -1,5 +1,6 @@
 /** 品牌策略与小程序无持久状态的图形降级测试。 */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { URL, fileURLToPath } from 'node:url';
@@ -43,14 +44,18 @@ function loadModule(entry, globals = {}, configureCatalog = () => {}) {
   return load(resolve(root, entry));
 }
 
-test('88 品牌均可选择，未核验的 PNG 不进应用包', () => {
+test('88 个内置品牌均指向原始 PNG，且文件与历史来源清单一致', () => {
   const { BRANDS, brandLogoPath, findBrand } = loadModule('data/brands.ts');
   assert.equal(BRANDS.length, 88);
   assert.equal(new Set(BRANDS.map((brand) => brand.id)).size, 88);
-  assert.equal(readdirSync(assets).filter((name) => name.endsWith('.png')).length, 0);
+  assert.equal(readdirSync(assets).filter((name) => name.endsWith('.png')).length, 88);
+  assert.equal(new Set(BRANDS.map((brand) => brand.logo)).size, 88);
   for (const brand of BRANDS) {
     assert.equal(findBrand(brand.name)?.id, brand.id);
-    assert.equal(brandLogoPath({ brandId: brand.id, brand: brand.name }), '');
+    assert.equal(
+      brandLogoPath({ brandId: brand.id, brand: brand.name }),
+      '/assets/brands/' + brand.logo,
+    );
   }
   const csv = readFileSync(
     new URL('../docs/features/gear-brand-logo-sources.csv', import.meta.url),
@@ -58,7 +63,25 @@ test('88 品牌均可选择，未核验的 PNG 不进应用包', () => {
   );
   assert.equal(csv.trimEnd().split('\n').length, 89);
   assert.equal((csv.match(/[0-9a-f]{64}/g) || []).length, 88);
+  for (const brand of BRANDS) {
+    const bytes = readFileSync(resolve(assets, brand.logo));
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    assert.ok(csv.includes('/assets/brands/' + brand.logo + ',' + sha256 + ','), brand.name);
+    assert.equal(bytes.readUInt32BE(16), 96);
+    assert.equal(bytes.readUInt32BE(20), 96);
+  }
   assert.ok(existsSync(resolve(assets, 'LICENSE.md')));
+});
+
+test('海报 Logo 尺寸降低，保留宽标和竖标原始比例及无型号模式', () => {
+  const { fitPosterBrandLogo } = loadModule('services/brand-logo.ts');
+  const wide = fitPosterBrandLogo({ width: 96, height: 32 }, true);
+  assert.equal(wide.width, 52);
+  assert.ok(Math.abs(wide.height - 52 / 3) < 0.0001);
+  const tall = fitPosterBrandLogo({ width: 40, height: 80 }, true);
+  assert.equal(tall.height, 25);
+  assert.equal(tall.width, 12.5);
+  assert.equal(fitPosterBrandLogo({ width: 96, height: 14 }, false).width, 76);
 });
 
 test('历史 ID、别名和全宽字符归一，冲突及未知品牌不串标', () => {

@@ -1,6 +1,6 @@
 import type { PosterCorner, PosterMetric } from '../models/index';
 import type { CanvasPosterModel } from './poster';
-import { preloadGearLogos } from './brand-logo';
+import { fitPosterBrandLogo, preloadGearLogos } from './brand-logo';
 import { drawPosterGearIcon } from './poster-gear-icons';
 import { ANTON_GLYPHS } from './poster-glyphs';
 import { drawTrackPolyline } from './track-canvas';
@@ -221,11 +221,9 @@ export async function drawPoster(canvas: WechatMiniprogram.Canvas, model: Canvas
     gear.forEach((item, index) => {
       const center = kit.y + (index + 0.5) * GEAR_ROW_HEIGHT;
       const logo = logos?.get(item);
-      const scale = logo
-        ? Math.min((layout.showGearName ? 68 : 96) / logo.width, 32 / logo.height)
-        : 0;
-      const logoWidth = logo ? logo.width * scale : 0;
-      const logoHeight = logo ? logo.height * scale : 0;
+      const { width: logoWidth, height: logoHeight } = logo
+        ? fitPosterBrandLogo(logo, layout.showGearName)
+        : { width: 0, height: 0 };
       const showBrand = layout.brandMode !== 'hidden';
       const iconSpace = layout.showGearIcon ? 39 : 0;
       const brandLimit = layout.showGearName ? 132 : BLOCK_WIDTH - iconSpace;
