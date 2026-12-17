@@ -1,5 +1,7 @@
-# 装备品牌标识
+# 装备品牌图形
 
-本目录包含 88 枚本地透明单色 PNG。素材及版本逐项见 [来源清单](../../../docs/features/gear-brand-logo-sources.csv)。品牌商标的权利归各自持有人。应用发布前须逐项核实来源及分发使用条件。
+#17 候选包不分发 #16 基线的 88 枚品牌 PNG：公开网页、图标库、Commons 文件、报告、注册公报与 favicon 只说明素材来源或可作对照，不等于授权本项目修改、打包并分发图形。当前品牌库仍可搜索和录入，管理、选择及分享图使用普通文字作为品牌识别。
 
-新增或替换时保留图形比例和透明区域，使用 96 × 96 像素画布、居中且最长边 78 像素。品牌映射由 `miniprogram/data/brand-catalog.ts` 维护，文件名须与实际 PNG 一致。Apple Watch 和 Galaxy Watch 使用 Apple 与 Samsung 品牌标识。
+[逐项来源、版本与历史文件校验值](../../../docs/features/gear-brand-logo-sources.csv)；[审核结论及验收清单](../../../docs/features/gear-brand-logo-audit.md)。历史文件留在 Git 基线 `dd2f3cd` 中作为比对证据，未写入本候选的打包资源。
+
+只有确认具体标形及本项目所需用途的分发、改色条件后，才将通过审核的 96 × 96 透明 PNG 放进本目录并在 `miniprogram/data/brand-catalog.ts` 登记 basename。缺失、未知、未审核或无法解码时不得拿其他品牌的标形顶替。

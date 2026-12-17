@@ -21,7 +21,18 @@ import { classifyChooseFailure } from '../../utils/choose-failure';
 import { classifySaveFailure, isAlbumSaveFailure } from '../../utils/save-failure';
 import type { AlbumSaveFailure, SaveFailure } from '../../utils/save-failure';
 
+const POSTER_PANELS = [
+  { key: 'layout', label: '布局' },
+  { key: 'photo', label: '照片' },
+  { key: 'data', label: '数据' },
+  { key: 'gear', label: '装备' },
+] as const;
+type PosterPanel = (typeof POSTER_PANELS)[number]['key'];
+
 interface PosterDataView {
+  panels: typeof POSTER_PANELS;
+  activePanel: PosterPanel;
+  isCreating: boolean;
   dateKey: string;
   corners: typeof POSTER_CORNERS;
   brandModes: typeof POSTER_BRAND_MODES;
@@ -42,6 +53,9 @@ interface PosterDataView {
 Page({
   data: {
     dateKey: '',
+    panels: POSTER_PANELS,
+    activePanel: 'layout',
+    isCreating: false,
     corners: POSTER_CORNERS,
     brandModes: POSTER_BRAND_MODES,
     model: null,
@@ -59,7 +73,7 @@ Page({
   } as PosterDataView,
 
   onLoad(options: Record<string, string | undefined>) {
-    this.setData({ dateKey: options.date || todayKey() });
+    this.setData({ dateKey: options.date || todayKey(), isCreating: options.flow === 'create' });
     wx.hideShareMenu();
   },
 
@@ -127,7 +141,21 @@ Page({
     }
   },
 
+  choosePanel(event: WechatMiniprogram.BaseEvent) {
+    const { panel } = event.currentTarget.dataset;
+    if (POSTER_PANELS.some(({ key }) => key === panel) && panel !== this.data.activePanel) {
+      // Toggling from the native scroll view rather than the whole page keeps preview stable.
+      this.setData({ activePanel: panel as PosterPanel });
+    }
+  },
+
+  toggleAttribution() {
+    const layout = this.data.model?.layout;
+    if (layout) this.updateLayout({ ...layout, showAttribution: !layout.showAttribution });
+  },
+
   toggleMetric(event: WechatMiniprogram.BaseEvent) {
+    if (this.data.exporting || this.data.sharing || this.data.photoBusy) return;
     const key = event.currentTarget.dataset.key as PosterMetric;
     const options = this.data.model?.options;
     if (!options?.some((option) => option.key === key && option.value)) return;
@@ -142,7 +170,7 @@ Page({
   },
 
   updateLayout(layout: PosterLayout) {
-    if (this.data.exporting || this.data.sharing) return;
+    if (this.data.exporting || this.data.sharing || this.data.photoBusy) return;
     savePosterLayout(this.data.dateKey, layout);
     this.refresh();
   },
@@ -403,9 +431,6 @@ Page({
       '[poster] 隐私保护指引未配置或未生效，保存到相册不可用。请检查公众平台「用户隐私保护指引」。',
     );
     this.setData({ exportError: '保存功能暂不可用，请稍后重试。' });
-    wx.nextTick(() => {
-      wx.pageScrollTo({ selector: '#export-error', duration: 300 });
-    });
   },
 
   /** 记录本次失败原因，供自动化验收读取，UI 不使用 */
@@ -501,9 +526,6 @@ Page({
       this.recordSaveFailure('EXPORT_FAILED');
       this.setData({ exportError: message || '保存失败，请重试。' });
       wx.showToast({ title: '保存失败', icon: 'none' });
-      wx.nextTick(() => {
-        wx.pageScrollTo({ selector: '#export-error', duration: 300 });
-      });
     }
   },
 
@@ -544,7 +566,6 @@ Page({
 
   showShareFallback() {
     this.setData({ exportError: '请先保存图片，再从微信相册选择这张分享卡发送。' });
-    wx.nextTick(() => wx.pageScrollTo({ selector: '#export-error', duration: 250 }));
   },
 
   goEdit() {

@@ -46,11 +46,15 @@ Page({
   },
 
   importFit() {
-    wx.navigateTo({ url: `/pages/run-edit/run-edit?date=${this.data.dateKey}&mode=import` });
+    wx.navigateTo({
+      url: `/pages/run-edit/run-edit?date=${this.data.dateKey}&mode=import&flow=${this.data.hasRun ? 'edit' : 'create'}`,
+    });
   },
 
   openEdit() {
-    wx.navigateTo({ url: `/pages/run-edit/run-edit?date=${this.data.dateKey}` });
+    wx.navigateTo({
+      url: `/pages/run-edit/run-edit?date=${this.data.dateKey}&mode=manual&flow=${this.data.hasRun ? 'edit' : 'create'}`,
+    });
   },
 
   openPoster() {

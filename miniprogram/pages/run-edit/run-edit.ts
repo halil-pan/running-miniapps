@@ -46,6 +46,9 @@ interface EditData {
   feeling: RunFeeling | null;
   temperatureInput: string;
   fromPoster: boolean;
+  creating: boolean;
+  showFit: boolean;
+  showMore: boolean;
   editingDate: string;
   saving: boolean;
   note: string;
@@ -115,6 +118,9 @@ Page({
     feeling: null,
     temperatureInput: '',
     fromPoster: false,
+    creating: true,
+    showFit: false,
+    showMore: false,
     editingDate: '',
     saving: false,
     note: '',
@@ -140,6 +146,9 @@ Page({
   onLoad(options: Record<string, string | undefined>) {
     const dateKey = options.date || todayKey();
     const entry = getDayEntry(dateKey);
+    const fromPoster = options.from === 'poster';
+    const creating =
+      !fromPoster && options.flow !== 'edit' && (options.flow === 'create' || !entry.run);
     const run = options.mode === 'import' ? null : entry.run;
     const minutes = run ? Math.floor(run.durationSec / 60) : 0;
     const seconds = run ? run.durationSec % 60 : 0;
@@ -156,7 +165,10 @@ Page({
       routeName: run?.routeName || '',
       feeling: run?.feeling ?? null,
       temperatureInput: run?.temperatureC == null ? '' : String(run.temperatureC),
-      fromPoster: options.from === 'poster',
+      fromPoster,
+      creating,
+      showFit: !fromPoster && options.mode === 'import',
+      showMore: Boolean(run?.feeling || run?.temperatureC != null),
       editingDate: run ? dateKey : '',
       note: run?.note || '',
       paceLabel: run ? formatPace(calculatePace(run.distanceKm, run.durationSec)) : '--\'--"',
@@ -209,6 +221,15 @@ Page({
     if (value >= 1 && value <= 5) {
       this.setData({ feeling: value === this.data.feeling ? null : value });
     }
+  },
+
+  toggleFit() {
+    if (this.data.fitBusy) return;
+    this.setData({ showFit: !this.data.showFit });
+  },
+
+  toggleMore() {
+    if (!this.data.errors.temperature) this.setData({ showMore: !this.data.showMore });
   },
 
   /** 入口：wx.chooseMessageFile（type: 'file'，extension: ['fit']） */
@@ -426,7 +447,7 @@ Page({
     }
 
     if (errors.distance || errors.duration || errors.temperature) {
-      this.setData({ errors });
+      this.setData({ errors, showMore: this.data.showMore || Boolean(errors.temperature) });
       return;
     }
 
@@ -462,11 +483,11 @@ Page({
   commitRun(run: RunRecord) {
     if (!saveRun(run.date, run)) return;
     this.setData({ isDemo: false, editingDate: run.date });
-    if (this.data.fromPoster) {
+    if (!this.data.creating) {
       wx.navigateBack();
       return;
     }
-    wx.navigateTo({ url: `/pages/gear/gear?date=${this.data.dateKey}` });
+    wx.navigateTo({ url: `/pages/gear/gear?date=${this.data.dateKey}&flow=create` });
   },
 
   cancel() {

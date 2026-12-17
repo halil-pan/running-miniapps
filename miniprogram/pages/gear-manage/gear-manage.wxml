@@ -88,7 +88,7 @@
   </view>
 
   <view class="manage__foot">
-    <text class="manage__hint">归档不会解除历史海报的引用；未收录的品牌用首字母占位，不影响录入与导出。</text>
+    <text class="manage__hint">归档不会解除历史海报的引用；无可用图形的品牌显示名称，不影响录入与导出。</text>
     <button class="btn btn--ghost manage__select" bindtap="goSelect">去选今天的装备</button>
   </view>
 </view>

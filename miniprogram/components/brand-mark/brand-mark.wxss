@@ -1,4 +1,5 @@
 .mark {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,6 +13,12 @@
 }
 
 .mark__image {
+  position: absolute;
+  opacity: 0;
   width: 48rpx;
   height: 48rpx;
+}
+
+.mark__image--loaded {
+  opacity: 1;
 }

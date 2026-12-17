@@ -106,8 +106,9 @@ button.btn {
 }
 
 .btn--dark {
-  color: var(--paper);
-  background: var(--sun);
+  color: var(--ink);
+  background: var(--paper);
+  border: 2rpx solid var(--line);
 }
 
 .btn--ghost {
@@ -125,7 +126,10 @@ button.btn {
 }
 
 .btn[disabled] {
-  opacity: 0.45;
+  opacity: 0.55;
+  color: var(--muted);
+  background: var(--surface);
+  border: 2rpx solid var(--line);
 }
 
 .tag {

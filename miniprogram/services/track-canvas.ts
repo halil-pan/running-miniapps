@@ -9,6 +9,7 @@ export function drawTrackPolyline(
   track: TrackShape,
   theme: { routeLine: string; text: string },
   rect: { x: number; y: number; width: number; height: number },
+  options: { backingWidth?: number } = {},
 ): void {
   const points = fitTrackToRect(track, rect);
   if (points.length < 2) {
@@ -21,7 +22,7 @@ export function drawTrackPolyline(
 
   // 底下一层更宽的轨迹线：加深，避免小尺寸下看不清
   ctx.strokeStyle = theme.routeLine;
-  ctx.lineWidth = 9;
+  ctx.lineWidth = options.backingWidth ?? 9;
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
   points.slice(1).forEach((point) => ctx.lineTo(point.x, point.y));

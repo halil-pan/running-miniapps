@@ -19,6 +19,8 @@ const DEFAULT_LAYOUT: PosterLayout = {
   showGearIcon: true,
   brandMode: 'logo',
   showGearName: true,
+  // 新记录和旧数据迁移都不自动加署名；由跑者主动开启。
+  showAttribution: false,
 };
 
 export function isPosterCorner(value: unknown): value is PosterCorner {
@@ -47,6 +49,10 @@ export function normalizePosterLayout(layout?: Partial<PosterLayout>): PosterLay
     brandMode: isPosterBrandMode(layout?.brandMode) ? layout.brandMode : DEFAULT_LAYOUT.brandMode,
     showGearName:
       typeof layout?.showGearName === 'boolean' ? layout.showGearName : DEFAULT_LAYOUT.showGearName,
+    showAttribution:
+      typeof layout?.showAttribution === 'boolean'
+        ? layout.showAttribution
+        : DEFAULT_LAYOUT.showAttribution,
   };
 }
 

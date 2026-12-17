@@ -18,9 +18,22 @@ const tintCache = new Map<string, BrandLogo>();
 function loadInto(target: OffscreenCanvasNode, src: string): Promise<WechatMiniprogram.Image> {
   return new Promise((resolve, reject) => {
     const image = target.createImage();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`logo load failed: ${src}`));
-    image.src = src;
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (error) reject(error);
+      else resolve(image);
+    };
+    const timeout = setTimeout(() => finish(new Error('logo load timed out')), 1500);
+    image.onload = () => finish();
+    image.onerror = () => finish(new Error('logo load failed'));
+    try {
+      image.src = src;
+    } catch (error) {
+      finish(error instanceof Error ? error : new Error('logo source rejected'));
+    }
   });
 }
 

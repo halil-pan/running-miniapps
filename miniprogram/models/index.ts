@@ -90,6 +90,7 @@ export interface PosterLayout {
   showGearIcon: boolean;
   brandMode: PosterBrandMode;
   showGearName: boolean;
+  showAttribution: boolean;
 }
 
 export interface DayEntry {

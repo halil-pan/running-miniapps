@@ -9,7 +9,7 @@ import {
   addGear,
   getDayEntry,
   getGearLibrary,
-  savePosterGear,
+  saveDayEntry,
   getPosterGearIds,
   MAX_POSTER_GEAR,
 } from '../../services/storage';
@@ -41,6 +41,7 @@ interface GearData {
   selected: GearView[];
   groups: GearGroup[];
   selectedCount: number;
+  savedCount: number;
   maxGear: number;
   showAddForm: boolean;
   newName: string;
@@ -48,7 +49,8 @@ interface GearData {
   newCategory: GearCategory;
   categories: CategoryOption[];
   addError: string;
-  editingPoster: boolean;
+  creating: boolean;
+  draftIds: string[];
 }
 
 const MAX_GEAR = MAX_POSTER_GEAR;
@@ -69,6 +71,7 @@ Page({
     selected: [],
     groups: [],
     selectedCount: 0,
+    savedCount: 0,
     maxGear: MAX_GEAR,
     showAddForm: false,
     newName: '',
@@ -79,11 +82,17 @@ Page({
       label: GEAR_CATEGORY_LABELS[value],
     })),
     addError: '',
-    editingPoster: false,
+    creating: false,
+    draftIds: [],
   } as GearData,
 
   onLoad(options: Record<string, string | undefined>) {
-    this.setData({ dateKey: options.date || todayKey(), editingPoster: options.from === 'poster' });
+    const dateKey = options.date || todayKey();
+    this.setData({
+      dateKey,
+      creating: options.flow === 'create' && options.from !== 'poster',
+      draftIds: getPosterGearIds(getDayEntry(dateKey)),
+    });
     this.refresh();
   },
 
@@ -99,9 +108,9 @@ Page({
     const library = getGearLibrary();
     const active = library.filter(
       (item) =>
-        !item.archived || entry.gearIds.includes(item.id) || entry.posterGearIds?.includes(item.id),
+        !item.archived || entry.gearIds.includes(item.id) || this.data.draftIds.includes(item.id),
     );
-    const selectedIds = getPosterGearIds(entry);
+    const selectedIds = this.data.draftIds;
     const selected = selectedIds
       .map((id) => library.find((item) => item.id === id))
       .filter((item): item is GearItem => Boolean(item))
@@ -121,11 +130,12 @@ Page({
       selected,
       groups,
       selectedCount: selected.length,
+      savedCount: getPosterGearIds(entry).length,
     });
   },
 
-  persist(ids: string[]) {
-    savePosterGear(this.data.dateKey, ids);
+  stageSelection(ids: string[]) {
+    this.setData({ draftIds: ids });
     this.refresh();
   },
 
@@ -136,32 +146,39 @@ Page({
     }
     const current = this.data.selected.map((item) => item.id);
     if (current.includes(id)) {
-      this.persist(current.filter((itemId) => itemId !== id));
+      this.stageSelection(current.filter((itemId) => itemId !== id));
       return;
     }
     if (current.length >= MAX_GEAR) {
       wx.showToast({ title: `最多选择 ${MAX_GEAR} 件`, icon: 'none' });
       return;
     }
-    this.persist([...current, id]);
+    this.stageSelection([...current, id]);
   },
 
   removeGear(event: TapEvent) {
     const id = String(event.currentTarget.dataset.id || '');
-    this.persist(this.data.selected.filter((item) => item.id !== id).map((item) => item.id));
+    this.stageSelection(this.data.selected.filter((item) => item.id !== id).map((item) => item.id));
   },
 
   moveGear(event: TapEvent) {
     const index = Number(event.currentTarget.dataset.index);
     const direction = String(event.currentTarget.dataset.dir || '');
     const ids = this.data.selected.map((item) => item.id);
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= ids.length ||
+      !['up', 'down'].includes(direction)
+    )
+      return;
     const target = direction === 'up' ? index - 1 : index + 1;
     if (target < 0 || target >= ids.length) {
       return;
     }
     const next = [...ids];
     [next[index], next[target]] = [next[target], next[index]];
-    this.persist(next);
+    this.stageSelection(next);
   },
 
   toggleAddForm() {
@@ -181,7 +198,7 @@ Page({
 
   onCategoryTap(event: TapEvent) {
     const value = event.currentTarget.dataset.value as GearCategory;
-    this.setData({ newCategory: value });
+    if (GEAR_CATEGORY_ORDER.includes(value)) this.setData({ newCategory: value });
   },
 
   submitAdd() {
@@ -199,14 +216,17 @@ Page({
       accent: GEAR_CATEGORY_ACCENT[this.data.newCategory],
     });
 
+    if (!getGearLibrary().some((saved) => saved.id === item.id)) {
+      this.setData({ addError: '装备没有保存，请重试' });
+      return;
+    }
     const ids = this.data.selected.map((entry) => entry.id);
     const autoSelected = ids.length < MAX_GEAR;
     if (autoSelected) {
       ids.push(item.id);
     }
-    savePosterGear(this.data.dateKey, ids);
-
     this.setData({
+      draftIds: ids,
       showAddForm: false,
       newName: '',
       newBrand: '',
@@ -215,7 +235,7 @@ Page({
     });
     this.refresh();
     wx.showToast({
-      title: autoSelected ? '已加入并选中' : `已入库，今天最多 ${MAX_GEAR} 件`,
+      title: autoSelected ? '已入库并选入草稿' : `已入库，今天最多 ${MAX_GEAR} 件`,
       icon: 'none',
     });
   },
@@ -225,23 +245,35 @@ Page({
   },
 
   skipGear() {
-    this.persist([]);
+    if (!this.data.creating) return;
+    // 跳过是放弃本页草稿；已有记录替换 FIT 后也不清空之前的海报装备。
+    this.stageSelection(getPosterGearIds(getDayEntry(this.data.dateKey)));
     this.goNext();
   },
 
+  cancel() {
+    wx.navigateBack();
+  },
+
   goNext() {
-    if (this.data.editingPoster) {
+    const date = this.data.dateKey;
+    const entry = getDayEntry(date);
+    if (!entry.run) {
+      wx.showToast({ title: '先记录今天的跑步', icon: 'none' });
+      if (this.data.creating) {
+        setTimeout(() => {
+          wx.redirectTo({ url: `/pages/run-edit/run-edit?date=${date}&flow=create` });
+        }, 400);
+      }
+      return;
+    }
+    const posterGearIds = this.data.selected.map((item) => item.id);
+    // Match the storage contract: explicit [] is different from the legacy default.
+    if (!saveDayEntry(date, { ...entry, posterGearIds })) return;
+    if (!this.data.creating) {
       wx.navigateBack();
       return;
     }
-    const entry = getDayEntry(this.data.dateKey);
-    if (!entry.run) {
-      wx.showToast({ title: '先记录今天的跑步', icon: 'none' });
-      setTimeout(() => {
-        wx.redirectTo({ url: `/pages/run-edit/run-edit?date=${this.data.dateKey}` });
-      }, 400);
-      return;
-    }
-    wx.navigateTo({ url: `/pages/poster/poster?date=${this.data.dateKey}` });
+    wx.navigateTo({ url: `/pages/poster/poster?date=${date}&flow=create` });
   },
 });

@@ -428,3 +428,26 @@ button.btn.fit-result__cancel {
   font-weight: 600;
   color: var(--danger);
 }
+
+button.btn.edit__disclosure {
+  justify-content: flex-start;
+  height: 84rpx;
+  font-size: 24rpx;
+  border-radius: 16rpx;
+}
+
+button.btn.fit-toggle {
+  margin-bottom: 22rpx;
+}
+
+button.btn.more-toggle {
+  margin: 20rpx 0;
+}
+
+.fit-track--standalone {
+  margin: 0 0 20rpx;
+}
+
+.feeling__label {
+  color: var(--muted);
+}

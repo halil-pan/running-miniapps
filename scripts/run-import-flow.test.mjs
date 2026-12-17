@@ -11,11 +11,13 @@ function runtime() {
   const storage = new Map();
   const cache = new Map();
   let page;
+  const nav = [];
   const wx = {
     getStorageSync: (key) => storage.get(key) ?? '',
     setStorageSync: (key, value) => storage.set(key, value),
     showToast() {},
-    navigateTo() {},
+    navigateTo: ({ url }) => nav.push(url),
+    navigateBack: () => nav.push('back'),
     getFileSystemManager: () => ({
       readFile: ({ success }) => success({ data: new ArrayBuffer(8) }),
     }),
@@ -39,17 +41,21 @@ function runtime() {
     execute((spec) => load(path.resolve(path.dirname(file), `${spec}.ts`)), module, module.exports);
     return module.exports;
   }
-  load('miniprogram/pages/run-edit/run-edit.ts');
-  page.data = JSON.parse(JSON.stringify(page.data));
-  page.setData = (values) => {
-    for (const [key, value] of Object.entries(values)) {
-      const parts = key.split('.');
-      let obj = page.data;
-      for (const part of parts.slice(0, -1)) obj = obj[part];
-      obj[parts.at(-1)] = value;
-    }
-  };
-  return { page, storage, load };
+  function open(file) {
+    load(`miniprogram/pages/${file}/${file}.ts`);
+    const instance = page;
+    instance.data = JSON.parse(JSON.stringify(instance.data));
+    instance.setData = (values) => {
+      for (const [key, value] of Object.entries(values)) {
+        const parts = key.split('.');
+        let obj = instance.data;
+        for (const part of parts.slice(0, -1)) obj = obj[part];
+        obj[parts.at(-1)] = value;
+      }
+    };
+    return instance;
+  }
+  return { page: open('run-edit'), storage, load, open, nav };
 }
 
 test('DevTools 跨上下文 ArrayBuffer 可通过正常文件读取入口', async () => {
@@ -182,4 +188,137 @@ test('海报布局独立保存，碰到已占角落会交换，旧记录使用�
   assert.equal(entry.posterLayout.gearCorner, 'top-left');
   assert.deepEqual(entry.posterGearIds, ['b']);
   assert.deepEqual(entry.posterMetrics, ['time']);
+});
+
+test('首页已有记录直达分享和回编时无新建流程；手填创建只需日期、距离和时长', () => {
+  const { page, open, nav, load } = runtime();
+  const date = '2026-12-18';
+  const home = open('index');
+  home.setData({ dateKey: date, hasRun: false });
+  home.openEdit();
+  assert.equal(nav.pop(), `/pages/run-edit/run-edit?date=${date}&mode=manual&flow=create`);
+  page.onLoad({ date, mode: 'manual', flow: 'create' });
+  assert.equal(page.data.showFit, false);
+  assert.equal(page.data.showMore, false);
+  page.onDistanceInput({ detail: { value: '5' } });
+  page.onMinutesInput({ detail: { value: '30' } });
+  assert.equal(page.data.paceLabel, '6\'00"');
+  page.save();
+  assert.equal(nav.pop(), `/pages/gear/gear?date=${date}&flow=create`);
+  const storage = load('miniprogram/services/storage.ts');
+  assert.equal(storage.getDayEntry(date).run.distanceKm, 5);
+  assert.equal(storage.getDayEntry(date).run.temperatureC, undefined);
+
+  home.setData({ hasRun: true });
+  home.openEdit();
+  assert.equal(nav.pop(), `/pages/run-edit/run-edit?date=${date}&mode=manual&flow=edit`);
+  home.openPoster();
+  assert.equal(nav.pop(), `/pages/poster/poster?date=${date}`);
+  page.onLoad({ date, mode: 'manual', flow: 'edit' });
+  assert.equal(page.data.creating, false);
+  page.save();
+  assert.equal(nav.pop(), 'back');
+});
+
+test('有选填值或温度校验失败时主动展开更多信息；取消不改已保存记录', () => {
+  const { page, nav, load } = runtime();
+  const date = '2026-12-18';
+  const storage = load('miniprogram/services/storage.ts');
+  storage.saveRun(date, { date, distanceKm: 5, durationSec: 1800, temperatureC: 0 });
+  page.onLoad({ date, from: 'poster' });
+  assert.equal(page.data.showMore, true);
+  assert.equal(page.data.creating, false);
+  page.toggleMore();
+  assert.equal(page.data.showMore, false);
+  page.onTemperatureInput({ detail: { value: 'oops' } });
+  page.save();
+  assert.equal(page.data.showMore, true);
+  assert.ok(page.data.errors.temperature);
+  page.cancel();
+  assert.equal(nav.pop(), 'back');
+  assert.equal(storage.getDayEntry(date).run.temperatureC, 0);
+});
+
+test('装备重新排序只改草稿，成功保存才返回；创建可跳过并传递第三步', () => {
+  const { open, nav, load, storage: records } = runtime();
+  const storage = load('miniprogram/services/storage.ts');
+  const date = '2026-12-18';
+  storage.saveDayEntry(date, {
+    run: { date, distanceKm: 5, durationSec: 1800 },
+    gearIds: ['a', 'b'],
+    template: 'day',
+    showNickname: true,
+    posterLayout: { dataCorner: 'top-left', gearCorner: 'bottom-right' },
+  });
+  records.set('rotd:v1:gear:v2', {
+    schemaVersion: 2,
+    items: [
+      { id: 'a', name: 'First', brand: 'Nike', category: 'shoes' },
+      { id: 'b', name: 'A long model name on narrow devices', brand: 'Saucony', category: 'top' },
+    ],
+  });
+  const gear = open('gear');
+  gear.onLoad({ date, from: 'poster' });
+  const tap = (dataset) => ({ currentTarget: { dataset } });
+  gear.moveGear(tap({ index: 0, dir: 'up' }));
+  gear.moveGear(tap({ index: 1, dir: 'down' }));
+  assert.deepEqual(Array.from(gear.data.draftIds), ['a', 'b']);
+  gear.moveGear(tap({ index: 1, dir: 'up' }));
+  assert.deepEqual(Array.from(gear.data.draftIds), ['b', 'a']);
+  gear.cancel();
+  assert.equal(nav.pop(), 'back');
+  assert.equal(storage.getDayEntry(date).posterGearIds, undefined);
+
+  gear.onLoad({ date, from: 'poster' });
+  gear.moveGear(tap({ index: 1, dir: 'up' }));
+  gear.goNext();
+  assert.equal(nav.pop(), 'back');
+  assert.deepEqual(Array.from(storage.getDayEntry(date).posterGearIds), ['b', 'a']);
+  assert.equal(storage.getDayEntry(date).posterLayout.gearCorner, 'bottom-right');
+
+  gear.onLoad({ date, flow: 'create' });
+  assert.equal(gear.data.creating, true);
+  gear.removeGear(tap({ id: 'b' }));
+  gear.skipGear();
+  assert.equal(nav.pop(), `/pages/poster/poster?date=${date}&flow=create`);
+  assert.deepEqual(Array.from(storage.getDayEntry(date).posterGearIds), ['b', 'a']);
+  assert.deepEqual(Array.from(storage.getDayEntry(date).gearIds), ['a', 'b']);
+
+  const newDate = '2026-12-19';
+  storage.saveRun(newDate, { date: newDate, distanceKm: 4, durationSec: 1800 });
+  gear.onLoad({ date: newDate, flow: 'create' });
+  gear.toggleGear(tap({ id: 'a' }));
+  gear.skipGear();
+  assert.equal(nav.pop(), `/pages/poster/poster?date=${newDate}&flow=create`);
+  assert.deepEqual(Array.from(storage.getDayEntry(newDate).posterGearIds), []);
+});
+
+test('装备分类保留八个对应值，新增装备入库；取消回编不意外改海报选择', () => {
+  const { open, load } = runtime();
+  const date = '2026-12-18';
+  const gear = open('gear');
+  const storage = load('miniprogram/services/storage.ts');
+  gear.onLoad({ date, from: 'poster' });
+  const options = Array.from(gear.data.categories, ({ value }) => value);
+  assert.deepEqual(options, [
+    'shoes',
+    'top',
+    'bottom',
+    'watch',
+    'hat',
+    'glasses',
+    'socks',
+    'other',
+  ]);
+  for (const value of options) {
+    gear.onCategoryTap({ currentTarget: { dataset: { value } } });
+    assert.equal(gear.data.newCategory, value);
+  }
+  gear.onNameInput({ detail: { value: '护腕' } });
+  gear.onBrandChange({ detail: { value: '示例品牌' } });
+  gear.submitAdd();
+  assert.equal(storage.getGearLibrary()[0].category, 'other');
+  assert.equal(gear.data.selected.length, 1);
+  gear.cancel();
+  assert.equal(storage.getDayEntry(date).posterGearIds, undefined);
 });

@@ -1,5 +1,5 @@
 <view class="page gear-page">
-  <view class="steps">
+  <view wx:if="{{creating}}" class="steps">
     <text class="step">01 数据</text>
     <text class="step step--active">02 装备</text>
     <text class="step">03 分享</text>
@@ -7,8 +7,8 @@
 
   <view class="gear-head">
     <text class="eyebrow">The Kit</text>
-    <text class="gear-head__title">本次装备</text>
-    <text class="gear-head__sub">选进分享图，顺序就是海报里的顺序。</text>
+    <text class="gear-head__title">{{creating ? '本次装备' : '编辑分享卡装备'}}</text>
+    <text class="gear-head__sub">选进分享图，以保存时的顺序出现在海报中。</text>
     <text class="gear-head__link" bindtap="openManage">管理装备库 →</text>
   </view>
 
@@ -28,20 +28,12 @@
           </view>
           <text class="selected-item__brand">{{item.brand}} · {{item.categoryLabel}}</text>
         </view>
-        <view class="selected-item__ops">
-          <view
-            class="op"
-            data-index="{{index}}"
-            data-dir="up"
-            bindtap="moveGear"
-          >↑</view>
-          <view
-            class="op"
-            data-index="{{index}}"
-            data-dir="down"
-            bindtap="moveGear"
-          >↓</view>
-          <view class="op op--remove" data-id="{{item.id}}" bindtap="removeGear">×</view>
+        <view class="selected-item__sort">
+          <button class="op" data-index="{{index}}" data-dir="up" bindtap="moveGear" disabled="{{index === 0}}" aria-label="上移{{item.name}}">↑</button>
+          <button class="op" data-index="{{index}}" data-dir="down" bindtap="moveGear" disabled="{{index === selectedCount - 1}}" aria-label="下移{{item.name}}">↓</button>
+        </view>
+        <view class="selected-item__remove">
+          <button class="op op--remove" data-id="{{item.id}}" bindtap="removeGear" aria-label="移除{{item.name}}">×</button>
         </view>
       </view>
     </view>
@@ -76,7 +68,11 @@
           class="category-chip {{newCategory === item.value ? 'category-chip--active' : ''}}"
           data-value="{{item.value}}"
           bindtap="onCategoryTap"
-        >{{item.label}}</view>
+          aria-label="{{item.label}}{{newCategory === item.value ? '，已选' : ''}}"
+        >
+          <text wx:if="{{newCategory === item.value}}" class="category-chip__check">✓</text>
+          <text>{{item.label}}</text>
+        </view>
       </view>
       <text wx:if="{{addError}}" class="add-form__error">{{addError}}</text>
       <button class="btn btn--dark add-form__submit" bindtap="submitAdd">加入装备库</button>
@@ -115,7 +111,8 @@
   </view>
 
   <view class="gear-actions">
-    <button class="btn btn--primary" bindtap="goNext">{{editingPoster ? '完成' : '预览分享卡'}}</button>
-    <button class="btn btn--ghost" bindtap="skipGear">{{editingPoster ? '不展示装备' : '跳过装备'}}</button>
+    <button class="btn btn--primary" bindtap="goNext">{{creating ? '预览分享卡' : '保存并返回'}}</button>
+    <button wx:if="{{creating}}" class="btn btn--ghost" bindtap="skipGear">{{savedCount ? '保留已选并预览' : '跳过装备'}}</button>
+    <button wx:else class="btn btn--ghost" bindtap="cancel">取消</button>
   </view>
 </view>

@@ -7,9 +7,10 @@ export const BRAND_LOGO_DIR = '/assets/brands';
 
 function normalize(input: string): string {
   return input
+    .normalize('NFKC')
     .trim()
     .toLowerCase()
-    .replace(/[\s’'._-]+/g, '');
+    .replace(/[\s‘’'._·‐‑–—-]+/g, '');
 }
 
 function keys(brand: BrandEntry): string[] {
@@ -37,19 +38,22 @@ export function searchBrands(input: string): BrandEntry[] {
 }
 
 export function findBrandById(brandId: string | undefined): BrandEntry | undefined {
-  if (!brandId) {
-    return undefined;
-  }
-  return BRANDS.find((brand) => brand.id === brandId);
+  const query = brandId ? normalize(brandId) : '';
+  return query ? BRANDS.find((brand) => normalize(brand.id) === query) : undefined;
 }
 
-/** 品牌 Logo 的小程序内绝对路径；未收录品牌返回空字符串 */
+/** 名称优先；历史 ID 只在没有标签时兜底，不能给自定义名称套错图形。 */
+export function resolveGearBrand(
+  item: Pick<GearItem, 'brand' | 'brandId'>,
+): BrandEntry | undefined {
+  const label = (item.brand || '').trim();
+  return label ? findBrand(label) : findBrandById(item.brandId);
+}
+
+/** 仅返回已审核并随包部署的本地资源路径；其余统一由调用方显示文字。 */
 export function brandLogoPath(item: Pick<GearItem, 'brand' | 'brandId'>): string {
-  const brand = findBrandById(item.brandId) ?? findBrand(item.brand);
-  if (!brand || !brand.logo) {
-    return '';
-  }
-  return `${BRAND_LOGO_DIR}/${brand.logo}`;
+  const file = resolveGearBrand(item)?.logo;
+  return file && /^[a-z0-9-]+\.png$/.test(file) ? `${BRAND_LOGO_DIR}/${file}` : '';
 }
 
 /** 无 Logo 时的首字母占位；中文品牌取第一个字 */

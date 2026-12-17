@@ -1,76 +1,94 @@
-<view class="page poster-page">
+<view class="page poster-page {{model ? 'poster-page--editing' : ''}}">
   <canvas type="2d" id="poster-canvas" class="export-canvas" aria-hidden="true"></canvas>
   <block wx:if="{{model}}">
+    <view wx:if="{{isCreating}}" class="poster-steps" aria-label="第 3 步，共 3 步">
+      <text>01 记录</text><text>02 装备</text><text class="poster-steps__current">03 分享卡</text>
+    </view>
     <view class="between poster-head">
       <text class="poster-title">分享卡</text>
       <button class="btn btn--ghost btn--small" bindtap="goEdit" disabled="{{exporting || sharing || photoBusy}}">编辑记录</button>
     </view>
     <view class="poster">
       <image wx:if="{{previewPath}}" class="poster-image" src="{{previewPath}}" mode="aspectFit" aria-label="跑步分享卡，{{model.dateLabel}}，{{model.distance}} 公里" />
-      <text wx:if="{{previewBusy || !previewPath}}" class="poster-status">{{previewBusy ? '正在生成分享卡…' : '分享卡未生成'}}</text>
-    </view>
-    <view wx:if="{{exportError}}" id="export-error" class="poster-error">{{exportError}}</view>
-    <button wx:if="{{!previewPath && !previewBusy}}" class="btn btn--ghost" bindtap="refresh">重新生成</button>
-    <view id="poster-layout-panel" class="poster-panel">
-      <text class="panel-title">海报布局</text>
-      <view class="layout-setting">
-        <text class="layout-label">距离与轨迹</text>
-        <view class="corner-options">
-          <button wx:for="{{corners}}" wx:key="value" class="btn btn--small {{model.layout.runCorner === item.value ? 'btn--primary' : 'btn--ghost'}}" data-block="runCorner" data-corner="{{item.value}}" bindtap="chooseCorner" disabled="{{exporting || sharing}}">{{item.label}}</button>
-        </view>
-      </view>
-      <view wx:if="{{model.gear.length}}" class="layout-setting">
-        <text class="layout-label">装备位置</text>
-        <view class="corner-options">
-          <button wx:for="{{corners}}" wx:key="value" class="btn btn--small {{model.layout.gearCorner === item.value ? 'btn--primary' : 'btn--ghost'}}" data-block="gearCorner" data-corner="{{item.value}}" bindtap="chooseCorner" disabled="{{exporting || sharing}}">{{item.label}}</button>
-        </view>
+      <text wx:if="{{previewBusy && previewPath}}" class="poster-updating" aria-role="status">更新预览…</text>
+      <view wx:if="{{!previewPath}}" class="poster-status" aria-role="status">
+        <text>{{previewBusy ? '正在生成分享卡…' : '分享卡未生成'}}</text>
+        <button wx:if="{{!previewBusy}}" class="btn btn--ghost btn--small" bindtap="refresh">重新生成</button>
       </view>
     </view>
-    <view class="poster-panel">
-      <text class="panel-title">照片</text>
-      <view class="panel-actions">
-        <button class="btn btn--ghost btn--small" bindtap="chooseFromAlbum" disabled="{{photoBusy || exporting || sharing}}">{{model.photo ? '更换照片' : '从相册选择'}}</button>
-        <button class="btn btn--ghost btn--small" bindtap="takePhoto" disabled="{{photoBusy || exporting || sharing}}">拍照</button>
-        <button wx:if="{{model.photo}}" class="btn btn--ghost btn--small" bindtap="removePhoto" disabled="{{photoBusy || exporting || sharing}}">移除</button>
-      </view>
-      <text wx:if="{{photoBusy}}" class="muted">正在处理照片…</text>
-      <text wx:if="{{photoNotice}}" class="poster-error">{{photoNotice}}</text>
-    </view>
-    <view class="poster-panel">
-      <text class="panel-title">卡片数据</text>
-      <view class="panel-actions">
-        <button wx:for="{{model.options}}" wx:key="key" class="btn btn--small {{item.selected && item.value ? 'btn--primary' : 'btn--ghost'}}" data-key="{{item.key}}" bindtap="toggleMetric" disabled="{{!item.value || exporting || sharing}}">
-          {{item.selected && item.value ? '✓ ' : ''}}{{item.label}}
+    <view class="poster-controls">
+      <view class="panel-tabs" aria-role="tablist" aria-label="分享卡编辑">
+        <button
+          wx:for="{{panels}}" wx:key="key" class="btn btn--small poster-option {{activePanel === item.key ? 'poster-option--selected' : ''}}"
+          aria-role="tab" aria-selected="{{activePanel === item.key}}" data-panel="{{item.key}}" bindtap="choosePanel">
+          {{activePanel === item.key ? '✓ ' : ''}}{{item.label}}
         </button>
       </view>
-      <text class="muted" wx:if="{{!model.options[2].value || !model.options[3].value}}">体感和气温可在编辑记录里填写。</text>
-    </view>
-    <view class="poster-panel">
-      <view class="between">
-        <text class="panel-title">卡片装备 · {{model.gear.length}} / {{model.maxGear}}</text>
-        <button class="btn btn--ghost btn--small" bindtap="openGear" disabled="{{exporting || sharing || photoBusy}}">调整装备</button>
+      <scroll-view scroll-y class="poster-panel-scroll" scroll-into-view="poster-panel-{{activePanel}}">
+        <view wx:if="{{activePanel === 'layout'}}" id="poster-panel-layout" class="poster-panel">
+          <view id="poster-layout-panel">
+            <text class="layout-label">距离与轨迹</text>
+            <view class="corner-options">
+              <button wx:for="{{corners}}" wx:key="value" class="btn btn--small poster-option {{model.layout.runCorner === item.value ? 'poster-option--selected' : ''}}" data-block="runCorner" data-corner="{{item.value}}" bindtap="chooseCorner" aria-pressed="{{model.layout.runCorner === item.value}}" disabled="{{exporting || sharing || photoBusy}}">{{model.layout.runCorner === item.value ? '✓ ' : ''}}{{item.label}}</button>
+            </view>
+            <view wx:if="{{model.gear.length}}" class="layout-setting">
+              <text class="layout-label">装备位置</text>
+              <view class="corner-options">
+                <button wx:for="{{corners}}" wx:key="value" class="btn btn--small poster-option {{model.layout.gearCorner === item.value ? 'poster-option--selected' : ''}}" data-block="gearCorner" data-corner="{{item.value}}" bindtap="chooseCorner" aria-pressed="{{model.layout.gearCorner === item.value}}" disabled="{{exporting || sharing || photoBusy}}">{{model.layout.gearCorner === item.value ? '✓ ' : ''}}{{item.label}}</button>
+              </view>
+            </view>
+            <view class="layout-setting between attribution-option">
+              <view>
+                <text class="layout-label">海报署名</text>
+                <text class="muted">Generated by Running OTD</text>
+              </view>
+              <button class="btn btn--small poster-option {{model.layout.showAttribution ? 'poster-option--selected' : ''}}" aria-pressed="{{model.layout.showAttribution}}" aria-label="海报署名：{{model.layout.showAttribution ? '已显示' : '已隐藏'}}" bindtap="toggleAttribution" disabled="{{exporting || sharing || photoBusy}}">{{model.layout.showAttribution ? '✓ 显示' : '隐藏'}}</button>
+            </view>
+          </view>
+        </view>
+        <view wx:elif="{{activePanel === 'photo'}}" id="poster-panel-photo" class="poster-panel">
+          <view class="panel-actions">
+            <button class="btn btn--ghost btn--small" bindtap="chooseFromAlbum" disabled="{{photoBusy || exporting || sharing}}">{{model.photo ? '更换照片' : '从相册选择'}}</button>
+            <button class="btn btn--ghost btn--small" bindtap="takePhoto" disabled="{{photoBusy || exporting || sharing}}">拍照</button>
+            <button wx:if="{{model.photo}}" class="btn btn--ghost btn--small" bindtap="removePhoto" disabled="{{photoBusy || exporting || sharing}}">移除</button>
+          </view>
+          <text wx:if="{{photoBusy}}" class="muted">正在处理照片…</text>
+          <text wx:if="{{photoNotice}}" class="poster-error">{{photoNotice}}</text>
+        </view>
+        <view wx:elif="{{activePanel === 'data'}}" id="poster-panel-data" class="poster-panel">
+          <view class="panel-actions">
+            <button wx:for="{{model.options}}" wx:key="key" class="btn btn--small poster-option {{item.selected && item.value ? 'poster-option--selected' : ''}}" data-key="{{item.key}}" bindtap="toggleMetric" aria-pressed="{{!!(item.selected && item.value)}}" disabled="{{!item.value || exporting || sharing || photoBusy}}">{{item.selected && item.value ? '✓ ' : ''}}{{item.label}}</button>
+          </view>
+          <text class="muted" wx:if="{{!model.options[2].value || !model.options[3].value}}">体感和气温可在编辑记录里填写。</text>
+        </view>
+        <view wx:else id="poster-panel-gear" class="poster-panel">
+          <view class="between">
+            <text class="layout-label">卡片装备 · {{model.gear.length}} / {{model.maxGear}}</text>
+            <button class="btn btn--ghost btn--small" bindtap="openGear" disabled="{{exporting || sharing || photoBusy}}">调整装备</button>
+          </view>
+          <block wx:if="{{model.gear.length}}">
+            <view class="layout-setting">
+              <text class="layout-label">装备内容</text>
+              <view class="panel-actions">
+                <button class="btn btn--small poster-option {{model.layout.showGearIcon ? 'poster-option--selected' : ''}}" data-field="showGearIcon" bindtap="toggleGearDetail" aria-pressed="{{model.layout.showGearIcon}}" disabled="{{exporting || sharing || photoBusy}}">{{model.layout.showGearIcon ? '✓ ' : ''}}类型图标</button>
+                <button class="btn btn--small poster-option {{model.layout.showGearName ? 'poster-option--selected' : ''}}" data-field="showGearName" bindtap="toggleGearDetail" aria-pressed="{{model.layout.showGearName}}" disabled="{{exporting || sharing || photoBusy}}">{{model.layout.showGearName ? '✓ ' : ''}}产品名称</button>
+              </view>
+            </view>
+            <view class="layout-setting">
+              <text class="layout-label">品牌展示</text>
+              <view class="panel-actions">
+                <button wx:for="{{brandModes}}" wx:key="value" class="btn btn--small poster-option {{model.layout.brandMode === item.value ? 'poster-option--selected' : ''}}" data-mode="{{item.value}}" bindtap="chooseBrandMode" aria-pressed="{{model.layout.brandMode === item.value}}" disabled="{{exporting || sharing || photoBusy}}">{{model.layout.brandMode === item.value ? '✓ ' : ''}}{{item.label}}</button>
+              </view>
+              <text wx:if="{{!model.showGear}}" class="muted">当前海报隐藏装备，已选装备仍会保留。</text>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+      <view wx:if="{{exportError}}" id="export-error" class="poster-error poster-action-error" aria-role="status">{{exportError}}</view>
+      <view class="poster-actions">
+        <button class="btn btn--primary poster-actions__main" bindtap="savePoster" loading="{{exporting}}" disabled="{{!previewPath || previewBusy || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">保存图片</button>
+        <button class="btn btn--ghost" bindtap="sharePoster" loading="{{sharing}}" disabled="{{!previewPath || previewBusy || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">分享图片</button>
       </view>
-      <block wx:if="{{model.gear.length}}">
-        <view class="layout-setting">
-          <text class="layout-label">装备内容</text>
-          <view class="panel-actions gear-options">
-            <button class="btn btn--small {{model.layout.showGearIcon ? 'btn--primary' : 'btn--ghost'}}" data-field="showGearIcon" bindtap="toggleGearDetail" disabled="{{exporting || sharing}}">{{model.layout.showGearIcon ? '✓ ' : ''}}类型图标</button>
-            <button class="btn btn--small {{model.layout.showGearName ? 'btn--primary' : 'btn--ghost'}}" data-field="showGearName" bindtap="toggleGearDetail" disabled="{{exporting || sharing}}">{{model.layout.showGearName ? '✓ ' : ''}}产品名称</button>
-          </view>
-        </view>
-        <view class="layout-setting">
-          <text class="layout-label">品牌展示</text>
-          <view class="panel-actions gear-options">
-            <button wx:for="{{brandModes}}" wx:key="value" class="btn btn--small {{model.layout.brandMode === item.value ? 'btn--primary' : 'btn--ghost'}}" data-mode="{{item.value}}" bindtap="chooseBrandMode" disabled="{{exporting || sharing}}">{{item.label}}</button>
-          </view>
-          <text wx:if="{{!model.showGear}}" class="muted">当前海报隐藏装备，已选装备仍会保留。</text>
-        </view>
-      </block>
-    </view>
-    <view class="poster-actions">
-      <button class="btn btn--primary poster-actions__main" bindtap="savePoster" loading="{{exporting}}" disabled="{{!previewPath || previewBusy || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">保存图片</button>
-      <button class="btn btn--ghost" bindtap="sharePoster" disabled="{{!previewPath || previewBusy || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">分享图片</button>
-      <text class="muted">也可保存后，在微信聊天里从相册发送。</text>
     </view>
   </block>
   <view wx:else class="poster-empty">
