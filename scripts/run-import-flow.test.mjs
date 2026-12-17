@@ -12,9 +12,22 @@ function runtime() {
   const cache = new Map();
   let page;
   const nav = [];
+  const writes = [];
+  const modals = [];
+  let failNextWrite = false;
   const wx = {
     getStorageSync: (key) => storage.get(key) ?? '',
-    setStorageSync: (key, value) => storage.set(key, value),
+    setStorageSync: (key, value) => {
+      if (failNextWrite) {
+        failNextWrite = false;
+        throw new Error('simulated write failure');
+      }
+      writes.push(key);
+      storage.set(key, value);
+    },
+    removeStorageSync: (key) => storage.delete(key),
+    getStorageInfoSync: () => ({ keys: [...storage.keys()] }),
+    showModal: (options) => modals.push(options),
     showToast() {},
     navigateTo: ({ url }) => nav.push(url),
     navigateBack: () => nav.push('back'),
@@ -24,6 +37,7 @@ function runtime() {
   };
   const context = vm.createContext({
     wx,
+    App() {},
     Page: (options) => {
       page = options;
     },
@@ -55,7 +69,18 @@ function runtime() {
     };
     return instance;
   }
-  return { page: open('run-edit'), storage, load, open, nav };
+  return {
+    page: open('run-edit'),
+    storage,
+    load,
+    open,
+    nav,
+    writes,
+    modals,
+    failWrite: () => {
+      failNextWrite = true;
+    },
+  };
 }
 
 test('DevTools 跨上下文 ArrayBuffer 可通过正常文件读取入口', async () => {
@@ -321,4 +346,111 @@ test('装备分类保留八个对应值，新增装备入库；取消回编不�
   assert.equal(gear.data.selected.length, 1);
   gear.cancel();
   assert.equal(storage.getDayEntry(date).posterGearIds, undefined);
+});
+
+test('全新启动不生成示例跑步或装备；空装备库有可点的添加入口', () => {
+  const { open, load, writes } = runtime();
+  load('miniprogram/app.ts');
+  const home = open('index');
+  home.onShow();
+  const manage = open('gear-manage');
+  manage.onShow();
+  const gear = open('gear');
+  gear.onLoad({ date: '2026-12-18', flow: 'create' });
+  assert.equal(home.data.hasRun, false);
+  assert.equal(manage.data.total, 0);
+  assert.equal(gear.data.groups.length, 0);
+  assert.deepEqual(writes, []);
+  assert.match(
+    fs.readFileSync('miniprogram/pages/gear-manage/gear-manage.wxml', 'utf8'),
+    /manage__empty-add" bindtap="openAdd"/,
+  );
+  assert.match(
+    fs.readFileSync('miniprogram/pages/gear/gear.wxml', 'utf8'),
+    /library__empty-add" bindtap="toggleAddForm"/,
+  );
+  manage.openAdd();
+  assert.equal(manage.data.showForm, true);
+});
+
+test('取消永久删除不写入；确认只写装备库一次并过滤历史装备引用', () => {
+  const { load, open, writes, modals, storage: records } = runtime();
+  const storage = load('miniprogram/services/storage.ts');
+  const deleted = storage.addGear({ name: 'Sample shoes', brand: 'Nike', category: 'shoes' });
+  const kept = storage.addGear({ name: 'Sample watch', brand: 'COROS', category: 'watch' });
+  assert.notEqual(deleted.id, kept.id);
+  const activeDate = '2026-12-18';
+  const oldDate = '2026-12-17';
+  storage.saveRun(activeDate, { date: activeDate, distanceKm: 5, durationSec: 1800 });
+  storage.saveGearSelection(activeDate, [deleted.id, kept.id]);
+  storage.savePosterGear(activeDate, [kept.id, deleted.id]);
+  storage.saveGearSelection(oldDate, [deleted.id]);
+  const dayKey = `rotd:v1:day:${activeDate}`;
+  const rawDay = JSON.stringify(records.get(dayKey));
+  const manage = open('gear-manage');
+  manage.onShow();
+  const tap = { currentTarget: { dataset: { id: deleted.id } } };
+  const priorWrites = writes.length;
+  manage.confirmDelete(tap);
+  assert.equal(modals[0].title, '永久删除这件装备？');
+  assert.match(modals[0].content, /重新导出.*已保存的图片不变/);
+  modals.shift().success({ confirm: false });
+  assert.equal(writes.length, priorWrites);
+  assert.equal(manage.data.total, 2);
+
+  manage.confirmDelete(tap);
+  modals.shift().success({ confirm: true });
+  assert.deepEqual(writes.slice(priorWrites), ['rotd:v1:gear:v2']);
+  assert.equal(manage.data.total, 1);
+  assert.equal(storage.findGear(deleted.id), undefined);
+  assert.equal(JSON.stringify(records.get(dayKey)), rawDay);
+  const filtered = storage.getDayEntry(activeDate);
+  assert.equal(filtered.run.distanceKm, 5);
+  assert.deepEqual(Array.from(filtered.gearIds), [kept.id]);
+  assert.deepEqual(Array.from(filtered.posterGearIds), [kept.id]);
+  assert.deepEqual(Array.from(storage.getDayEntry(oldDate).gearIds), []);
+
+  storage.saveDayEntry(activeDate, { ...filtered, posterGearIds: [deleted.id, kept.id] });
+  assert.deepEqual(Array.from(records.get(dayKey).posterGearIds), [kept.id]);
+  storage.archiveGear(kept.id);
+  storage.restoreGear(kept.id);
+  assert.deepEqual(Array.from(records.get('rotd:v1:gear:v2').deletedIds), [deleted.id]);
+});
+
+test('写入失败时永久删除不会改变装备或历史引用；旧库可用一次写入删除', () => {
+  const { load, storage: records, writes, failWrite } = runtime();
+  const storage = load('miniprogram/services/storage.ts');
+  const date = '2026-12-18';
+  records.set('rotd:v1:gear', [{ id: 'legacy', name: '旧装备', brand: 'Nike', category: 'shoes' }]);
+  storage.saveGearSelection(date, ['legacy']);
+  const priorWrites = writes.length;
+  failWrite();
+  assert.equal(storage.permanentlyDeleteGear('legacy'), false);
+  assert.equal(writes.length, priorWrites);
+  assert.deepEqual(Array.from(storage.getDayEntry(date).gearIds), ['legacy']);
+  assert.equal(records.get('rotd:v1:gear:v2'), undefined);
+
+  assert.equal(storage.permanentlyDeleteGear('legacy'), true);
+  assert.deepEqual(writes.slice(priorWrites), ['rotd:v1:gear:v2']);
+  assert.equal(storage.getGearLibrary().length, 0);
+  assert.equal(storage.getDayEntry(date).gearIds.length, 0);
+});
+
+test('手动清除旧示例不会删除真实跑步和用户装备', () => {
+  const { load, storage: records } = runtime();
+  const storage = load('miniprogram/services/storage.ts');
+  const date = '2026-12-18';
+  records.set('rotd:v1:gear', [
+    { id: 'gear-vaporfly', name: '旧示例', brand: 'Nike', category: 'shoes' },
+    { id: 'own', name: '自己的鞋', brand: 'Nike', category: 'shoes' },
+  ]);
+  storage.saveRun(date, { date, distanceKm: 5, durationSec: 1800 });
+  storage.saveGearSelection(date, ['gear-vaporfly', 'own']);
+  storage.clearDemoData(date);
+  assert.equal(storage.getDayEntry(date).run.distanceKm, 5);
+  assert.deepEqual(Array.from(storage.getDayEntry(date).gearIds), ['own']);
+  assert.deepEqual(
+    Array.from(storage.getGearLibrary(), (item) => item.id),
+    ['own'],
+  );
 });

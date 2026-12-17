@@ -8,13 +8,11 @@ import type {
   Profile,
   RunRecord,
 } from '../models/index';
-import { DEMO_GEAR, DEMO_GEAR_ID_SET, DEMO_GEAR_IDS, buildDemoRun } from '../data/demo';
+import { DEMO_GEAR_ID_SET } from '../data/demo';
 import { findBrand } from '../data/brands';
 import { GEAR_SCHEMA_VERSION, GEAR_CATEGORY_ACCENT, migrateGearStore } from './gear-schema';
-import { todayKey } from '../utils/date';
 
 const PREFIX = 'rotd:v1:';
-const SEEDED_KEY = `${PREFIX}seeded`;
 /** 旧版装备库：直接存 GearItem[]，只读兼容，不再写入 */
 const GEAR_KEY_V1 = `${PREFIX}gear`;
 /** 新版装备库：{ schemaVersion, items } */
@@ -22,6 +20,12 @@ const GEAR_KEY = `${PREFIX}gear:v2`;
 const PROFILE_KEY = `${PREFIX}profile`;
 
 export type GearInput = Omit<GearItem, 'id' | 'archived' | 'createdAt'>;
+
+interface StoredGearLibrary {
+  schemaVersion?: number;
+  items?: unknown;
+  deletedIds?: unknown;
+}
 
 function dayStorageKey(date: string): string {
   return `${PREFIX}day:${date}`;
@@ -55,20 +59,35 @@ function defaultEntry(): DayEntry {
   };
 }
 
+function deletedGearIds(): string[] {
+  const ids = read<StoredGearLibrary>(GEAR_KEY)?.deletedIds;
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+}
+
+function withoutDeletedGear(entry: DayEntry): DayEntry {
+  const deleted = new Set(deletedGearIds());
+  const gearIds = Array.isArray(entry.gearIds)
+    ? entry.gearIds.filter((id) => !deleted.has(id))
+    : [];
+  const posterGearIds = Array.isArray(entry.posterGearIds)
+    ? entry.posterGearIds.filter((id) => !deleted.has(id))
+    : undefined;
+  const result = { ...entry, gearIds };
+  if (posterGearIds) result.posterGearIds = posterGearIds;
+  else delete result.posterGearIds;
+  return result;
+}
+
 export function getDayEntry(date: string): DayEntry {
   const stored = read<DayEntry>(dayStorageKey(date));
   if (!stored) {
     return defaultEntry();
   }
-  return {
-    ...defaultEntry(),
-    ...stored,
-    gearIds: Array.isArray(stored.gearIds) ? stored.gearIds : [],
-  };
+  return withoutDeletedGear({ ...defaultEntry(), ...stored });
 }
 
 export function saveDayEntry(date: string, entry: DayEntry): boolean {
-  return write(dayStorageKey(date), entry);
+  return write(dayStorageKey(date), withoutDeletedGear(entry));
 }
 
 export function saveRun(date: string, run: RunRecord): boolean {
@@ -145,8 +164,12 @@ export function clearDayEntry(date: string): void {
   }
 }
 
-function saveGearLibrary(items: GearItem[]): void {
-  write(GEAR_KEY, { schemaVersion: GEAR_SCHEMA_VERSION, items });
+function saveGearLibrary(items: GearItem[], deletedIds = deletedGearIds()): boolean {
+  return write(GEAR_KEY, {
+    schemaVersion: GEAR_SCHEMA_VERSION,
+    items,
+    ...(deletedIds.length ? { deletedIds: [...new Set(deletedIds)] } : {}),
+  });
 }
 
 /**
@@ -159,7 +182,7 @@ function saveGearLibrary(items: GearItem[]): void {
  *   维护跨页缓存更不容易和页面状态脱节。
  */
 export function getGearLibrary(): GearItem[] {
-  const stored = read<{ schemaVersion?: number; items?: unknown }>(GEAR_KEY);
+  const stored = read<StoredGearLibrary>(GEAR_KEY);
   const legacy = stored ? null : read<unknown>(GEAR_KEY_V1);
   const source = stored ?? legacy;
 
@@ -168,11 +191,13 @@ export function getGearLibrary(): GearItem[] {
   }
 
   const { store, changed } = migrateGearStore(source);
-  if (changed || legacy) {
+  const deleted = new Set(deletedGearIds());
+  const items = store.items.filter((item) => !deleted.has(item.id));
+  if (changed || legacy || items.length !== store.items.length) {
     // 迁移结果落盘到 v2，旧 key 原样保留
-    saveGearLibrary(store.items);
+    saveGearLibrary(items);
   }
-  return store.items;
+  return items;
 }
 
 /** 列表用：过滤掉已归档的装备 */
@@ -186,15 +211,20 @@ export function findGear(id: string): GearItem | undefined {
 
 export function addGear(input: GearInput): GearItem {
   const brand = findBrand(input.brand);
+  const library = getGearLibrary();
+  const reserved = new Set([...library.map((item) => item.id), ...deletedGearIds()]);
+  const baseId = `gear-${Date.now().toString(36)}`;
+  let id = baseId;
+  for (let suffix = 1; reserved.has(id); suffix++) id = `${baseId}-${suffix}`;
   const item: GearItem = {
     ...input,
     brand: input.brand.trim() || '自有装备',
     brandId: input.brandId ?? brand?.id,
     accent: input.accent || GEAR_CATEGORY_ACCENT[input.category],
-    id: `gear-${Date.now().toString(36)}`,
+    id,
     createdAt: new Date().toISOString(),
   };
-  saveGearLibrary([...getGearLibrary(), item]);
+  saveGearLibrary([...library, item]);
   return item;
 }
 
@@ -225,11 +255,10 @@ export function updateGear(id: string, patch: Partial<GearInput>): GearItem | nu
 
   const items = [...library];
   items[index] = next;
-  saveGearLibrary(items);
-  return next;
+  return saveGearLibrary(items) ? next : null;
 }
 
-/** 删除 = 归档：保留历史海报的引用，列表默认隐藏 */
+/** 归档可恢复，保留历史海报的引用。 */
 export function archiveGear(id: string): void {
   setArchived(id, true);
 }
@@ -262,39 +291,35 @@ export function saveProfile(profile: Profile): void {
   write(PROFILE_KEY, profile);
 }
 
-export function seedDemoIfNeeded(): void {
-  if (read<boolean>(SEEDED_KEY)) {
-    return;
-  }
-
-  if (getGearLibrary().length === 0) {
-    saveGearLibrary(DEMO_GEAR);
-  }
-
-  const date = todayKey();
-  if (!read<DayEntry>(dayStorageKey(date))) {
-    saveDayEntry(date, {
-      run: buildDemoRun(date),
-      gearIds: [...DEMO_GEAR_IDS],
-      template: 'day',
-      showNickname: true,
-    });
-  }
-
-  write(SEEDED_KEY, true);
+/**
+ * 单次同步写入删除条目与 ID 标记；不批量覆盖历史记录。
+ * 以后读取或重存某条记录时过滤已删引用，旧 PNG 不受影响。
+ */
+export function permanentlyDeleteGear(id: string): boolean {
+  if (!id) return false;
+  const stored = read<StoredGearLibrary>(GEAR_KEY);
+  const source = stored ?? read<unknown>(GEAR_KEY_V1);
+  if (source === null) return false;
+  const { store } = migrateGearStore(source);
+  const deletedIds = deletedGearIds();
+  if (deletedIds.includes(id) || !store.items.some((item) => item.id === id)) return false;
+  const deleted = new Set([...deletedIds, id]);
+  return saveGearLibrary(
+    store.items.filter((item) => !deleted.has(item.id)),
+    [...deleted],
+  );
 }
 
-/**
- * 清空示例数据：当天记录 + 示例装备一起清掉，并重置示例标记。
- * 用户自己录入的装备保留。
- */
+/** 清理由旧版本生成的示例，不删除真实跑步或用户自己录入的装备。 */
 export function clearDemoData(date: string): void {
-  clearDayEntry(date);
-  const remaining = getGearLibrary().filter((item) => !DEMO_GEAR_ID_SET.includes(item.id));
-  saveGearLibrary(remaining);
-  try {
-    wx.removeStorageSync(SEEDED_KEY);
-  } catch (_error) {
-    wx.showToast({ title: '清空失败', icon: 'none' });
-  }
+  if (getDayEntry(date).run?.isDemo) clearDayEntry(date);
+  const library = getGearLibrary();
+  const sampleIds = library
+    .filter((item) => DEMO_GEAR_ID_SET.includes(item.id))
+    .map((item) => item.id);
+  if (sampleIds.length === 0) return;
+  saveGearLibrary(
+    library.filter((item) => !sampleIds.includes(item.id)),
+    [...deletedGearIds(), ...sampleIds],
+  );
 }

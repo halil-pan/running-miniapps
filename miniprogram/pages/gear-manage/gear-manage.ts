@@ -8,8 +8,8 @@ import {
 import {
   addGear,
   archiveGear,
-  getActiveGearLibrary,
   getGearLibrary,
+  permanentlyDeleteGear,
   restoreGear,
   updateGear,
 } from '../../services/storage';
@@ -98,7 +98,7 @@ Page({
 
   refresh() {
     const library = getGearLibrary();
-    const active = getActiveGearLibrary();
+    const active = library.filter((item) => !item.archived);
     const archived = library.filter((item) => item.archived).map(toRow);
     const groups = GEAR_CATEGORY_ORDER.map((category) => {
       const items = active.filter((item) => item.category === category).map(toRow);
@@ -166,7 +166,7 @@ Page({
 
   onCategoryTap(event: TapEvent) {
     const value = event.currentTarget.dataset.value as GearCategory;
-    this.setData({ 'form.category': value });
+    if (GEAR_CATEGORY_ORDER.includes(value)) this.setData({ 'form.category': value });
   },
 
   submitForm() {
@@ -180,22 +180,30 @@ Page({
     const category = this.data.form.category;
 
     if (this.data.form.mode === 'edit' && this.data.form.id) {
-      updateGear(this.data.form.id, {
+      const saved = updateGear(this.data.form.id, {
         name,
         brand,
         brandId: brandId ?? '',
         category,
         accent: GEAR_CATEGORY_ACCENT[category],
       });
+      if (!saved) {
+        this.setData({ formError: '没有保存，请刷新后重试' });
+        return;
+      }
       wx.showToast({ title: '已保存', icon: 'none' });
     } else {
-      addGear({
+      const saved = addGear({
         name,
         brand,
         brandId,
         category,
         accent: GEAR_CATEGORY_ACCENT[category],
       });
+      if (!getGearLibrary().some((item) => item.id === saved.id)) {
+        this.setData({ formError: '装备没有保存，请重试' });
+        return;
+      }
       wx.showToast({ title: '已加入装备库', icon: 'none' });
     }
 
@@ -203,7 +211,7 @@ Page({
     this.refresh();
   },
 
-  /** 删除 = 归档，历史海报继续可导出 */
+  /** 归档后仍可从历史记录重新导出。 */
   confirmArchive(event: TapEvent) {
     const id = String(event.currentTarget.dataset.id || '');
     const item = getGearLibrary().find((entry) => entry.id === id);
@@ -222,6 +230,24 @@ Page({
         archiveGear(id);
         this.refresh();
         wx.showToast({ title: '已归档', icon: 'none' });
+      },
+    });
+  },
+
+  confirmDelete(event: TapEvent) {
+    const id = String(event.currentTarget.dataset.id || '');
+    const item = getGearLibrary().find((entry) => entry.id === id);
+    if (!item) return;
+    wx.showModal({
+      title: '永久删除这件装备？',
+      content: `${item.brand} ${item.name} 将从装备库移除且不可恢复。历史分享卡重新导出时不会展示这件装备，已保存的图片不变。`,
+      confirmText: '删除',
+      confirmColor: '#C2410C',
+      success: ({ confirm }) => {
+        if (!confirm || !permanentlyDeleteGear(id)) return;
+        if (this.data.form.id === id) this.closeForm();
+        this.refresh();
+        wx.showToast({ title: '已删除', icon: 'none' });
       },
     });
   },

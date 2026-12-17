@@ -19,8 +19,8 @@ const DEFAULT_LAYOUT: PosterLayout = {
   showGearIcon: true,
   brandMode: 'logo',
   showGearName: true,
-  // 新记录和旧数据迁移都不自动加署名；由跑者主动开启。
-  showAttribution: false,
+  // 未配置时默认显示；已有记录明确保存的关闭选择不会被覆盖。
+  showAttribution: true,
 };
 
 export function isPosterCorner(value: unknown): value is PosterCorner {

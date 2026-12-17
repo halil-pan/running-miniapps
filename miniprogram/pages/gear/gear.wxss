@@ -343,6 +343,20 @@ button.op--remove {
   color: var(--muted);
 }
 
+.library__empty-title {
+  display: block;
+  margin-bottom: 6rpx;
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+button.btn.library__empty-add {
+  margin-top: 18rpx;
+  height: 88rpx;
+  font-size: 26rpx;
+}
+
 .gear-actions {
   display: grid;
   gap: 12rpx;

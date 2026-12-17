@@ -105,8 +105,10 @@
       </view>
     </view>
 
-    <view wx:if="{{!groups.length}}" class="library__empty">
-      装备库还是空的。添加今天上脚的第一件装备。
+    <view wx:if="{{!groups.length && !showAddForm}}" class="library__empty">
+      <text class="library__empty-title">装备库还是空的</text>
+      <text>添加一件今天用过的装备，下次可以直接选；也可以先跳过。</text>
+      <button class="btn btn--ghost library__empty-add" bindtap="toggleAddForm">＋ 添加第一件装备</button>
     </view>
   </view>
 

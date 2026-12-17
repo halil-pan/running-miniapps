@@ -2,14 +2,14 @@
   <view class="manage__head">
     <text class="eyebrow">Locker</text>
     <text class="manage__title">装备管理</text>
-    <text class="manage__sub">按分类维护跑鞋、上衣、裤子、帽子。这里只维护装备库，不影响今天选了哪几件。</text>
+    <text class="manage__sub">把常用装备按分类收好，生成分享卡时就能直接选。</text>
   </view>
 
   <view class="between manage__bar">
     <text class="manage__total">
       {{total}} 件在用<text wx:if="{{archivedCount}}" class="manage__total-sub"> · {{archivedCount}} 件已归档</text>
     </text>
-    <text class="manage__action" bindtap="openAdd">＋ 新增装备</text>
+    <text wx:if="{{total && !showForm}}" class="manage__action" bindtap="openAdd">＋ 新增装备</text>
   </view>
 
   <view wx:if="{{showForm}}" class="form">
@@ -39,7 +39,7 @@
         class="category-chip {{form.category === item.value ? 'category-chip--active' : ''}}"
         data-value="{{item.value}}"
         bindtap="onCategoryTap"
-      >{{item.label}}</view>
+      ><text wx:if="{{form.category === item.value}}">✓ </text>{{item.label}}</view>
     </view>
 
     <text wx:if="{{formError}}" class="form__error">{{formError}}</text>
@@ -62,12 +62,15 @@
       <view class="gear-row__ops">
         <text class="gear-op" data-id="{{gear.id}}" bindtap="openEdit">编辑</text>
         <text class="gear-op gear-op--danger" data-id="{{gear.id}}" bindtap="confirmArchive">归档</text>
+        <button class="gear-op gear-op--delete" data-id="{{gear.id}}" bindtap="confirmDelete" aria-label="删除{{gear.name}}">删除</button>
       </view>
     </view>
   </view>
 
-  <view wx:if="{{!total}}" class="manage__empty">
-    装备库还是空的。新增第一双跑鞋，之后的每次记录都能直接选。
+  <view wx:if="{{!total && !showForm}}" class="manage__empty">
+    <text class="manage__empty-title">{{archivedCount ? '暂无在用装备' : '你的装备库还是空的'}}</text>
+    <text class="manage__empty-hint">把常穿的跑鞋、常用的手表加进来，下次做分享卡就能直接选。</text>
+    <button class="btn btn--primary manage__empty-add" bindtap="openAdd">＋ 添加第一件装备</button>
   </view>
 
   <view wx:if="{{archivedCount}}" class="archived">
@@ -82,13 +85,16 @@
           <text class="gear-row__brand">{{gear.brand}} · {{gear.categoryLabel}}</text>
           <text class="gear-row__name">{{gear.name}}</text>
         </view>
-        <text class="gear-op" data-id="{{gear.id}}" bindtap="restoreItem">恢复</text>
+        <view class="gear-row__ops">
+          <text class="gear-op" data-id="{{gear.id}}" bindtap="restoreItem">恢复</text>
+          <button class="gear-op gear-op--delete" data-id="{{gear.id}}" bindtap="confirmDelete" aria-label="删除{{gear.name}}">删除</button>
+        </view>
       </view>
     </block>
   </view>
 
   <view class="manage__foot">
-    <text class="manage__hint">归档不会解除历史海报的引用；无可用图形的品牌显示名称，不影响录入与导出。</text>
+    <text class="manage__hint">归档可以恢复，历史海报仍会显示。永久删除不可恢复，已保存的图片不受影响。</text>
     <button class="btn btn--ghost manage__select" bindtap="goSelect">去选今天的装备</button>
   </view>
 </view>

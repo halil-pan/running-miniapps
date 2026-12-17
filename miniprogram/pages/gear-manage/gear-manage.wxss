@@ -182,13 +182,35 @@
 
 .gear-row__ops {
   display: flex;
-  gap: 18rpx;
+  align-items: center;
+  gap: 4rpx;
   flex: none;
 }
 
 .gear-op {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4rpx;
+  color: var(--ink);
   font-size: 22rpx;
-  color: var(--ink-soft);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+button.gear-op--delete {
+  width: auto;
+  color: var(--danger);
+  border: 1rpx solid var(--line);
+  border-radius: 12rpx;
+  background: transparent;
+}
+
+button.gear-op--delete::after {
+  border: 0;
 }
 
 .gear-op--danger {
@@ -212,6 +234,24 @@
   line-height: 1.6;
   text-align: center;
   color: var(--muted);
+}
+
+.manage__empty-title,
+.manage__empty-hint {
+  display: block;
+}
+
+.manage__empty-title {
+  margin-bottom: 8rpx;
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+button.btn.manage__empty-add {
+  margin-top: 24rpx;
+  height: 88rpx;
+  font-size: 26rpx;
 }
 
 .archived {

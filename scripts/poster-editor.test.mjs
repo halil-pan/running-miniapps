@@ -89,7 +89,8 @@ test('导出画布：四角组合、六件/无装备、长宽轨迹/无轨迹与
   const { load } = runtime();
   const { drawPoster } = load('miniprogram/services/poster-canvas.ts');
   const { POSTER_CORNERS, normalizePosterLayout } = load('miniprogram/services/poster-layout.ts');
-  assert.equal(normalizePosterLayout().showAttribution, false);
+  assert.equal(normalizePosterLayout().showAttribution, true);
+  assert.equal(normalizePosterLayout({ showAttribution: false }).showAttribution, false);
   assert.equal(normalizePosterLayout({ showAttribution: true }).showAttribution, true);
   const kit = Array.from({ length: 6 }, (_, n) => ({ brand: 'Brand ' + n, name: 'Gear ' + n }));
   const points = [
