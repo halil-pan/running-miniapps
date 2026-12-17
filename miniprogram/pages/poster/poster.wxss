@@ -155,15 +155,15 @@
   background: transparent;
   border: 2rpx solid var(--line);
   min-width: 0;
-  padding-inline: 12rpx;
-  white-space: nowrap;
+  padding-inline: 5px;
+  white-space: normal;
 }
 
 .poster-option--selected {
   color: var(--ink);
   border-color: #adbdcf;
   background: rgba(239, 245, 253, 0.12);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .poster-panel .corner-options .btn {
@@ -185,13 +185,101 @@
 
 .poster-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10rpx;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+}
+
+.poster-page .btn {
+  height: auto;
+  min-height: 44px;
+  padding-block: 6px;
+  gap: 6px;
+  line-height: 1.25;
+}
+
+.poster-panel .corner-options .btn {
+  gap: 4px;
+}
+
+.action-icon,
+.choice-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.action-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.choice-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.action-spinner {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: poster-spin 0.8s linear infinite;
+}
+
+@keyframes poster-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-spinner {
+    animation: none;
+  }
 }
 
 .poster-actions .btn {
-  height: 44px;
-  padding-inline: 12rpx;
+  padding-inline: 6px;
+}
+
+.poster-actions .btn.poster-action--busy[disabled] {
+  opacity: 1;
+}
+
+.poster-actions .btn--primary.poster-action--busy[disabled] {
+  background: var(--sun);
+  color: var(--paper);
+  border-color: var(--sun);
+}
+
+.poster-actions .btn--ghost:not(.poster-action--busy)[disabled] ui-icon,
+.poster-actions .btn--primary:not(.poster-action--busy)[disabled] ui-icon {
+  opacity: 0.68;
+}
+
+.photo-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.photo-panel-heading .layout-label {
+  margin: 0;
+}
+
+.photo-panel-heading .photo-remove {
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  padding-inline: 8px;
+}
+
+.photo-panel-heading + .panel-actions {
+  margin-top: 4px;
 }
 
 .poster-empty {

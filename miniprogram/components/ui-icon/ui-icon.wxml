@@ -1,0 +1,1 @@
+<image wx:if="{{iconSrc}}" class="icon" src="{{iconSrc}}" mode="aspectFit" aria-hidden="true" style="width:{{iconSize}}px;height:{{iconSize}}px" />

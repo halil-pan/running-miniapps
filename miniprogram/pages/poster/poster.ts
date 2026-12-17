@@ -22,12 +22,18 @@ import { classifySaveFailure, isAlbumSaveFailure } from '../../utils/save-failur
 import type { AlbumSaveFailure, SaveFailure } from '../../utils/save-failure';
 
 const POSTER_PANELS = [
-  { key: 'layout', label: '布局' },
-  { key: 'photo', label: '照片' },
-  { key: 'data', label: '数据' },
-  { key: 'gear', label: '装备' },
+  { key: 'layout', label: '布局', icon: 'layout' },
+  { key: 'photo', label: '照片', icon: 'image' },
+  { key: 'data', label: '数据', icon: 'bar-chart' },
+  { key: 'gear', label: '装备', icon: 'shirt' },
 ] as const;
 type PosterPanel = (typeof POSTER_PANELS)[number]['key'];
+const CORNER_ICONS = {
+  'top-left': 'corner-tl',
+  'top-right': 'corner-tr',
+  'bottom-left': 'corner-bl',
+  'bottom-right': 'corner-br',
+} as const;
 
 interface PosterDataView {
   panels: typeof POSTER_PANELS;
@@ -35,6 +41,7 @@ interface PosterDataView {
   isCreating: boolean;
   dateKey: string;
   corners: typeof POSTER_CORNERS;
+  cornerIcons: typeof CORNER_ICONS;
   brandModes: typeof POSTER_BRAND_MODES;
   model: CanvasPosterModel | null;
   photoBusy: boolean;
@@ -57,6 +64,7 @@ Page({
     activePanel: 'layout',
     isCreating: false,
     corners: POSTER_CORNERS,
+    cornerIcons: CORNER_ICONS,
     brandModes: POSTER_BRAND_MODES,
     model: null,
     photoBusy: false,

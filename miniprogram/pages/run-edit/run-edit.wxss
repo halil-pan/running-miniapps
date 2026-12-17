@@ -1,6 +1,6 @@
 .edit {
   padding-top: 20rpx;
-  padding-bottom: 300rpx;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom));
 }
 
 .edit__head {
@@ -256,17 +256,49 @@
   bottom: 0;
   left: 0;
   z-index: 10;
-  padding: 60rpx 40rpx calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  padding: 12px 40rpx calc(6px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(13, 25, 43, 0) 0%, #0d192b 34%);
 }
 
+.edit__actions button.btn {
+  width: auto;
+  height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.edit__save {
+  flex: 1;
+  min-width: 0;
+}
+
 .edit__cancel {
-  height: 88rpx;
-  margin-top: 10rpx;
-  border: none;
-  color: var(--muted);
-  background: transparent;
-  font-size: 26rpx;
+  flex: none;
+}
+
+.edit.edit--fit-confirm {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.edit--large-actions:not(.edit--fit-confirm) {
+  padding-bottom: calc(130px + env(safe-area-inset-bottom));
+}
+
+.edit--large-actions .edit__actions,
+.edit--large-actions .fit-result__actions {
+  flex-direction: column-reverse;
+}
+
+.edit--large-actions .edit__actions button.btn,
+.edit--large-actions .fit-result__actions button.btn {
+  width: 100%;
+  flex: none;
+  min-height: 48px;
+  font-size: 19px;
 }
 
 /* ---------- FIT 导入 ---------- */
@@ -388,15 +420,16 @@ button.btn.fit-import__btn {
 
 button.btn.fit-result__apply {
   flex: 1.4;
-  height: 80rpx;
-  font-size: 24rpx;
+  height: 44px;
+  font-size: 14px;
   border-radius: 18rpx;
 }
 
 button.btn.fit-result__cancel {
-  flex: 1;
-  height: 80rpx;
-  font-size: 24rpx;
+  width: auto;
+  flex: none;
+  height: 44px;
+  font-size: 14px;
   border-radius: 18rpx;
 }
 
@@ -423,15 +456,23 @@ button.btn.fit-result__cancel {
   color: var(--ink-soft);
 }
 
-.fit-track__clear {
-  font-size: 20rpx;
+button.btn.fit-track__clear {
+  width: auto;
+  min-height: 44px;
+  height: auto;
+  padding: 4px 8px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--danger);
 }
 
 button.btn.edit__disclosure {
-  justify-content: flex-start;
-  height: 84rpx;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  min-height: 44px;
+  height: auto;
+  padding-block: 8px;
   font-size: 24rpx;
   border-radius: 16rpx;
 }
@@ -450,4 +491,17 @@ button.btn.more-toggle {
 
 .feeling__label {
   color: var(--muted);
+}
+
+.edit__disclosure-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.edit__summary {
+  color: var(--muted);
+  font-size: 12px;
 }

@@ -9,13 +9,15 @@
     <text class="manage__total">
       {{total}} 件在用<text wx:if="{{archivedCount}}" class="manage__total-sub"> · {{archivedCount}} 件已归档</text>
     </text>
-    <text wx:if="{{total && !showForm}}" class="manage__action" bindtap="openAdd">＋ 新增装备</text>
+    <button wx:if="{{total && !showForm}}" class="manage__action" bindtap="openAdd">
+      <ui-icon name="plus" size="16" /><text>新增装备</text>
+    </button>
   </view>
 
   <view wx:if="{{showForm}}" class="form">
     <view class="between form__head">
       <text class="form__title">{{formTitle}}</text>
-      <text class="form__cancel" bindtap="closeForm">取消</text>
+      <button class="form__cancel" bindtap="closeForm">取消</button>
     </view>
 
     <text class="form__label">型号</text>
@@ -60,8 +62,8 @@
         <text class="gear-row__name">{{gear.name}}</text>
       </view>
       <view class="gear-row__ops">
-        <text class="gear-op" data-id="{{gear.id}}" bindtap="openEdit">编辑</text>
-        <text class="gear-op gear-op--danger" data-id="{{gear.id}}" bindtap="confirmArchive">归档</text>
+        <button class="gear-op" data-id="{{gear.id}}" bindtap="openEdit" aria-label="编辑{{gear.name}}">编辑</button>
+        <button class="gear-op gear-op--archive" data-id="{{gear.id}}" bindtap="confirmArchive" aria-label="归档{{gear.name}}">归档</button>
         <button class="gear-op gear-op--delete" data-id="{{gear.id}}" bindtap="confirmDelete" aria-label="删除{{gear.name}}">删除</button>
       </view>
     </view>
@@ -70,14 +72,14 @@
   <view wx:if="{{!total && !showForm}}" class="manage__empty">
     <text class="manage__empty-title">{{archivedCount ? '暂无在用装备' : '你的装备库还是空的'}}</text>
     <text class="manage__empty-hint">把常穿的跑鞋、常用的手表加进来，下次做分享卡就能直接选。</text>
-    <button class="btn btn--primary manage__empty-add" bindtap="openAdd">＋ 添加第一件装备</button>
+    <button class="btn btn--primary manage__empty-add" bindtap="openAdd"><ui-icon name="plus" size="20" /><text>新增装备</text></button>
   </view>
 
   <view wx:if="{{archivedCount}}" class="archived">
-    <view class="between archived__head">
-      <text class="archived__title">已归档 {{archivedCount}} 件</text>
-      <text class="archived__toggle" bindtap="toggleArchived">{{showArchived ? '收起' : '展开'}}</text>
-    </view>
+    <button class="archived__head" bindtap="toggleArchived" aria-label="{{(showArchived ? '收起已归档装备，' : '展开已归档装备，') + archivedCount + ' 件'}}">
+      <text class="archived__title">已归档（{{archivedCount}}）</text>
+      <ui-icon name="{{showArchived ? 'chevron-up' : 'chevron-down'}}" size="16" />
+    </button>
     <block wx:if="{{showArchived}}">
       <view class="gear-row gear-row--archived" wx:for="{{archivedItems}}" wx:key="id" wx:for-item="gear">
         <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
@@ -86,7 +88,7 @@
           <text class="gear-row__name">{{gear.name}}</text>
         </view>
         <view class="gear-row__ops">
-          <text class="gear-op" data-id="{{gear.id}}" bindtap="restoreItem">恢复</text>
+          <button class="gear-op" data-id="{{gear.id}}" bindtap="restoreItem" aria-label="恢复{{gear.name}}">恢复</button>
           <button class="gear-op gear-op--delete" data-id="{{gear.id}}" bindtap="confirmDelete" aria-label="删除{{gear.name}}">删除</button>
         </view>
       </view>

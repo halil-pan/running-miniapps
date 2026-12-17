@@ -8,7 +8,7 @@ export const POSTER_CORNERS: { value: PosterCorner; label: string }[] = [
 ];
 
 export const POSTER_BRAND_MODES: { value: PosterBrandMode; label: string }[] = [
-  { value: 'logo', label: '品牌 Logo' },
+  { value: 'logo', label: '品牌标识' },
   { value: 'name', label: '品牌名称' },
   { value: 'hidden', label: '隐藏品牌' },
 ];

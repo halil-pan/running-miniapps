@@ -97,6 +97,8 @@ export interface DayEntry {
   run: RunRecord | null;
   gearIds: string[];
   posterGearIds?: string[];
+  /** 隐藏分享卡装备但保留当天选择和顺序。 */
+  hidePosterGear?: boolean;
   posterMetrics?: PosterMetric[];
   posterLayout?: PosterLayout;
   template: PosterTemplate;

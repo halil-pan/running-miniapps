@@ -17,5 +17,8 @@
   "componentFramework": "glass-easel",
   "glassEaselWebview": true,
   "lazyCodeLoading": "requiredComponents",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "ui-icon": "/components/ui-icon/ui-icon"
+  }
 }

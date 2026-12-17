@@ -75,3 +75,39 @@
   display: grid;
   gap: 16rpx;
 }
+
+.home-card--empty {
+  min-height: auto;
+  padding: 28rpx 32rpx;
+}
+
+.home-actions__secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.home-actions .btn,
+.home-links .btn {
+  min-height: 44px;
+  height: auto;
+  padding: 10px 12px;
+  line-height: 1.25;
+}
+
+.home-actions .home-actions__primary {
+  min-height: 52px;
+}
+
+.home-links {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-links button.btn {
+  flex: none;
+  width: auto;
+  margin: 0;
+}

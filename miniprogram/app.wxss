@@ -120,6 +120,7 @@ button.btn {
 .btn--small {
   width: auto;
   height: 72rpx;
+  min-height: 44px;
   padding: 0 28rpx;
   border-radius: 18rpx;
   font-size: 26rpx;
@@ -179,4 +180,8 @@ button.btn {
 
 .input-placeholder {
   color: #b3c0c8;
+}
+
+.btn--with-icon {
+  gap: 6px;
 }

@@ -1,4 +1,4 @@
-<view class="page edit">
+<view class="page edit {{largeActions ? 'edit--large-actions' : ''}} {{fitCells.length ? 'edit--fit-confirm' : ''}}">
   <view wx:if="{{creating}}" class="steps">
     <text class="step step--active">01 数据</text>
     <text class="step">02 装备</text>
@@ -14,8 +14,8 @@
     <text class="edit__sub">只记必要的数据，剩下的交给分享图。</text>
   </view>
 
-  <button wx:if="{{!fromPoster}}" class="btn btn--ghost edit__disclosure fit-toggle" bindtap="toggleFit" disabled="{{fitBusy}}">
-    {{showFit ? '− 收起 FIT 导入' : '+ 改用 FIT 导入'}}
+  <button wx:if="{{!fromPoster}}" class="btn btn--ghost edit__disclosure fit-toggle" bindtap="toggleFit" aria-expanded="{{showFit}}" disabled="{{fitBusy}}">
+    <text>{{showFit ? 'FIT 导入' : '改用 FIT 导入'}}</text><ui-icon name="{{showFit ? 'chevron-up' : 'chevron-down'}}" size="16" />
   </button>
 
   <view wx:if="{{!fromPoster && (showFit || fitBusy || fitError || fitCells.length)}}" class="fit-import">
@@ -45,8 +45,8 @@
       </view>
       <text wx:if="{{fitMissing}}" class="fit-result__missing">{{fitMissing}}</text>
       <view class="fit-result__actions">
-        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">填入本次记录</button>
         <button class="btn btn--ghost fit-result__cancel" bindtap="dismissFit">取消</button>
+        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">填入本次记录</button>
       </view>
     </view>
   </view>
@@ -54,7 +54,7 @@
   <view wx:if="{{trackLabel}}" class="fit-track fit-track--standalone">
     <text class="fit-track__dot"></text>
     <text class="fit-track__text">{{trackLabel}} · 预览与导出均使用真实轨迹</text>
-    <text class="fit-track__clear" bindtap="clearTrack">清除</text>
+    <button class="btn btn--ghost fit-track__clear" bindtap="clearTrack">清除轨迹</button>
   </view>
 
   <view class="form">
@@ -129,8 +129,12 @@
       <text class="pace-card__unit">/ KM</text>
     </view>
 
-    <button class="btn btn--ghost edit__disclosure more-toggle" bindtap="toggleMore" disabled="{{!!errors.temperature}}">
-      {{showMore ? '− 收起更多信息' : '+ 更多信息（感受、温度）'}}
+    <button class="btn btn--ghost edit__disclosure more-toggle" bindtap="toggleMore" aria-expanded="{{showMore}}" disabled="{{!!errors.temperature}}">
+      <view class="edit__disclosure-copy">
+        <text>更多信息</text>
+        <text wx:if="{{!showMore}}" class="edit__summary">{{feeling ? feelings[feeling - 1].label : ''}}{{feeling && temperatureInput ? ' · ' : ''}}{{temperatureInput ? temperatureInput + ' °C' : ''}}{{!feeling && !temperatureInput ? '感受、温度选填' : ''}}</text>
+      </view>
+      <ui-icon name="{{showMore ? 'chevron-up' : 'chevron-down'}}" size="16" />
     </button>
     <block wx:if="{{showMore}}">
       <view class="field">
@@ -162,8 +166,8 @@
     </block>
   </view>
 
-  <view class="edit__actions">
-    <button class="btn btn--primary" bindtap="save" disabled="{{fitBusy || fitCells.length || saving}}">{{saving ? '保存中…' : (creating ? '保存并选择装备' : '保存并返回')}}</button>
+  <view wx:if="{{!fitCells.length}}" class="edit__actions">
     <button class="btn btn--ghost edit__cancel" bindtap="cancel">取消</button>
+    <button class="btn btn--primary edit__save" bindtap="save" disabled="{{fitBusy || saving}}">{{saving ? '保存中…' : (creating ? '保存并选择装备' : '保存并返回')}}</button>
   </view>
 </view>

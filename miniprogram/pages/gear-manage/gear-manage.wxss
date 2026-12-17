@@ -37,10 +37,31 @@
   color: #93a1ab;
 }
 
-.manage__action {
+button.manage__action,
+button.form__cancel,
+button.archived__head {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
   font-size: 24rpx;
   font-weight: 600;
-  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+button.manage__action::after,
+button.form__cancel::after,
+button.archived__head::after,
+button.gear-op::after {
+  border: 0;
 }
 
 .form {
@@ -60,7 +81,7 @@
   font-weight: 600;
 }
 
-.form__cancel {
+button.form__cancel {
   font-size: 22rpx;
   color: var(--muted);
 }
@@ -94,7 +115,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 64rpx;
+  min-height: 44px;
   white-space: nowrap;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
@@ -187,14 +208,17 @@
   flex: none;
 }
 
-.gear-op {
+button.gear-op {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: auto;
   min-width: 44px;
   min-height: 44px;
   margin: 0;
-  padding: 0 4rpx;
+  padding: 0 4px;
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   font-size: 22rpx;
   line-height: 1;
@@ -209,12 +233,10 @@ button.gear-op--delete {
   background: transparent;
 }
 
-button.gear-op--delete::after {
-  border: 0;
-}
-
-.gear-op--danger {
-  color: var(--danger);
+button.gear-op--archive {
+  margin-left: 4px;
+  border-left: 1rpx solid var(--line);
+  padding-left: 6px;
 }
 
 .gear-row--archived {
@@ -251,6 +273,7 @@ button.gear-op--delete::after {
 button.btn.manage__empty-add {
   margin-top: 24rpx;
   height: 88rpx;
+  gap: 6px;
   font-size: 26rpx;
 }
 
@@ -260,19 +283,18 @@ button.btn.manage__empty-add {
   border-top: 1rpx solid var(--line);
 }
 
-.archived__head {
-  margin-bottom: 14rpx;
+button.archived__head {
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0 0 2px;
+  margin-bottom: 12rpx;
+  text-align: left;
 }
 
 .archived__title {
   font-size: 22rpx;
   font-weight: 600;
   color: var(--muted);
-}
-
-.archived__toggle {
-  font-size: 22rpx;
-  color: var(--ink-soft);
 }
 
 .manage__foot {

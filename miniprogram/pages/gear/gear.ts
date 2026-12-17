@@ -51,6 +51,9 @@ interface GearData {
   addError: string;
   creating: boolean;
   draftIds: string[];
+  dockStacked: boolean;
+  dockFont: number;
+  dockPadding: number;
 }
 
 const MAX_GEAR = MAX_POSTER_GEAR;
@@ -84,6 +87,9 @@ Page({
     addError: '',
     creating: false,
     draftIds: [],
+    dockStacked: false,
+    dockFont: 15,
+    dockPadding: 80,
   } as GearData,
 
   onLoad(options: Record<string, string | undefined>) {
@@ -97,9 +103,26 @@ Page({
   },
 
   onShow() {
+    this.syncDockLayout();
     if (this.data.dateKey) {
       this.refresh();
     }
+  },
+
+  onResize() {
+    this.syncDockLayout();
+  },
+
+  syncDockLayout() {
+    const app = wx.getAppBaseInfo?.();
+    const size = app?.fontSizeSetting;
+    const scale = size && size >= 12 ? size / 16 : app?.fontSizeScaleFactor || 1;
+    const dockFont = Math.round(15 * Math.max(1, Math.min(scale, 1.9)));
+    const width = wx.getWindowInfo?.().windowWidth || 375;
+    const dockStacked = width < 296 || dockFont >= 19;
+    const rowHeight = Math.max(52, Math.ceil(dockFont * 1.2) + 20);
+    const dockPadding = (dockStacked ? rowHeight * 2 + 8 : rowHeight) + 28;
+    this.setData({ dockStacked, dockFont, dockPadding });
   },
 
   refresh() {
@@ -247,15 +270,22 @@ Page({
   skipGear() {
     if (!this.data.creating) return;
     // 跳过是放弃本页草稿；已有记录替换 FIT 后也不清空之前的海报装备。
-    this.stageSelection(getPosterGearIds(getDayEntry(this.data.dateKey)));
-    this.goNext();
+    this.finishGear('keep');
   },
 
   cancel() {
     wx.navigateBack();
   },
 
+  hideGear() {
+    if (!this.data.creating) this.finishGear('hide');
+  },
+
   goNext() {
+    this.finishGear('show');
+  },
+
+  finishGear(visibility: 'keep' | 'show' | 'hide') {
     const date = this.data.dateKey;
     const entry = getDayEntry(date);
     if (!entry.run) {
@@ -267,9 +297,20 @@ Page({
       }
       return;
     }
-    const posterGearIds = this.data.selected.map((item) => item.id);
-    // Match the storage contract: explicit [] is different from the legacy default.
-    if (!saveDayEntry(date, { ...entry, posterGearIds })) return;
+    // Visibility and the chosen items are independent. Hiding must not replace
+    // remembered selections with the current draft, even if the draft is empty.
+    const next =
+      visibility === 'hide'
+        ? { ...entry, hidePosterGear: true }
+        : visibility === 'keep'
+          ? { ...entry, posterGearIds: getPosterGearIds(entry) }
+          : {
+              ...entry,
+              posterGearIds: this.data.selected.map((item) => item.id),
+              hidePosterGear: false,
+            };
+    if (!saveDayEntry(date, next)) return;
+    if (visibility === 'keep') this.stageSelection(getPosterGearIds(entry));
     if (!this.data.creating) {
       wx.navigateBack();
       return;

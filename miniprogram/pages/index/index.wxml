@@ -5,7 +5,7 @@
       <view class="home-date">{{dateCn}} ▾</view>
     </picker>
   </view>
-  <view class="home-card">
+  <view class="home-card {{hasRun ? '' : 'home-card--empty'}}">
     <block wx:if="{{hasRun}}">
       <text class="eyebrow">{{hasDemo ? '示例跑步' : '跑步记录'}}</text>
       <view class="home-distance display">{{distance}} <text>KM</text></view>
@@ -20,12 +20,16 @@
     </block>
   </view>
   <view class="home-actions">
-    <button wx:if="{{hasRun}}" class="btn btn--primary" bindtap="openPoster">生成分享卡</button>
-    <button class="btn {{hasRun ? 'btn--ghost' : 'btn--primary'}}" bindtap="importFit">导入 FIT</button>
-    <button class="btn btn--ghost" bindtap="openEdit">{{hasRun ? '编辑记录' : '手动录入'}}</button>
+    <button wx:if="{{hasRun}}" class="btn btn--primary home-actions__primary" bindtap="openPoster">生成分享卡</button>
+    <button wx:else class="btn btn--primary btn--with-icon home-actions__primary" bindtap="importFit"><ui-icon name="file-text" tone="dark" /><text>导入 FIT</text></button>
+    <view class="home-actions__secondary">
+      <button wx:if="{{hasRun}}" class="btn btn--ghost btn--with-icon home-actions__import" bindtap="importFit"><ui-icon name="file-text" /><text>导入 FIT</text></button>
+      <button class="btn btn--ghost btn--with-icon home-actions__manual" bindtap="openEdit"><ui-icon name="pencil" /><text>{{hasRun ? '编辑记录' : '手动录入'}}</text></button>
+      <button wx:if="{{!hasRun}}" class="btn btn--ghost home-actions__locker" bindtap="openGearManage">装备库</button>
+    </view>
   </view>
-  <view class="home-links">
-    <button class="btn btn--ghost btn--small" bindtap="openGearManage">装备库</button>
+  <view wx:if="{{hasRun}}" class="home-links">
+    <button class="btn btn--ghost btn--small btn--with-icon" bindtap="openGearManage"><text>装备库</text><ui-icon name="chevron-right" size="16" /></button>
     <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small" bindtap="clearDemo">清空示例</button>
   </view>
 </view>

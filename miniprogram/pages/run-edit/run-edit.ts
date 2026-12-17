@@ -49,6 +49,7 @@ interface EditData {
   creating: boolean;
   showFit: boolean;
   showMore: boolean;
+  largeActions: boolean;
   editingDate: string;
   saving: boolean;
   note: string;
@@ -121,6 +122,7 @@ Page({
     creating: true,
     showFit: false,
     showMore: false,
+    largeActions: false,
     editingDate: '',
     saving: false,
     note: '',
@@ -153,6 +155,9 @@ Page({
     const minutes = run ? Math.floor(run.durationSec / 60) : 0;
     const seconds = run ? run.durationSec % 60 : 0;
     const track = run?.track ?? null;
+    const appInfo = wx.getAppBaseInfo?.();
+    const size = appInfo?.fontSizeSetting;
+    const scale = size && size >= 12 ? size / 16 : appInfo?.fontSizeScaleFactor || 1;
 
     this.setData({
       dateKey,
@@ -169,6 +174,7 @@ Page({
       creating,
       showFit: !fromPoster && options.mode === 'import',
       showMore: Boolean(run?.feeling || run?.temperatureC != null),
+      largeActions: scale >= 1.18,
       editingDate: run ? dateKey : '',
       note: run?.note || '',
       paceLabel: run ? formatPace(calculatePace(run.distanceKm, run.durationSec)) : '--\'--"',

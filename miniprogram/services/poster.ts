@@ -46,7 +46,7 @@ export function buildPosterData(entry: DayEntry, library: GearItem[]) {
     gear,
     maxGear: MAX_POSTER_GEAR,
     layout,
-    showGear: hasGearContent(layout),
+    showGear: !entry.hidePosterGear && hasGearContent(layout),
     photo: entry.photo?.path,
     track: run.track,
   };
