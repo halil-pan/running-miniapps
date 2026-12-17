@@ -1,23 +1,13 @@
-.home-head,
 .home-card,
 .home-actions,
 .home-links {
   margin-bottom: 32rpx;
 }
 
-.home-brand,
 .home-date {
-  display: block;
-}
-
-.home-brand {
-  color: var(--sun);
-  font-weight: 900;
-  letter-spacing: 3rpx;
-}
-
-.home-date {
-  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 26rpx;
 }
 
@@ -110,4 +100,10 @@
   flex: none;
   width: auto;
   margin: 0;
+}
+
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }

@@ -144,6 +144,21 @@
       "name": "corner-br",
       "upstream": null,
       "changes": "ROTD original quadrant indicator; four possible semantic positions"
+    },
+    {
+      "name": "eye",
+      "upstream": null,
+      "changes": "ROTD original control icon"
+    },
+    {
+      "name": "eye-off",
+      "upstream": null,
+      "changes": "ROTD original control icon"
+    },
+    {
+      "name": "trash",
+      "upstream": null,
+      "changes": "ROTD original control icon"
     }
   ]
 }

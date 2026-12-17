@@ -1,4 +1,5 @@
-<view class="page gear-page" style="--gear-dock-padding: {{dockPadding}}px">
+<page-meta page-style="{{showAddForm ? 'overflow: hidden;' : ''}}" />
+<view class="page gear-page" aria-hidden="{{showAddForm}}" style="--gear-dock-padding: {{dockPadding}}px">
   <view wx:if="{{creating}}" class="steps">
     <text class="step">01 数据</text>
     <text class="step step--active">02 装备</text>
@@ -6,16 +7,10 @@
   </view>
 
   <view class="gear-head">
-    <text class="eyebrow">The Kit</text>
-    <view class="gear-head__line">
-      <text class="gear-head__title">{{creating ? '本次装备' : '编辑本次装备'}}</text>
-      <button class="gear-head__link" bindtap="openManage">
-        <text>管理装备库</text><ui-icon name="chevron-right" size="16" />
-      </button>
-    </view>
-    <text class="gear-head__sub">选进分享图，以保存时的顺序出现在海报中。</text>
+    <button class="gear-head__link" bindtap="openManage">
+      <text>管理装备库</text><ui-icon name="chevron-right" size="16" />
+    </button>
   </view>
-
   <view class="selected">
     <view class="between">
       <text class="eyebrow">分享卡装备</text>
@@ -56,39 +51,11 @@
 
   <view class="library">
     <view class="between library__head">
-      <text class="eyebrow">Locker / 装备库</text>
-      <button class="library__action" bindtap="toggleAddForm" aria-label="{{showAddForm ? '收起新增装备表单' : '新增装备'}}">
-        <ui-icon name="{{showAddForm ? 'chevron-up' : 'plus'}}" size="16" />
-        <text>{{showAddForm ? '收起' : '新增装备'}}</text>
+      <text class="eyebrow">装备库</text>
+      <button class="library__action" bindtap="toggleAddForm" aria-label="新增装备">
+        <ui-icon name="plus" size="16" />
+        <text>新增装备</text>
       </button>
-    </view>
-
-    <view wx:if="{{showAddForm}}" class="add-form">
-      <text class="add-form__title">添加装备</text>
-      <input
-        class="add-form__input"
-        value="{{newName}}"
-        placeholder="型号，例如 Vaporfly 3"
-        placeholder-class="input-placeholder"
-        maxlength="24"
-        bindinput="onNameInput"
-      />
-      <brand-picker value="{{newBrand}}" bindchange="onBrandChange" />
-      <view class="add-form__categories">
-        <view
-          wx:for="{{categories}}"
-          wx:key="value"
-          class="category-chip {{newCategory === item.value ? 'category-chip--active' : ''}}"
-          data-value="{{item.value}}"
-          bindtap="onCategoryTap"
-          aria-label="{{item.label}}{{newCategory === item.value ? '，已选' : ''}}"
-        >
-          <text wx:if="{{newCategory === item.value}}" class="category-chip__check">✓</text>
-          <text>{{item.label}}</text>
-        </view>
-      </view>
-      <text wx:if="{{addError}}" class="add-form__error">{{addError}}</text>
-      <button class="btn btn--dark add-form__submit" bindtap="submitAdd">加入装备库</button>
     </view>
 
     <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" class="group">
@@ -121,7 +88,7 @@
       </view>
     </view>
 
-    <view wx:if="{{!groups.length && !showAddForm}}" class="library__empty">
+    <view wx:if="{{!groups.length}}" class="library__empty">
       <text class="library__empty-title">装备库还是空的</text>
       <text>添加一件今天用过的装备，下次可以直接选；也可以先跳过。</text>
       <button class="btn btn--ghost library__empty-add" bindtap="toggleAddForm"><ui-icon name="plus" size="20" /><text>新增装备</text></button>
@@ -134,3 +101,29 @@
     <button wx:else class="btn btn--ghost gear-actions__secondary" bindtap="hideGear">不展示装备</button>
   </view>
 </view>
+<gear-sheet wx:if="{{showAddForm}}" title="新增装备" submit-label="加入装备库" error="{{addError}}" bindclose="toggleAddForm" bindsubmit="submitAdd">
+  <view class="add-form">
+      <input
+        class="add-form__input"
+        value="{{newName}}"
+        placeholder="型号，例如 Vaporfly 3"
+        placeholder-class="input-placeholder"
+        maxlength="24"
+        bindinput="onNameInput"
+      />
+      <brand-picker value="{{newBrand}}" bindchange="onBrandChange" />
+      <view class="add-form__categories">
+        <view
+          wx:for="{{categories}}"
+          wx:key="value"
+          class="category-chip {{newCategory === item.value ? 'category-chip--active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onCategoryTap"
+          aria-label="{{item.label}}{{newCategory === item.value ? '，已选' : ''}}"
+        >
+          <text wx:if="{{newCategory === item.value}}" class="category-chip__check">✓</text>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+  </view>
+</gear-sheet>

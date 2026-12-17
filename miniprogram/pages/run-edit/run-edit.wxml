@@ -5,14 +5,7 @@
     <text class="step">03 分享</text>
   </view>
 
-  <view class="edit__head">
-    <view class="between">
-      <text class="eyebrow">Run Log</text>
-      <view wx:if="{{isDemo}}" class="tag tag--sun">示例</view>
-    </view>
-    <text class="edit__title">{{creating ? '这次跑了多少？' : '编辑跑步记录'}}</text>
-    <text class="edit__sub">只记必要的数据，剩下的交给分享图。</text>
-  </view>
+  <view wx:if="{{isDemo}}" class="edit__demo"><view class="tag tag--sun">示例</view></view>
 
   <button wx:if="{{!fromPoster}}" class="btn btn--ghost edit__disclosure fit-toggle" bindtap="toggleFit" aria-expanded="{{showFit}}" disabled="{{fitBusy}}">
     <text>{{showFit ? 'FIT 导入' : '改用 FIT 导入'}}</text><ui-icon name="{{showFit ? 'chevron-up' : 'chevron-down'}}" size="16" />
@@ -21,7 +14,6 @@
   <view wx:if="{{!fromPoster && (showFit || fitBusy || fitError || fitCells.length)}}" class="fit-import">
     <view class="fit-import__head">
       <view class="fit-import__copy">
-        <text class="eyebrow">FIT Import</text>
         <text class="fit-import__title">从运动手表导入</text>
         <text class="fit-import__hint">选一个 .fit 文件，按运动当天日期填入数据与轨迹；缺少日期时保留当前日期。只在本机解析，完成后删除临时文件。</text>
       </view>

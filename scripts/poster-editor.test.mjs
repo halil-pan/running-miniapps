@@ -3,13 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { test } from 'node:test';
+import { setTimeout, clearTimeout, setImmediate } from 'node:timers';
 import ts from 'typescript';
 
-function runtime(wx = {}) {
+function runtime(wx = {}, timers = { setTimeout, clearTimeout }) {
   const cache = new Map();
   let page;
   const context = vm.createContext({
     wx,
+    ...timers,
     Page: (config) => {
       page = config;
     },
@@ -181,4 +183,155 @@ test('页面入口按创建流程显示三步；渲染更新或在途时不分�
   Object.assign(page.data, { previewBusy: false });
   page.sharePoster();
   assert.deepEqual(shared, ['new.png']);
+});
+
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((pass, fail) => {
+    resolve = pass;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
+
+function previewPage(wx = {}, timers) {
+  const harness = runtime(wx, timers);
+  harness.load('miniprogram/pages/poster/poster.ts');
+  const page = harness.page;
+  page.setData = (delta, callback) => {
+    Object.assign(page.data, delta);
+    callback?.();
+  };
+  page.previewVisible = true;
+  page.previewReady = true;
+  page.data.model = {
+    layout: harness
+      .load('miniprogram/services/poster-layout.ts')
+      .normalizePosterLayout({ brandMode: 'name' }),
+    dateLabel: '12/17 / 2026',
+    distance: '8.2',
+    metrics: [],
+    gear: [],
+  };
+  return { page, load: harness.load };
+}
+
+const turn = () => new Promise((resolve) => setImmediate(resolve));
+
+test('从装备页返回立即重启预览：旧任务不阻塞新任务，也不能覆盖新图', async () => {
+  const stale = deferred();
+  const removed = [];
+  const { page } = previewPage({
+    getFileSystemManager: () => ({ unlink: ({ filePath }) => removed.push(filePath) }),
+  });
+  page.getPosterCanvas = async () => canvasSpy();
+  let exports = 0;
+  page.canvasToFile = () => (++exports === 1 ? stale.promise : Promise.resolve('latest.png'));
+  Object.assign(page.data, { previewVersion: 1, renderedVersion: 0, previewPath: 'current.png' });
+  const first = page.renderPreview();
+  await turn();
+  assert.equal(exports, 1);
+  page.onHide();
+  assert.equal(page.data.previewBusy, false);
+  page.refresh = () => {
+    page.data.previewVersion += 1;
+    return page.renderPreview();
+  };
+  page.onShow();
+  await turn();
+  assert.equal(page.data.previewPath, 'latest.png');
+  assert.equal(page.data.renderedVersion, 2);
+  assert.equal(page.data.previewBusy, false);
+  stale.resolve('stale.png');
+  await first;
+  assert.equal(page.data.previewPath, 'latest.png');
+  assert.deepEqual(removed, ['current.png', 'stale.png']);
+});
+
+test('画布或输出回调不返回时会退出等待：保留上一张，禁止导出旧图，并能重试', async () => {
+  const callbacks = new Map();
+  const removed = [];
+  let counter = 0;
+  let capture;
+  const { page } = previewPage(
+    {
+      createSelectorQuery: () => ({
+        select() {
+          return this;
+        },
+        fields() {
+          return this;
+        },
+        exec() {},
+      }),
+      canvasToTempFilePath: (value) => {
+        capture = value;
+      },
+      getFileSystemManager: () => ({ unlink: ({ filePath }) => removed.push(filePath) }),
+    },
+    {
+      setTimeout(fn) {
+        const id = ++counter;
+        callbacks.set(id, () => {
+          callbacks.delete(id);
+          fn();
+        });
+        return id;
+      },
+      clearTimeout(id) {
+        callbacks.delete(id);
+      },
+    },
+  );
+  Object.assign(page.data, { previewVersion: 10, renderedVersion: 9, previewPath: 'prior.png' });
+  const first = page.renderPreview();
+  callbacks.values().next().value();
+  await first;
+  assert.equal(page.data.previewBusy, false);
+  assert.equal(page.data.previewPath, 'prior.png');
+  assert.match(page.data.previewError, /重新生成/);
+  await page.savePoster();
+  assert.equal(page.data.exporting, false);
+
+  page.getPosterCanvas = async () => canvasSpy();
+  const second = page.renderPreview();
+  await turn();
+  assert.ok(capture);
+  callbacks.values().next().value();
+  await second;
+  assert.equal(page.data.previewBusy, false);
+  capture.success({ tempFilePath: 'timed-out.png' });
+  assert.deepEqual(removed, ['timed-out.png']);
+
+  page.canvasToFile = async () => 'recovered.png';
+  await page.renderPreview();
+  assert.equal(page.data.previewPath, 'recovered.png');
+  assert.equal(page.data.previewError, '');
+  assert.equal(page.data.renderedVersion, 10);
+});
+
+test('照片没有加载回调时改用默认背景，画布仍可完成', async () => {
+  let loads = 0;
+  const harness = runtime({}, { setTimeout: (fn) => setTimeout(fn, 0), clearTimeout });
+  const { drawPoster } = harness.load('miniprogram/services/poster-canvas.ts');
+  const canvas = canvasSpy();
+  canvas.createImage = () => ({
+    width: 1080,
+    height: 1440,
+    set src(_value) {
+      if (++loads === 2) this.onload();
+    },
+  });
+  const layout = harness.load('miniprogram/services/poster-layout.ts').normalizePosterLayout();
+  const result = await drawPoster(canvas, {
+    layout,
+    metrics: [],
+    gear: [],
+    showGear: false,
+    distance: '8.2',
+    photo: 'no-callback.png',
+  });
+  assert.equal(result.photoError, true);
+  assert.equal(loads, 2);
+  assert.ok(canvas.text.some(({ value }) => value === 'KM'));
 });

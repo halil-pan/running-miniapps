@@ -52,6 +52,7 @@ interface PosterDataView {
   saveFailure: SaveFailure | '';
   previewPath: string;
   previewBusy: boolean;
+  previewError: string;
   previewVersion: number;
   renderedVersion: number;
   sharing: boolean;
@@ -75,6 +76,7 @@ Page({
     saveFailure: '',
     previewPath: '',
     previewBusy: false,
+    previewError: '',
     previewVersion: 0,
     renderedVersion: -1,
     sharing: false,
@@ -85,16 +87,29 @@ Page({
     wx.hideShareMenu();
   },
 
+  previewReady: false,
+  previewVisible: false,
+  previewJob: 0,
+
   onReady() {
-    this.refresh();
+    this.previewReady = true;
+    if (this.previewVisible) this.refresh();
   },
 
   onShow() {
-    if (this.data.previewVersion > 0 && !this.data.exporting && !this.data.sharing) this.refresh();
+    this.previewVisible = true;
+    if (this.previewReady && !this.data.exporting && !this.data.sharing) this.refresh();
+  },
+
+  onHide() {
+    this.previewVisible = false;
+    this.previewJob += 1;
+    this.setData({ previewBusy: false });
   },
 
   onUnload() {
-    this.setData({ model: null, previewVersion: this.data.previewVersion + 1 });
+    this.previewVisible = false;
+    this.previewJob += 1;
     this.removePreviewFile(this.data.previewPath);
   },
 
@@ -103,27 +118,37 @@ Page({
   },
 
   refresh() {
+    if (!this.previewVisible) return;
     const model = buildPosterData(getDayEntry(this.data.dateKey), getGearLibrary());
+    const oldPath = this.data.previewPath;
     this.setData(
       {
         model,
         previewVersion: this.data.previewVersion + 1,
+        previewError: '',
         exportError: '',
         lastExportPath: '',
+        ...(!model ? { previewPath: '', renderedVersion: -1 } : {}),
       },
       () => void this.renderPreview(),
     );
+    if (!model) this.removePreviewFile(oldPath);
   },
 
   async renderPreview() {
     const { model, previewVersion, previewPath } = this.data;
-    if (!model || this.data.previewBusy) return;
-    this.setData({ previewBusy: true });
+    if (!this.previewVisible || !model || this.data.previewBusy) return;
+    const job = ++this.previewJob;
+    const ownsJob = () => this.previewVisible && this.previewJob === job;
+    const isCurrent = () => ownsJob() && this.data.previewVersion === previewVersion;
+    this.setData({ previewBusy: true, previewError: '' });
     try {
       const canvas = await this.getPosterCanvas();
-      const result = await drawPoster(canvas, model);
+      if (!isCurrent()) return;
+      const result = await drawPoster(canvas, model, isCurrent);
+      if (!result || !isCurrent()) return;
       const filePath = await this.canvasToFile(canvas);
-      if (previewVersion !== this.data.previewVersion) {
+      if (!isCurrent()) {
         this.removePreviewFile(filePath);
         return;
       }
@@ -134,18 +159,19 @@ Page({
           ? '配图加载失败，当前使用默认夜跑背景。可替换或移除配图。'
           : '',
       });
-      this.removePreviewFile(previewPath);
+      if (previewPath !== filePath) this.removePreviewFile(previewPath);
     } catch (error) {
-      if (previewVersion === this.data.previewVersion) {
+      if (isCurrent()) {
         this.setData({
-          previewPath: '',
-          exportError: error instanceof Error ? error.message : '预览生成失败，请重试。',
+          previewError: error instanceof Error ? error.message : '预览生成失败，请重试。',
         });
-        this.removePreviewFile(previewPath);
       }
     } finally {
-      this.setData({ previewBusy: false });
-      if (previewVersion !== this.data.previewVersion && this.data.model) void this.renderPreview();
+      if (ownsJob()) {
+        this.setData({ previewBusy: false });
+        if (previewVersion !== this.data.previewVersion && this.data.model)
+          void this.renderPreview();
+      }
     }
   },
 
@@ -334,33 +360,57 @@ Page({
 
   getPosterCanvas(): Promise<WechatMiniprogram.Canvas> {
     return new Promise((resolve, reject) => {
-      wx.createSelectorQuery()
-        .select('#poster-canvas')
-        .fields({ node: true, size: true })
-        .exec((res) => {
-          const node =
-            res && res[0] ? (res[0].node as WechatMiniprogram.Canvas | undefined) : undefined;
-          if (node) {
-            resolve(node);
-            return;
-          }
-          reject(new Error('海报画布未准备好，请重试。'));
-        });
+      const unavailable = () => reject(new Error('画布没有响应，请重新生成。'));
+      const timeout = setTimeout(unavailable, 1800);
+      try {
+        wx.createSelectorQuery()
+          .select('#poster-canvas')
+          .fields({ node: true, size: true })
+          .exec((res) => {
+            clearTimeout(timeout);
+            const node = res?.[0]?.node as WechatMiniprogram.Canvas | undefined;
+            if (node) resolve(node);
+            else unavailable();
+          });
+      } catch (error) {
+        clearTimeout(timeout);
+        reject(error);
+      }
     });
   },
 
   canvasToFile(canvas: WechatMiniprogram.Canvas): Promise<string> {
     return new Promise((resolve, reject) => {
-      wx.canvasToTempFilePath({
-        canvas,
-        width: POSTER_WIDTH,
-        height: POSTER_HEIGHT,
-        destWidth: POSTER_WIDTH,
-        destHeight: POSTER_HEIGHT,
-        fileType: 'png',
-        success: (res) => resolve(res.tempFilePath),
-        fail: () => reject(new Error('海报渲染失败，请重试。')),
-      });
+      let settled = false;
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        reject(new Error('海报没有生成，请重试。'));
+      };
+      const timeout = setTimeout(fail, 3500);
+      try {
+        wx.canvasToTempFilePath({
+          canvas,
+          width: POSTER_WIDTH,
+          height: POSTER_HEIGHT,
+          destWidth: POSTER_WIDTH,
+          destHeight: POSTER_HEIGHT,
+          fileType: 'png',
+          success: ({ tempFilePath }) => {
+            if (settled) {
+              this.removePreviewFile(tempFilePath);
+              return;
+            }
+            settled = true;
+            clearTimeout(timeout);
+            resolve(tempFilePath);
+          },
+          fail,
+        });
+      } catch (_error) {
+        fail();
+      }
     });
   },
 

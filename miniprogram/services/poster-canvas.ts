@@ -110,10 +110,22 @@ function display(
 
 function loadPhoto(canvas: WechatMiniprogram.Canvas, path: string) {
   return new Promise<WechatMiniprogram.Image | null>((resolve) => {
-    const image = canvas.createImage();
-    image.onload = () => resolve(image.width && image.height ? image : null);
-    image.onerror = () => resolve(null);
-    image.src = path;
+    let settled = false;
+    const finish = (image: WechatMiniprogram.Image | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      resolve(image);
+    };
+    const timeout = setTimeout(() => finish(null), 1800);
+    try {
+      const image = canvas.createImage();
+      image.onload = () => finish(image.width && image.height ? image : null);
+      image.onerror = () => finish(null);
+      image.src = path;
+    } catch (_error) {
+      finish(null);
+    }
   });
 }
 
@@ -134,13 +146,20 @@ export function measurePosterTrack(track: CanvasPosterModel['track']) {
   return { width, height: Math.min(ROUTE_MAX_HEIGHT, width / aspect) };
 }
 
-export async function drawPoster(canvas: WechatMiniprogram.Canvas, model: CanvasPosterModel) {
+export async function drawPoster(
+  canvas: WechatMiniprogram.Canvas,
+  model: CanvasPosterModel,
+  canDraw: () => boolean = () => true,
+) {
   const chosen = model.photo ? await loadPhoto(canvas, model.photo) : null;
+  if (!canDraw()) return null;
   const photo = chosen ?? (await loadPhoto(canvas, DEFAULT_PHOTO));
+  if (!canDraw()) return null;
   const { metrics, gear, track, layout } = model;
   const showGear = model.showGear && gear.length > 0;
   const logos =
     showGear && layout.brandMode === 'logo' ? await preloadGearLogos(gear, WHITE) : null;
+  if (!canDraw()) return null;
   canvas.width = POSTER_WIDTH;
   canvas.height = POSTER_HEIGHT;
   const ctx = canvas.getContext('2d');

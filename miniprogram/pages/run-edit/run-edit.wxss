@@ -3,26 +3,6 @@
   padding-bottom: calc(74px + env(safe-area-inset-bottom));
 }
 
-.edit__head {
-  display: flex;
-  flex-direction: column;
-  padding: 44rpx 0 36rpx;
-}
-
-.edit__title {
-  margin-top: 14rpx;
-  font-size: 54rpx;
-  font-weight: 700;
-  letter-spacing: -2rpx;
-  line-height: 1.2;
-}
-
-.edit__sub {
-  margin-top: 10rpx;
-  font-size: 25rpx;
-  color: var(--muted);
-}
-
 .form {
   padding: 4rpx 32rpx;
   border: 1rpx solid var(--line);
@@ -504,4 +484,8 @@ button.btn.more-toggle {
 .edit__summary {
   color: var(--muted);
   font-size: 12px;
+}
+
+.edit__demo {
+  margin-bottom: 12px;
 }

@@ -1,0 +1,16 @@
+<view class="gear-sheet">
+  <view class="gear-sheet__shade" catchtouchmove="stopBackdropScroll" aria-hidden="true"></view>
+  <view class="gear-sheet__dialog" aria-role="dialog" aria-label="{{title}}">
+    <view class="gear-sheet__header">
+      <text class="gear-sheet__title">{{title}}</text>
+      <button class="btn btn--ghost gear-sheet__cancel" bindtap="close">取消</button>
+    </view>
+    <scroll-view class="gear-sheet__body" scroll-y enhanced show-scrollbar="{{false}}">
+      <slot />
+    </scroll-view>
+    <view class="gear-sheet__footer">
+      <text wx:if="{{error}}" class="gear-sheet__error" aria-role="status">{{error}}</text>
+      <button class="btn btn--primary gear-sheet__submit" bindtap="submit">{{submitLabel}}</button>
+    </view>
+  </view>
+</view>

@@ -2,27 +2,6 @@
   padding-bottom: 120rpx;
 }
 
-.manage__head {
-  display: flex;
-  flex-direction: column;
-  padding: 36rpx 0 28rpx;
-}
-
-.manage__title {
-  margin-top: 12rpx;
-  font-size: 50rpx;
-  font-weight: 700;
-  letter-spacing: -2rpx;
-  line-height: 1.2;
-}
-
-.manage__sub {
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
 .manage__bar {
   padding-top: 20rpx;
   border-top: 1rpx solid var(--line);
@@ -38,7 +17,6 @@
 }
 
 button.manage__action,
-button.form__cancel,
 button.archived__head {
   display: flex;
   justify-content: center;
@@ -58,32 +36,9 @@ button.archived__head {
 }
 
 button.manage__action::after,
-button.form__cancel::after,
 button.archived__head::after,
 button.gear-op::after {
   border: 0;
-}
-
-.form {
-  margin-top: 22rpx;
-  padding: 26rpx;
-  border: 1rpx solid rgba(56, 189, 248, 0.32);
-  border-radius: 24rpx;
-  background: rgba(56, 189, 248, 0.06);
-}
-
-.form__head {
-  margin-bottom: 18rpx;
-}
-
-.form__title {
-  font-size: 26rpx;
-  font-weight: 600;
-}
-
-button.form__cancel {
-  font-size: 22rpx;
-  color: var(--muted);
 }
 
 .form__label {
@@ -128,19 +83,6 @@ button.form__cancel {
   border-color: var(--ink);
   background: var(--paper);
   color: var(--ink);
-}
-
-.form__error {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 22rpx;
-  color: var(--danger);
-}
-
-.form__submit {
-  height: 84rpx;
-  margin-top: 20rpx;
-  font-size: 26rpx;
 }
 
 .group {
@@ -312,4 +254,13 @@ button.archived__head {
 .manage__select {
   height: 88rpx;
   font-size: 26rpx;
+}
+
+.form {
+  padding: 12px 16px 14px;
+}
+
+.manage__bar {
+  padding-top: 0;
+  border-top: 0;
 }

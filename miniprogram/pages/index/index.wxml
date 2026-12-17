@@ -1,6 +1,5 @@
 <view class="page home">
   <view class="home-head">
-    <text class="home-brand">RUNNING OF THE DAY</text>
     <picker mode="selector" range="{{dates}}" bindchange="selectDay">
       <view class="home-date">{{dateCn}} ▾</view>
     </picker>

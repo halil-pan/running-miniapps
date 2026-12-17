@@ -207,6 +207,9 @@ Page({
   toggleAddForm() {
     this.setData({
       showAddForm: !this.data.showAddForm,
+      newName: '',
+      newBrand: '',
+      newCategory: 'shoes',
       addError: '',
     });
   },

@@ -3,6 +3,7 @@
   "enablePullDownRefresh": false,
   "usingComponents": {
     "brand-picker": "/components/brand-picker/brand-picker",
-    "brand-mark": "/components/brand-mark/brand-mark"
+    "brand-mark": "/components/brand-mark/brand-mark",
+    "gear-sheet": "/components/gear-sheet/gear-sheet"
   }
 }
