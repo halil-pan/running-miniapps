@@ -7,10 +7,24 @@
   pointer-events: none;
 }
 
+.poster-viewport {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-viewport rotd-nav {
+  flex: none;
+}
+
+.page.poster-page {
+  flex: 1;
+  min-height: 0;
+}
+
 .page.poster-page--editing {
   display: flex;
   flex-direction: column;
-  height: 100vh;
   min-height: 0;
   box-sizing: border-box;
   padding: 16rpx 28rpx calc(14rpx + env(safe-area-inset-bottom));
@@ -226,16 +240,36 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: 12px;
-  background: rgba(13, 25, 43, 0.95);
-  color: var(--ink);
-  font-size: 13px;
+  min-height: 44px;
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 0 5px 0 12px;
+  border-radius: 10px;
+  background: rgba(13, 25, 43, 0.89);
+  color: #d9e2ee;
+  font-size: 12px;
 }
 
-.poster-retry .btn {
+button.poster-retry__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
   width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: #fff9ed;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+button.poster-retry__action::after {
+  border: 0;
 }
 
 .poster-option {

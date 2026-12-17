@@ -1,4 +1,5 @@
-<view class="page edit {{largeActions ? 'edit--large-actions' : ''}} {{fitCells.length ? 'edit--fit-confirm' : ''}}">
+<rotd-nav title="跑步记录" />
+<view class="page page--with-nav edit {{largeActions ? 'edit--large-actions' : ''}} {{fitCells.length ? 'edit--fit-confirm' : ''}}">
   <view wx:if="{{creating}}" class="steps">
     <text class="step step--active">01 数据</text>
     <text class="step">02 装备</text>

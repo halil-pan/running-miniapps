@@ -1,5 +1,6 @@
 <page-meta page-style="{{showForm ? 'overflow: hidden;' : ''}}" />
-<view class="page manage" aria-hidden="{{showForm}}">
+<rotd-nav title="装备管理" />
+<view class="page page--with-nav manage" aria-hidden="{{showForm}}">
   <view class="between manage__bar">
     <text class="manage__total">
       {{total}} 件在用<text wx:if="{{archivedCount}}" class="manage__total-sub"> · {{archivedCount}} 件已归档</text>

@@ -335,3 +335,36 @@ test('照片没有加载回调时改用默认背景，画布仍可完成', async
   assert.equal(loads, 2);
   assert.ok(canvas.text.some(({ value }) => value === 'KM'));
 });
+
+test('子页左侧胶囊与原生尺寸镜像；无有效系统矩形时回退，标题仍居中', () => {
+  const { navGeometry } = runtime().load('miniprogram/utils/nav-geometry.ts');
+  for (const [width, top, height, edge, capsuleWidth] of [
+    [320, 24, 32, 7, 86],
+    [390, 52, 32, 8, 87],
+    [430, 62, 34, 9, 94],
+  ]) {
+    const status = top - 5;
+    const result = navGeometry(width, status, {
+      width: capsuleWidth,
+      height,
+      right: width - edge,
+      top,
+    });
+    assert.equal(result.width, capsuleWidth);
+    assert.equal(result.height, height);
+    assert.equal(result.edge, edge);
+    assert.equal(result.top, top);
+    assert.equal(result.barHeight, top + height + 5);
+    assert.ok(result.titleInset > edge + capsuleWidth);
+  }
+  const fallback = navGeometry(320, 24, { width: 0, height: 0, right: 0, top: 0 });
+  assert.equal(fallback.height, 32);
+  assert.equal(fallback.top, 30);
+});
+
+test('从子页回首页保留已有的首页，直达子页则重新打开首页', () => {
+  const { homeDelta, HOME_ROUTE } = runtime().load('miniprogram/utils/nav-geometry.ts');
+  assert.equal(homeDelta([HOME_ROUTE, 'pages/gear/gear', 'pages/gear-manage/gear-manage']), 2);
+  assert.equal(homeDelta(['pages/poster/poster']), 0);
+  assert.equal(homeDelta(['pages/poster/poster', HOME_ROUTE, 'pages/run-edit/run-edit']), 1);
+});

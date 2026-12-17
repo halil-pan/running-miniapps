@@ -1,4 +1,8 @@
 {
   "navigationBarTitleText": "跑步记录",
-  "enablePullDownRefresh": false
+  "enablePullDownRefresh": false,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "rotd-nav": "/components/rotd-nav/rotd-nav"
+  }
 }

@@ -4,5 +4,9 @@
   "navigationBarTextStyle": "white",
   "backgroundColor": "#0D192B",
   "enablePullDownRefresh": false,
-  "disableScroll": true
+  "disableScroll": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "rotd-nav": "/components/rotd-nav/rotd-nav"
+  }
 }

@@ -34,6 +34,10 @@ picker {
   padding: 32rpx 40rpx calc(56rpx + env(safe-area-inset-bottom));
 }
 
+.page--with-nav {
+  min-height: 0;
+}
+
 .row {
   display: flex;
   align-items: center;

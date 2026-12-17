@@ -1,0 +1,80 @@
+.nav-space {
+  display: block;
+  flex: none;
+}
+
+.nav-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  background: var(--paper, #0d192b);
+}
+
+.nav-title {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  overflow: hidden;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nav-capsule {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+}
+
+button.nav-button {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  align-items: center;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+button.nav-button::after {
+  border: none;
+}
+
+button.nav-button--pressed {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+button.nav-button[disabled] {
+  background: transparent;
+}
+
+button.nav-button[disabled] .nav-icon {
+  opacity: 0.36;
+}
+
+.nav-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.nav-divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 62%;
+  background: rgba(255, 255, 255, 0.43);
+}

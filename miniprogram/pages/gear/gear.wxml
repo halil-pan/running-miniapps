@@ -1,5 +1,6 @@
 <page-meta page-style="{{showAddForm ? 'overflow: hidden;' : ''}}" />
-<view class="page gear-page" aria-hidden="{{showAddForm}}" style="--gear-dock-padding: {{dockPadding}}px">
+<rotd-nav title="选择装备" />
+<view class="page page--with-nav gear-page" aria-hidden="{{showAddForm}}" style="--gear-dock-padding: {{dockPadding}}px">
   <view wx:if="{{creating}}" class="steps">
     <text class="step">01 数据</text>
     <text class="step step--active">02 装备</text>

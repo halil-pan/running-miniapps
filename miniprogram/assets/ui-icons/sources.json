@@ -159,6 +159,16 @@
       "name": "trash",
       "upstream": null,
       "changes": "ROTD original control icon"
+    },
+    {
+      "name": "nav-back",
+      "upstream": null,
+      "changes": "ROTD original custom navigation icon"
+    },
+    {
+      "name": "nav-home",
+      "upstream": null,
+      "changes": "ROTD original custom navigation icon"
     }
   ]
 }

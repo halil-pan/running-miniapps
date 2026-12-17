@@ -7,6 +7,8 @@
     <ui-icon wx:else name="{{name}}" size="{{20}}" tone="{{tone}}" />
   </view>
 </template>
+<view class="poster-viewport">
+<rotd-nav title="分享图预览" />
 <view class="page poster-page {{model ? 'poster-page--editing' : ''}}">
   <canvas type="2d" id="poster-canvas" class="export-canvas" aria-hidden="true"></canvas>
   <block wx:if="{{model}}">
@@ -20,8 +22,8 @@
       <image wx:if="{{previewPath}}" class="poster-image" src="{{previewPath}}" mode="aspectFit" aria-label="跑步分享卡，{{model.dateLabel}}，{{model.distance}} 公里" />
       <text wx:if="{{previewBusy && previewPath}}" class="poster-updating" aria-role="status">更新预览…</text>
       <view wx:if="{{previewPath && previewError && !previewBusy}}" class="poster-retry" aria-role="status">
-        <text>更新失败，暂显示上一张</text>
-        <button class="btn btn--ghost btn--small" bindtap="refresh"><ui-icon name="refresh-cw" size="{{18}}" /><text>重试</text></button>
+        <text>更新失败，保留上一张</text>
+        <button class="poster-retry__action" bindtap="refresh" aria-label="重新生成预览">重试</button>
       </view>
       <view wx:if="{{!previewPath}}" class="poster-status" aria-role="status">
         <text>{{previewBusy ? '正在生成分享卡…' : (previewError || '分享卡未生成')}}</text>
@@ -108,4 +110,5 @@
     <text class="poster-title">还没有跑步记录</text>
     <button class="btn btn--primary" bindtap="goEdit">录入跑步</button>
   </view>
+</view>
 </view>
