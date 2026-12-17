@@ -83,61 +83,11 @@
   font-size: 26rpx;
 }
 
-.form__brand {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
-
-.form__input--brand {
-  flex: 1;
-}
-
-.form__brand-logo {
-  width: 52rpx;
-  height: 52rpx;
-  flex: none;
-}
-
-.form__brand-dot {
-  flex: none;
-  padding: 6rpx 12rpx;
-  border: 1rpx dashed var(--line);
-  border-radius: 10rpx;
-  font-size: 18rpx;
-  color: #a5b2bb;
-}
-
-.form__brands {
-  display: flex;
-  width: 100%;
-  margin-top: 12rpx;
-  white-space: nowrap;
-}
-
-.brand-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 56rpx;
-  margin-right: 10rpx;
-  padding: 0 20rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 999rpx;
-  background: var(--surface);
-  font-size: 21rpx;
-  color: var(--ink-soft);
-}
-
-.brand-chip--on {
-  border-color: var(--ink);
-  background: var(--paper);
-  color: var(--ink);
-}
-
 .form__categories {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10rpx;
+  margin: 12rpx 0 16rpx;
 }
 
 .category-chip {
@@ -145,7 +95,7 @@
   align-items: center;
   justify-content: center;
   height: 64rpx;
-  padding: 0 26rpx;
+  white-space: nowrap;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
   background: var(--surface);
@@ -206,26 +156,6 @@
 
 .gear-row + .gear-row {
   margin-top: 12rpx;
-}
-
-.gear-row__logo {
-  width: 48rpx;
-  height: 48rpx;
-  flex: none;
-}
-
-.gear-row__fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48rpx;
-  height: 48rpx;
-  flex: none;
-  border: 2rpx solid;
-  border-radius: 50%;
-  font-size: 22rpx;
-  font-weight: 600;
-  color: var(--muted);
 }
 
 .gear-row__body {

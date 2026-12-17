@@ -7,7 +7,8 @@ import {
   formatPace,
 } from '../utils/format';
 import { formatDateSlash } from '../utils/date';
-import { getPosterGearIds } from './storage';
+import { getPosterGearIds, MAX_POSTER_GEAR } from './storage';
+import { hasGearContent, normalizePosterLayout } from './poster-layout';
 
 export function buildPosterData(entry: DayEntry, library: GearItem[]) {
   const { run } = entry;
@@ -36,12 +37,16 @@ export function buildPosterData(entry: DayEntry, library: GearItem[]) {
   const gear = getPosterGearIds(entry)
     .map((id) => library.find((item) => item.id === id))
     .filter((item): item is GearItem => Boolean(item));
+  const layout = normalizePosterLayout(entry.posterLayout);
   return {
     dateLabel: `${formatDateSlash(run.date)} / ${run.date.slice(0, 4)}`,
     distance: formatDistance(run.distanceKm),
     options,
     metrics: options.filter(({ selected, value }) => selected && value),
     gear,
+    maxGear: MAX_POSTER_GEAR,
+    layout,
+    showGear: hasGearContent(layout),
     photo: entry.photo?.path,
     track: run.track,
   };

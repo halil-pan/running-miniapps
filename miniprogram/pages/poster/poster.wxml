@@ -11,6 +11,21 @@
     </view>
     <view wx:if="{{exportError}}" id="export-error" class="poster-error">{{exportError}}</view>
     <button wx:if="{{!previewPath && !previewBusy}}" class="btn btn--ghost" bindtap="refresh">重新生成</button>
+    <view id="poster-layout-panel" class="poster-panel">
+      <text class="panel-title">海报布局</text>
+      <view class="layout-setting">
+        <text class="layout-label">距离与轨迹</text>
+        <view class="corner-options">
+          <button wx:for="{{corners}}" wx:key="value" class="btn btn--small {{model.layout.runCorner === item.value ? 'btn--primary' : 'btn--ghost'}}" data-block="runCorner" data-corner="{{item.value}}" bindtap="chooseCorner" disabled="{{exporting || sharing}}">{{item.label}}</button>
+        </view>
+      </view>
+      <view wx:if="{{model.gear.length}}" class="layout-setting">
+        <text class="layout-label">装备位置</text>
+        <view class="corner-options">
+          <button wx:for="{{corners}}" wx:key="value" class="btn btn--small {{model.layout.gearCorner === item.value ? 'btn--primary' : 'btn--ghost'}}" data-block="gearCorner" data-corner="{{item.value}}" bindtap="chooseCorner" disabled="{{exporting || sharing}}">{{item.label}}</button>
+        </view>
+      </view>
+    </view>
     <view class="poster-panel">
       <text class="panel-title">照片</text>
       <view class="panel-actions">
@@ -32,14 +47,29 @@
     </view>
     <view class="poster-panel">
       <view class="between">
-        <text class="panel-title">卡片装备 · {{model.gear.length}} / 3</text>
+        <text class="panel-title">卡片装备 · {{model.gear.length}} / {{model.maxGear}}</text>
         <button class="btn btn--ghost btn--small" bindtap="openGear" disabled="{{exporting || sharing || photoBusy}}">调整装备</button>
       </view>
-      <text class="poster-gear" wx:for="{{model.gear}}" wx:key="id">{{item.brand}} · {{item.name}}</text>
+      <block wx:if="{{model.gear.length}}">
+        <view class="layout-setting">
+          <text class="layout-label">装备内容</text>
+          <view class="panel-actions gear-options">
+            <button class="btn btn--small {{model.layout.showGearIcon ? 'btn--primary' : 'btn--ghost'}}" data-field="showGearIcon" bindtap="toggleGearDetail" disabled="{{exporting || sharing}}">{{model.layout.showGearIcon ? '✓ ' : ''}}类型图标</button>
+            <button class="btn btn--small {{model.layout.showGearName ? 'btn--primary' : 'btn--ghost'}}" data-field="showGearName" bindtap="toggleGearDetail" disabled="{{exporting || sharing}}">{{model.layout.showGearName ? '✓ ' : ''}}产品名称</button>
+          </view>
+        </view>
+        <view class="layout-setting">
+          <text class="layout-label">品牌展示</text>
+          <view class="panel-actions gear-options">
+            <button wx:for="{{brandModes}}" wx:key="value" class="btn btn--small {{model.layout.brandMode === item.value ? 'btn--primary' : 'btn--ghost'}}" data-mode="{{item.value}}" bindtap="chooseBrandMode" disabled="{{exporting || sharing}}">{{item.label}}</button>
+          </view>
+          <text wx:if="{{!model.showGear}}" class="muted">当前海报隐藏装备，已选装备仍会保留。</text>
+        </view>
+      </block>
     </view>
     <view class="poster-actions">
-      <button class="btn btn--primary poster-actions__main" bindtap="savePoster" loading="{{exporting}}" disabled="{{!previewPath || previewBusy || exporting || photoBusy || sharing}}">保存图片</button>
-      <button class="btn btn--ghost" bindtap="sharePoster" disabled="{{!previewPath || previewBusy || exporting || photoBusy || sharing}}">分享图片</button>
+      <button class="btn btn--primary poster-actions__main" bindtap="savePoster" loading="{{exporting}}" disabled="{{!previewPath || previewBusy || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">保存图片</button>
+      <button class="btn btn--ghost" bindtap="sharePoster" disabled="{{!previewPath || previewBusy || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">分享图片</button>
       <text class="muted">也可保存后，在微信聊天里从相册发送。</text>
     </view>
   </block>

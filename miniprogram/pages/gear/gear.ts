@@ -4,7 +4,7 @@ import {
   GEAR_CATEGORY_LABELS,
   GEAR_CATEGORY_ORDER,
 } from '../../services/gear-schema';
-import { findBrand } from '../../data/brands';
+import { brandInitial, brandLogoPath, findBrand } from '../../data/brands';
 import {
   addGear,
   getDayEntry,
@@ -21,6 +21,8 @@ type TapEvent = WechatMiniprogram.BaseEvent;
 interface GearView extends GearItem {
   categoryLabel: string;
   selected: boolean;
+  logo: string;
+  initial: string;
 }
 
 interface GearGroup {
@@ -56,6 +58,8 @@ function toView(item: GearItem, selectedIds: string[]): GearView {
     ...item,
     categoryLabel: GEAR_CATEGORY_LABELS[item.category],
     selected: selectedIds.includes(item.id),
+    logo: brandLogoPath(item),
+    initial: brandInitial(item.brand),
   };
 }
 
@@ -171,7 +175,7 @@ Page({
     this.setData({ newName: event.detail.value, addError: '' });
   },
 
-  onBrandInput(event: InputEvent) {
+  onBrandChange(event: InputEvent) {
     this.setData({ newBrand: event.detail.value });
   },
 

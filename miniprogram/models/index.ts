@@ -81,11 +81,23 @@ export interface PhotoMeta {
 
 export type PosterMetric = 'time' | 'pace' | 'feeling' | 'temperature';
 
+export type PosterCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export type PosterBrandMode = 'logo' | 'name' | 'hidden';
+
+export interface PosterLayout {
+  runCorner: PosterCorner;
+  gearCorner: PosterCorner;
+  showGearIcon: boolean;
+  brandMode: PosterBrandMode;
+  showGearName: boolean;
+}
+
 export interface DayEntry {
   run: RunRecord | null;
   gearIds: string[];
   posterGearIds?: string[];
   posterMetrics?: PosterMetric[];
+  posterLayout?: PosterLayout;
   template: PosterTemplate;
   showNickname: boolean;
   photo?: PhotoMeta;

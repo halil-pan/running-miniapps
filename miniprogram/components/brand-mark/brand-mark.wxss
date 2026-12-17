@@ -1,0 +1,17 @@
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 10rpx;
+  background: #edf0f4;
+  color: #435369;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.mark__image {
+  width: 48rpx;
+  height: 48rpx;
+}

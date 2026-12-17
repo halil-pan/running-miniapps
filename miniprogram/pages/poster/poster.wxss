@@ -78,9 +78,35 @@
   gap: 16rpx;
 }
 
-.poster-gear,
 .poster-panel .muted {
   display: block;
   margin-top: 10rpx;
   overflow-wrap: anywhere;
+}
+
+.layout-setting {
+  margin-top: 22rpx;
+}
+
+.layout-label {
+  display: block;
+  margin-bottom: 10rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
+.corner-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10rpx;
+}
+
+.poster-panel .corner-options .btn {
+  width: 100%;
+  padding-inline: 0;
+  white-space: nowrap;
+}
+
+.gear-options {
+  margin-top: 0;
 }

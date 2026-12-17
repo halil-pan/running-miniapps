@@ -2,6 +2,7 @@ import type {
   DayEntry,
   GearItem,
   PhotoMeta,
+  PosterLayout,
   PosterMetric,
   PosterTemplate,
   Profile,
@@ -104,10 +105,12 @@ export function saveGearSelection(date: string, gearIds: string[]): void {
   saveDayEntry(date, { ...entry, gearIds });
 }
 
-export const MAX_POSTER_GEAR = 3;
+const LEGACY_POSTER_GEAR_LIMIT = 3;
+export const MAX_POSTER_GEAR = 6;
 
 export function getPosterGearIds(entry: DayEntry): string[] {
-  return [...new Set(entry.posterGearIds ?? entry.gearIds)].slice(0, MAX_POSTER_GEAR);
+  const limit = entry.posterGearIds ? MAX_POSTER_GEAR : LEGACY_POSTER_GEAR_LIMIT;
+  return [...new Set(entry.posterGearIds ?? entry.gearIds)].slice(0, limit);
 }
 
 export function savePosterGear(date: string, ids: string[]): void {
@@ -118,6 +121,10 @@ export function savePosterGear(date: string, ids: string[]): void {
 export function savePosterMetrics(date: string, posterMetrics: PosterMetric[]): void {
   const entry = getDayEntry(date);
   saveDayEntry(date, { ...entry, posterMetrics });
+}
+
+export function savePosterLayout(date: string, posterLayout: PosterLayout): void {
+  saveDayEntry(date, { ...getDayEntry(date), posterLayout });
 }
 
 export function saveTemplate(date: string, template: PosterTemplate): void {

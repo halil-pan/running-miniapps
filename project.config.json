@@ -34,7 +34,7 @@
         "value": "docs"
       }
     ],
-    "include": []
+    "include": [{ "type": "folder", "value": "assets/brands" }]
   },
   "editorSetting": {
     "tabIndent": "insertSpaces",

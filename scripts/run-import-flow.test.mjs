@@ -135,7 +135,7 @@ test('FIT 缺少距离时保留手填距离与温度，确认后可保存解析�
   assert.equal(run.track.points.length, 2);
 });
 
-test('旧记录的装备顺序独立于卡片筛选，最多显示三件且支持归档', () => {
+test('旧记录默认保留前三件，显式选入的六件装备独立于历史顺序', () => {
   const { load } = runtime();
   const { getPosterGearIds, getDayEntry, saveDayEntry, savePosterGear } = load(
     'miniprogram/services/storage.ts',
@@ -143,8 +143,43 @@ test('旧记录的装备顺序独立于卡片筛选，最多显示三件且支�
   const date = '2026-12-16';
   saveDayEntry(date, { gearIds: ['a', 'b', 'c', 'd', 'e'] });
   assert.deepEqual(Array.from(getPosterGearIds(getDayEntry(date))), ['a', 'b', 'c']);
-  savePosterGear(date, ['e', 'd', 'a']);
+  savePosterGear(date, ['e', 'd', 'a', 'f', 'b', 'c', 'g', 'b']);
   const entry = getDayEntry(date);
   assert.deepEqual(entry.gearIds, ['a', 'b', 'c', 'd', 'e']);
-  assert.deepEqual(Array.from(getPosterGearIds(entry)), ['e', 'd', 'a']);
+  assert.deepEqual(Array.from(getPosterGearIds(entry)), ['e', 'd', 'a', 'f', 'b', 'c']);
+});
+
+test('海报布局独立保存，碰到已占角落会交换，旧记录使用默认布局', () => {
+  const { load } = runtime();
+  const { normalizePosterLayout, movePosterBlock, hasGearContent } = load(
+    'miniprogram/services/poster-layout.ts',
+  );
+  const { getDayEntry, saveDayEntry, savePosterLayout, savePosterMetrics } = load(
+    'miniprogram/services/storage.ts',
+  );
+  const date = '2026-12-16';
+  const base = normalizePosterLayout();
+  assert.equal(base.runCorner, 'top-left');
+  assert.equal(base.gearCorner, 'bottom-left');
+  assert.equal(base.showGearIcon, true);
+  assert.equal(base.brandMode, 'logo');
+  assert.equal(base.showGearName, true);
+  const swapped = movePosterBlock(base, 'runCorner', 'bottom-left');
+  assert.equal(swapped.runCorner, 'bottom-left');
+  assert.equal(swapped.gearCorner, 'top-left');
+  const hidden = { ...swapped, showGearIcon: false, showGearName: false, brandMode: 'hidden' };
+  assert.equal(hasGearContent(hidden), false);
+  assert.equal(hasGearContent({ ...hidden, brandMode: 'name' }), true);
+  assert.notEqual(
+    normalizePosterLayout({ runCorner: 'top-right', gearCorner: 'top-right' }).gearCorner,
+    'top-right',
+  );
+  saveDayEntry(date, { gearIds: ['a'], posterGearIds: ['b'], posterMetrics: ['pace'] });
+  savePosterLayout(date, hidden);
+  savePosterMetrics(date, ['time']);
+  const entry = getDayEntry(date);
+  assert.equal(entry.posterLayout.brandMode, 'hidden');
+  assert.equal(entry.posterLayout.gearCorner, 'top-left');
+  assert.deepEqual(entry.posterGearIds, ['b']);
+  assert.deepEqual(entry.posterMetrics, ['time']);
 });

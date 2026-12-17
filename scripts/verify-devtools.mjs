@@ -180,7 +180,7 @@ async function main() {
     page = await current('gear');
     await page.callMethod('toggleAddForm');
     await page.callMethod('onNameInput', { detail: { value: 'Daily Trainer' } });
-    await page.callMethod('onBrandInput', { detail: { value: 'Demo' } });
+    await page.callMethod('onBrandChange', { detail: { value: 'Demo' } });
     await page.callMethod('submitAdd');
     assert.equal(await page.data('selectedCount'), 1);
     assert.equal((await storage.get(dayKey(importedDate))).run.track.points.length > 1, true);
@@ -190,6 +190,7 @@ async function main() {
     const ready = (p) =>
       waitFor(async () => {
         if (await p.data('previewBusy')) return null;
+        if ((await p.data('renderedVersion')) !== (await p.data('previewVersion'))) return null;
         return p.data('previewPath');
       }, '分享卡 PNG');
     const save = async (p, name) => {
@@ -368,6 +369,66 @@ async function main() {
     page = await current('poster');
     await save(page, 'reference-layout');
     await shot('reference-preview');
+    const sixGear = [
+      { ...referenceGear[0], brand: 'Nike', name: 'Vaporfly 3' },
+      ...referenceGear.slice(1),
+      {
+        id: 'issue16-shorts',
+        brand: 'lululemon',
+        name: 'Fast and Free',
+        category: 'bottom',
+        accent: '#eaff43',
+      },
+      { id: 'issue16-cap', brand: 'Ciele', name: 'GOCap', category: 'hat', accent: '#eaff43' },
+      {
+        id: 'issue16-socks',
+        brand: 'Feetures',
+        name: 'Elite Ultra Light',
+        category: 'socks',
+        accent: '#eaff43',
+      },
+    ];
+    await storage.set(gearKey, { schemaVersion: 2, items: sixGear });
+    const referenceDay = await storage.get(dayKey(importedDate));
+    await storage.set(dayKey(importedDate), {
+      ...referenceDay,
+      posterGearIds: sixGear.map(({ id }) => id),
+      posterLayout: undefined,
+    });
+    await tool.reLaunch(pageUrl('poster', importedDate));
+    page = await current('poster');
+    await ready(page);
+    assert.equal((await page.data('model')).gear.length, 6);
+    await save(page, 'layout-a-left-kit-logo-name');
+    await sleep(1800);
+    await tool.callWxMethod('pageScrollTo', { selector: '#poster-layout-panel', duration: 0 });
+    await shot('layout-controls');
+    const corner = (block, value) =>
+      page.callMethod('chooseCorner', { currentTarget: { dataset: { block, corner: value } } });
+    const brandMode = (mode) =>
+      page.callMethod('chooseBrandMode', { currentTarget: { dataset: { mode } } });
+    const toggle = (field) =>
+      page.callMethod('toggleGearDetail', { currentTarget: { dataset: { field } } });
+    await corner('gearCorner', 'bottom-right');
+    await toggle('showGearName');
+    await save(page, 'layout-b-right-kit-icons-logo');
+    await corner('runCorner', 'bottom-right');
+    assert.equal((await page.data('model')).layout.gearCorner, 'top-left');
+    await corner('gearCorner', 'top-right');
+    await toggle('showGearName');
+    await brandMode('hidden');
+    await save(page, 'layout-c-upper-kit-icons-model');
+    await corner('runCorner', 'top-right');
+    assert.equal((await page.data('model')).layout.gearCorner, 'bottom-right');
+    await corner('gearCorner', 'bottom-left');
+    await brandMode('name');
+    await toggle('showGearIcon');
+    await tool.reLaunch(pageUrl('poster', importedDate));
+    page = await current('poster');
+    await ready(page);
+    assert.equal((await page.data('model')).layout.brandMode, 'name');
+    assert.equal((await page.data('model')).layout.showGearIcon, false);
+    await save(page, 'layout-d-brand-text-model');
     console.log(`DevTools 验收通过 → ${out}`);
   } finally {
     for (const [key, value] of original) {

@@ -2,20 +2,20 @@ import type { GearItem } from '../models/index';
 import { brandLogoPath } from '../data/brands';
 
 type Ctx = WechatMiniprogram.CanvasRenderingContext.CanvasRenderingContext2D;
-type CanvasNode = WechatMiniprogram.Canvas;
 type OffscreenCanvasNode = WechatMiniprogram.OffscreenCanvas;
-type CanvasImageSource = WechatMiniprogram.CanvasRenderingContext.CanvasImageSource;
+interface BrandLogo {
+  image: OffscreenCanvasNode;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
-/** 占位 Logo 的绘制尺寸（1080 宽海报坐标系） */
-export const GEAR_LOGO_SIZE = 30;
+/** 以 PNG 原始分辨率着色，排版时再缩小绘制。 */
+const GEAR_LOGO_SIZE = 96;
 
-const tintCache = new Map<string, OffscreenCanvasNode>();
-const rawCache = new Map<string, WechatMiniprogram.Image>();
-
-function loadInto(
-  target: CanvasNode | OffscreenCanvasNode,
-  src: string,
-): Promise<WechatMiniprogram.Image> {
+const tintCache = new Map<string, BrandLogo>();
+function loadInto(target: OffscreenCanvasNode, src: string): Promise<WechatMiniprogram.Image> {
   return new Promise((resolve, reject) => {
     const image = target.createImage();
     image.onload = () => resolve(image);
@@ -26,9 +26,9 @@ function loadInto(
 
 /**
  * 把单色 PNG 染成当前模板的文字色，这样一份资产能同时服务日光/夜色。
- * 用离屏 canvas 的 `source-in` 合成；失败时由调用方回退到原图。
+ * 用离屏 canvas 的 `source-in` 合成；失败时由调用方回退到品牌文字。
  */
-async function renderTinted(src: string, color: string): Promise<OffscreenCanvasNode> {
+async function renderTinted(src: string, color: string): Promise<BrandLogo> {
   const key = `${src}|${color}`;
   const cached = tintCache.get(key);
   if (cached) {
@@ -50,58 +50,54 @@ async function renderTinted(src: string, color: string): Promise<OffscreenCanvas
   ctx.fillRect(0, 0, GEAR_LOGO_SIZE, GEAR_LOGO_SIZE);
   ctx.globalCompositeOperation = 'source-over';
 
-  tintCache.set(key, canvas);
-  return canvas;
+  const pixels = ctx.getImageData(0, 0, GEAR_LOGO_SIZE, GEAR_LOGO_SIZE).data;
+  let left = GEAR_LOGO_SIZE;
+  let top = GEAR_LOGO_SIZE;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < GEAR_LOGO_SIZE; y++) {
+    for (let x = 0; x < GEAR_LOGO_SIZE; x++) {
+      if (pixels[(y * GEAR_LOGO_SIZE + x) * 4 + 3] < 16) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  if (right < left || bottom < top) throw new Error('empty brand logo');
+  const logo = {
+    image: canvas,
+    x: left,
+    y: top,
+    width: right - left + 1,
+    height: bottom - top + 1,
+  };
+  tintCache.set(key, logo);
+  return logo;
 }
 
-/** 加载失败一律返回 null，海报回退到色点，不出现白图或空行 */
-async function loadLogo(
-  canvas: CanvasNode,
-  src: string,
-  color: string,
-): Promise<CanvasImageSource | null> {
+/** 加载失败一律返回 null，海报保留品牌文字，不出现白图或空行 */
+async function loadLogo(src: string, color: string): Promise<BrandLogo | null> {
   try {
     return await renderTinted(src, color);
-  } catch (_error) {
-    // 离屏画布染色不可用时，退回到原图（单色中灰，两套模板都可见）
-  }
-
-  const cached = rawCache.get(src);
-  if (cached) {
-    return cached;
-  }
-  try {
-    const image = await loadInto(canvas, src);
-    rawCache.set(src, image);
-    return image;
   } catch (_error) {
     return null;
   }
 }
 
 export interface GearLogoMap {
-  get(item: GearItem): CanvasImageSource | null;
+  get(item: GearItem): BrandLogo | null;
 }
 
 /** 绘制前预加载：返回一个按装备取图的映射，缺图/失败都返回 null */
-export async function preloadGearLogos(
-  canvas: CanvasNode,
-  items: GearItem[],
-  color: string,
-): Promise<GearLogoMap> {
-  const loaded = new Map<string, CanvasImageSource | null>();
-  await Promise.all(
-    items.map(async (item) => {
-      const src = brandLogoPath(item);
-      if (!src || loaded.has(src)) {
-        return;
-      }
-      loaded.set(src, await loadLogo(canvas, src, color));
-    }),
+export async function preloadGearLogos(items: GearItem[], color: string): Promise<GearLogoMap> {
+  const paths = new Set(items.map(brandLogoPath).filter(Boolean));
+  const loaded = new Map(
+    await Promise.all([...paths].map(async (src) => [src, await loadLogo(src, color)] as const)),
   );
 
   return {
-    get(item: GearItem): CanvasImageSource | null {
+    get(item: GearItem): BrandLogo | null {
       const src = brandLogoPath(item);
       return src ? (loaded.get(src) ?? null) : null;
     },

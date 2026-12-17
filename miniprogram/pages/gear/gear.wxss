@@ -193,7 +193,17 @@
   padding-right: 8rpx;
 }
 
+.gear-card__brand-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
 .gear-card__brand {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 18rpx;
   letter-spacing: 1rpx;
   color: #93a1ab;
@@ -214,6 +224,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 40rpx;
   height: 40rpx;
   border-radius: 50%;
@@ -258,9 +269,10 @@
 }
 
 .add-form__categories {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10rpx;
-  margin: 8rpx 0 16rpx;
+  margin: 12rpx 0 16rpx;
 }
 
 .category-chip {
@@ -268,7 +280,7 @@
   align-items: center;
   justify-content: center;
   height: 64rpx;
-  padding: 0 26rpx;
+  white-space: nowrap;
   border: 1rpx solid var(--line);
   border-radius: 999rpx;
   background: var(--surface);

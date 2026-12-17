@@ -5,7 +5,8 @@
 ## 使用
 
 - 首页可从微信会话导入 FIT，也可手动录入日期、距离、时长，配速自动计算。体感和摄氏温度选填。
-- 分享卡最多展示三件装备，按选择顺序排列。可就地新增、跳过或调序。装备库支持鞋、上衣、裤子、手表、帽子、眼镜、袜子和其他。
+- 分享卡最多展示六件装备，按选择顺序排列。可就地新增、跳过或调序。装备库支持鞋、上衣、裤子、手表、帽子、眼镜、袜子和其他。
+- 分享卡的距离与轨迹、装备可独立选择四角位置。装备类型图标和产品名称可开关，品牌可显示 Logo、文字或隐藏。
 - 夜跑分享卡为 1080 × 1440 PNG，可选照片、选择要展示的数据。预览显示实际生成的 PNG，保存和分享均使用该文件。分享菜单不可用时，可保存到相册再发送。
 - 数据保存在本机。首页日期菜单可以打开历史记录。配图按 [本地照片策略](features/photo-storage.md) 保留。
 
@@ -20,10 +21,11 @@ npm install
 npm run check             # typecheck + ESLint + Prettier + 装备迁移测试
 npm test                  # 单测：装备库迁移 + FIT reader + 失败分类（node:test）
 npm run verify:devtools   # 启动开发者工具自动化，逐页截图并验证导出
-node scripts/build-brand-logos.mjs   # 需要 rsvg-convert：重绘 assets/brands 下的 PNG
 ```
 
 `verify:devtools` 需要本机已登录微信开发者工具、配置了可用 AppID，并在「设置 → 安全设置」里开启 CLI/HTTP 调用。
+
+透明单色品牌 PNG 的规格和来源见 [品牌素材说明](../miniprogram/assets/brands/LICENSE.md)。
 
 ## 边界
 

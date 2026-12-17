@@ -1,5 +1,5 @@
-import type { BrandEntry, GearCategory, GearItem } from '../../models/index';
-import { BRANDS, brandInitial, brandLogoPath, findBrand } from '../../data/brands';
+import type { GearCategory, GearItem } from '../../models/index';
+import { brandInitial, brandLogoPath, findBrand } from '../../data/brands';
 import {
   GEAR_CATEGORY_ACCENT,
   GEAR_CATEGORY_LABELS,
@@ -54,8 +54,6 @@ interface ManageData {
   form: FormState;
   formTitle: string;
   formError: string;
-  formLogo: string;
-  brandChips: BrandEntry[];
   categories: CategoryOption[];
 }
 
@@ -88,8 +86,6 @@ Page({
     form: { ...EMPTY_FORM },
     formTitle: '新增装备',
     formError: '',
-    formLogo: '',
-    brandChips: BRANDS,
     categories: GEAR_CATEGORY_ORDER.map((value) => ({
       value,
       label: GEAR_CATEGORY_LABELS[value],
@@ -128,7 +124,6 @@ Page({
       form: { ...EMPTY_FORM },
       formTitle: '新增装备',
       formError: '',
-      formLogo: '',
     });
   },
 
@@ -149,7 +144,6 @@ Page({
       },
       formTitle: '编辑装备',
       formError: '',
-      formLogo: brandLogoPath(item),
     });
   },
 
@@ -159,7 +153,6 @@ Page({
       form: { ...EMPTY_FORM },
       formTitle: '新增装备',
       formError: '',
-      formLogo: '',
     });
   },
 
@@ -167,14 +160,8 @@ Page({
     this.setData({ 'form.name': event.detail.value, formError: '' });
   },
 
-  onBrandInput(event: InputEvent) {
-    const brand = event.detail.value;
-    this.setData({ 'form.brand': brand, formLogo: logoPreview(brand) });
-  },
-
-  onBrandChip(event: TapEvent) {
-    const brand = String(event.currentTarget.dataset.name || '');
-    this.setData({ 'form.brand': brand, formLogo: logoPreview(brand) });
+  onBrandChange(event: InputEvent) {
+    this.setData({ 'form.brand': event.detail.value });
   },
 
   onCategoryTap(event: TapEvent) {
@@ -253,7 +240,3 @@ Page({
     wx.navigateTo({ url: '/pages/gear/gear' });
   },
 });
-
-function logoPreview(brand: string): string {
-  return brandLogoPath({ brand, brandId: findBrand(brand)?.id });
-}

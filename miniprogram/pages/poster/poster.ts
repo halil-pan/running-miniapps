@@ -1,9 +1,21 @@
-import type { PosterMetric } from '../../models/index';
-import { getDayEntry, getGearLibrary, savePosterMetrics } from '../../services/storage';
+import type { PosterLayout, PosterMetric } from '../../models/index';
+import {
+  getDayEntry,
+  getGearLibrary,
+  savePosterLayout,
+  savePosterMetrics,
+} from '../../services/storage';
 import { buildPosterData, type CanvasPosterModel } from '../../services/poster';
 import { POSTER_HEIGHT, POSTER_WIDTH, drawPoster } from '../../services/poster-canvas';
 import { PHOTO_CROP_SCALE, commitDayPhoto, removeDayPhoto } from '../../services/photo-store';
 import { ensurePrivacyAuthorize } from '../../services/privacy';
+import {
+  isPosterBrandMode,
+  isPosterCorner,
+  movePosterBlock,
+  POSTER_BRAND_MODES,
+  POSTER_CORNERS,
+} from '../../services/poster-layout';
 import { todayKey } from '../../utils/date';
 import { classifyChooseFailure } from '../../utils/choose-failure';
 import { classifySaveFailure, isAlbumSaveFailure } from '../../utils/save-failure';
@@ -11,6 +23,8 @@ import type { AlbumSaveFailure, SaveFailure } from '../../utils/save-failure';
 
 interface PosterDataView {
   dateKey: string;
+  corners: typeof POSTER_CORNERS;
+  brandModes: typeof POSTER_BRAND_MODES;
   model: CanvasPosterModel | null;
   photoBusy: boolean;
   photoNotice: string;
@@ -21,12 +35,15 @@ interface PosterDataView {
   previewPath: string;
   previewBusy: boolean;
   previewVersion: number;
+  renderedVersion: number;
   sharing: boolean;
 }
 
 Page({
   data: {
     dateKey: '',
+    corners: POSTER_CORNERS,
+    brandModes: POSTER_BRAND_MODES,
     model: null,
     photoBusy: false,
     photoNotice: '',
@@ -37,6 +54,7 @@ Page({
     previewPath: '',
     previewBusy: false,
     previewVersion: 0,
+    renderedVersion: -1,
     sharing: false,
   } as PosterDataView,
 
@@ -89,6 +107,7 @@ Page({
       }
       this.setData({
         previewPath: filePath,
+        renderedVersion: previewVersion,
         photoNotice: result.photoError
           ? '配图加载失败，当前使用默认夜跑背景。可替换或移除配图。'
           : '',
@@ -120,6 +139,36 @@ Page({
       selected.map((option) => option.key),
     );
     this.refresh();
+  },
+
+  updateLayout(layout: PosterLayout) {
+    if (this.data.exporting || this.data.sharing) return;
+    savePosterLayout(this.data.dateKey, layout);
+    this.refresh();
+  },
+
+  chooseCorner(event: WechatMiniprogram.BaseEvent) {
+    const { block, corner } = event.currentTarget.dataset as Record<string, unknown>;
+    const layout = this.data.model?.layout;
+    if (!layout || !isPosterCorner(corner) || (block !== 'runCorner' && block !== 'gearCorner'))
+      return;
+    if (layout[block] !== corner) this.updateLayout(movePosterBlock(layout, block, corner));
+  },
+
+  chooseBrandMode(event: WechatMiniprogram.BaseEvent) {
+    const { mode } = event.currentTarget.dataset;
+    const layout = this.data.model?.layout;
+    if (layout && isPosterBrandMode(mode) && mode !== layout.brandMode) {
+      this.updateLayout({ ...layout, brandMode: mode });
+    }
+  },
+
+  toggleGearDetail(event: WechatMiniprogram.BaseEvent) {
+    const { field } = event.currentTarget.dataset as Record<string, unknown>;
+    const layout = this.data.model?.layout;
+    if (layout && (field === 'showGearIcon' || field === 'showGearName')) {
+      this.updateLayout({ ...layout, [field]: !layout[field] });
+    }
   },
 
   openGear() {
@@ -414,6 +463,7 @@ Page({
       this.data.sharing ||
       this.data.photoBusy ||
       this.data.previewBusy ||
+      this.data.renderedVersion !== this.data.previewVersion ||
       !this.data.previewPath
     ) {
       return;
@@ -458,8 +508,24 @@ Page({
   },
 
   sharePoster() {
-    const { previewPath, previewBusy, photoBusy, exporting, sharing } = this.data;
-    if (!previewPath || previewBusy || photoBusy || exporting || sharing) return;
+    const {
+      previewPath,
+      previewBusy,
+      photoBusy,
+      exporting,
+      sharing,
+      renderedVersion,
+      previewVersion,
+    } = this.data;
+    if (
+      !previewPath ||
+      previewBusy ||
+      renderedVersion !== previewVersion ||
+      photoBusy ||
+      exporting ||
+      sharing
+    )
+      return;
     if (!wx.canIUse('showShareImageMenu')) {
       this.showShareFallback();
       return;

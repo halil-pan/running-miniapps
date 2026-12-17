@@ -68,14 +68,7 @@
         maxlength="24"
         bindinput="onNameInput"
       />
-      <input
-        class="add-form__input"
-        value="{{newBrand}}"
-        placeholder="品牌，例如 Nike"
-        placeholder-class="input-placeholder"
-        maxlength="20"
-        bindinput="onBrandInput"
-      />
+      <brand-picker value="{{newBrand}}" bindchange="onBrandChange" />
       <view class="add-form__categories">
         <view
           wx:for="{{categories}}"
@@ -105,7 +98,10 @@
         >
           <view class="gear-card__accent" style="background: {{gear.accent}}"></view>
           <view class="gear-card__body">
-            <text class="gear-card__brand">{{gear.brand}}{{gear.archived ? ' · 已归档' : ''}}</text>
+            <view class="gear-card__brand-line">
+              <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
+              <text class="gear-card__brand">{{gear.brand}}{{gear.archived ? ' · 已归档' : ''}}</text>
+            </view>
             <text class="gear-card__name">{{gear.name}}</text>
           </view>
           <view class="gear-card__check">{{gear.selected ? '✓' : '+'}}</view>

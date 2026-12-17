@@ -29,27 +29,7 @@
     />
 
     <text class="form__label">品牌</text>
-    <view class="form__brand">
-      <input
-        class="form__input form__input--brand"
-        value="{{form.brand}}"
-        placeholder="例如 Nike，也支持自由输入"
-        placeholder-class="input-placeholder"
-        maxlength="20"
-        bindinput="onBrandInput"
-      />
-      <image wx:if="{{formLogo}}" class="form__brand-logo" src="{{formLogo}}" mode="aspectFit" />
-      <view wx:else class="form__brand-dot">无 Logo</view>
-    </view>
-    <scroll-view class="form__brands" scroll-x enable-flex>
-      <view
-        wx:for="{{brandChips}}"
-        wx:key="id"
-        class="brand-chip {{form.brand === item.name ? 'brand-chip--on' : ''}}"
-        data-name="{{item.name}}"
-        bindtap="onBrandChip"
-      >{{item.name}}</view>
-    </scroll-view>
+    <brand-picker value="{{form.brand}}" bindchange="onBrandChange" />
 
     <text class="form__label">分类</text>
     <view class="form__categories">
@@ -74,8 +54,7 @@
       <text class="group__count">{{group.count}}</text>
     </view>
     <view class="gear-row" wx:for="{{group.items}}" wx:key="id" wx:for-item="gear">
-      <image wx:if="{{gear.logo}}" class="gear-row__logo" src="{{gear.logo}}" mode="aspectFit" />
-      <view wx:else class="gear-row__fallback" style="border-color: {{gear.accent}}">{{gear.initial}}</view>
+      <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
       <view class="gear-row__body">
         <text class="gear-row__brand">{{gear.brand}}</text>
         <text class="gear-row__name">{{gear.name}}</text>
@@ -98,8 +77,7 @@
     </view>
     <block wx:if="{{showArchived}}">
       <view class="gear-row gear-row--archived" wx:for="{{archivedItems}}" wx:key="id" wx:for-item="gear">
-        <image wx:if="{{gear.logo}}" class="gear-row__logo" src="{{gear.logo}}" mode="aspectFit" />
-        <view wx:else class="gear-row__fallback" style="border-color: {{gear.accent}}">{{gear.initial}}</view>
+        <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
         <view class="gear-row__body">
           <text class="gear-row__brand">{{gear.brand}} · {{gear.categoryLabel}}</text>
           <text class="gear-row__name">{{gear.name}}</text>
