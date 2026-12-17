@@ -239,6 +239,7 @@ const SESSION_FIELDS = [
   { number: 11, type: 'uint16' },
   { number: 16, type: 'uint8' },
   { number: 18, type: 'uint8' },
+  { number: 22, type: 'uint16' },
 ];
 
 const LAP_FIELDS = [
@@ -351,8 +352,9 @@ export function buildActivityFit(options = {}) {
     8: durationSec * 1000,
     9: distanceMeters * 100,
     11: 2860,
-    16: 148,
+    16: options.avgHeartRate ?? 148,
     18: 180,
+    22: options.totalAscentMeters,
   });
 
   writer.definition(4, 19, LAP_FIELDS);

@@ -23,6 +23,7 @@ export interface FitImportSummary {
   /** 本地墙钟时间 HH:mm */
   startedAt: string | null;
   avgHeartRate: number | null;
+  totalAscentMeters: number | null;
   avgCadence: number | null;
   calories: number | null;
   /** 原始经纬度，只在内存里用来抽稀，不落盘 */
@@ -40,6 +41,7 @@ export interface FitSummaryMessage {
   totalDistanceMeters?: number;
   totalCalories?: number;
   avgHeartRate?: number;
+  totalAscentMeters?: number;
   avgCadence?: number;
 }
 
@@ -101,6 +103,20 @@ function pickPositive(...values: Array<number | null | undefined>): number | nul
 export interface SummarizeOptions {
   /** 文件没有本地时区时的偏移（秒）；省略则用设备在运动日期的时区，包含夏令时 */
   deviceOffsetSec?: number;
+}
+
+function hasAscent(value: number | undefined): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+function summarizeAscent(fit: FitSummaryInput): number | null {
+  const sessionAscent = fit.sessions[0]?.totalAscentMeters;
+  if (hasAscent(sessionAscent)) return sessionAscent;
+  // 只累加数据完整且属于同一次活动的圈，避免把部分爬升当成总值。
+  if (fit.sessions.length > 1 || !fit.laps.length) return null;
+  const ascents = fit.laps.map((lap) => lap.totalAscentMeters);
+  if (!ascents.every(hasAscent)) return null;
+  return ascents.reduce((sum, value) => sum + value, 0);
 }
 
 export function summarizeFit(
@@ -196,6 +212,7 @@ export function summarizeFit(
       session?.avgHeartRate,
       average(records.map((record) => record.heartRate ?? 0)),
     ),
+    totalAscentMeters: summarizeAscent(fit),
     avgCadence: pickPositive(
       session?.avgCadence,
       average(records.map((record) => record.cadence ?? 0)),

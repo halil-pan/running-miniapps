@@ -71,9 +71,9 @@
         </view>
         <view wx:elif="{{activePanel === 'data'}}" id="poster-panel-data" class="poster-panel">
           <view class="poster-choices">
-            <button wx:for="{{model.options}}" wx:key="key" class="btn btn--small poster-option poster-choice {{!item.value ? 'poster-choice--unavailable' : (item.selected ? 'poster-option--selected' : '')}}" data-key="{{item.key}}" bindtap="toggleMetric" aria-pressed="{{!!(item.selected && item.value)}}" aria-label="{{item.label}}{{item.value ? '' : '：未填写'}}" disabled="{{!item.value || exporting || sharing || photoBusy}}"><text>{{item.label}}</text><text wx:if="{{!item.value}}" class="poster-choice__hint">未填写</text><template wx:else is="selection-mark" data="{{selected: item.selected}}" /></button>
+            <button wx:for="{{model.options}}" wx:key="key" class="btn btn--small poster-option poster-choice {{!item.value ? 'poster-choice--unavailable' : (item.selected ? 'poster-option--selected' : '')}}" data-key="{{item.key}}" bindtap="toggleMetric" aria-pressed="{{!!(item.selected && item.value)}}" aria-label="{{item.label}}{{item.value ? '' : '：' + item.missingLabel}}" disabled="{{!item.value || exporting || sharing || photoBusy}}"><text>{{item.label}}</text><text wx:if="{{!item.value}}" class="poster-choice__hint">{{item.missingLabel}}</text><template wx:else is="selection-mark" data="{{selected: item.selected}}" /></button>
           </view>
-          <text class="muted" wx:if="{{!model.options[2].value || !model.options[3].value}}">可在「编辑记录」里补填体感或气温。</text>
+          <text class="muted" wx:if="{{model.missingManualMetrics}}">可在「编辑记录」里补填体感或气温。</text>
         </view>
         <view wx:else id="poster-panel-gear" class="poster-panel">
           <view class="between">

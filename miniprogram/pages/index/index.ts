@@ -2,6 +2,8 @@ import { clearDemoData, getDayEntry, listDayDates } from '../../services/storage
 import { formatDateCn, todayKey } from '../../utils/date';
 import { calculatePace, formatDistance, formatDurationClock, formatPace } from '../../utils/format';
 
+import { showFitGuide } from '../../utils/fit-guide';
+
 Page({
   data: {
     dateKey: '',
@@ -44,6 +46,8 @@ Page({
     const date = this.data.dates[Number(event.detail.value)];
     if (date) this.loadDay(date);
   },
+
+  openFitGuide: showFitGuide,
 
   importFit() {
     wx.navigateTo({

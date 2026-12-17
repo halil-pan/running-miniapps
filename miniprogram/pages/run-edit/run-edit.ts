@@ -6,6 +6,7 @@ import {
   summarizeFit,
   type FitImportSummary,
 } from '../../services/fit-import';
+import { showFitGuide } from '../../utils/fit-guide';
 import { FitError, parseFit } from '../../services/fit-reader';
 import { buildTrackShape } from '../../services/track';
 import { formatDateCn, todayKey, weekdayCn } from '../../utils/date';
@@ -98,6 +99,14 @@ function fitCells(summary: FitResult): FitCell[] {
       value: summary.durationSec === null ? '—' : formatDurationClock(summary.durationSec),
     },
     { label: '配速', value: formatPace(summary.paceSecPerKm ?? 0) },
+    {
+      label: '平均心率',
+      value: summary.avgHeartRate === null ? '未记录' : `${summary.avgHeartRate} bpm`,
+    },
+    {
+      label: '累计爬升',
+      value: summary.totalAscentMeters === null ? '未记录' : `${summary.totalAscentMeters} m`,
+    },
     {
       label: '轨迹',
       value: summary.track ? `${summary.track.points.length} 点` : '无',
@@ -229,6 +238,8 @@ Page({
     }
   },
 
+  openFitGuide: showFitGuide,
+
   toggleFit() {
     if (this.data.fitBusy) return;
     this.setData({ showFit: !this.data.showFit });
@@ -328,7 +339,7 @@ Page({
             reject(new Error('FIT_CANCEL'));
             return;
           }
-          reject(new Error('打开文件选择器失败，请重试。'));
+          reject(new Error('无法打开微信文件选择器，请重试或查看「FIT 从哪来？」。'));
         },
       });
     });
@@ -371,6 +382,9 @@ Page({
     const metrics: RunMetrics = {};
     if (summary.avgHeartRate !== null) {
       metrics.avgHeartRate = summary.avgHeartRate;
+    }
+    if (typeof summary.totalAscentMeters === 'number') {
+      metrics.totalAscentMeters = summary.totalAscentMeters;
     }
     if (summary.avgCadence !== null) {
       metrics.cadence = summary.avgCadence;

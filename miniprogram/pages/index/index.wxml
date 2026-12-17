@@ -27,6 +27,7 @@
       <button wx:if="{{!hasRun}}" class="btn btn--ghost home-actions__locker" bindtap="openGearManage">装备库</button>
     </view>
   </view>
+  <button class="btn btn--ghost fit-guide-link" bindtap="openFitGuide"><text class="fit-guide-icon" aria-hidden="true">?</text><text>FIT 从哪来？</text></button>
   <view wx:if="{{hasRun}}" class="home-links">
     <button class="btn btn--ghost btn--small btn--with-icon" bindtap="openGearManage"><text>装备库</text><ui-icon name="chevron-right" size="16" /></button>
     <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small" bindtap="clearDemo">清空示例</button>

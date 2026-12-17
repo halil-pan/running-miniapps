@@ -288,3 +288,26 @@ test('15000 点合成马拉松轨迹：抽稀到百余点量级', () => {
   // 闭环轨迹的宽高比应接近 1，不能被拉伸成一条线
   assert.ok(shape.aspect > 0.5 && shape.aspect < 2);
 });
+
+test('累计爬升按 Garmin FIT Profile 读取，并保留真实 0 米', () => {
+  function fixture(sessionAscent, lapAscents, sessions = 1) {
+    const writer = new FitWriter();
+    writer.definition(0, 18, [
+      { number: 16, type: 'uint8' },
+      { number: 22, type: 'uint16' },
+    ]);
+    writer.definition(1, 19, [{ number: 21, type: 'uint16' }], { littleEndian: false });
+    for (let i = 0; i < sessions; i++) writer.data(0, { 16: 152, 22: sessionAscent });
+    lapAscents.forEach((ascent) => writer.data(1, { 21: ascent }));
+    return parseFit(writer.build());
+  }
+  const fit = fixture(187, [35, 49]);
+  assert.equal(fit.sessions[0].totalAscentMeters, 187);
+  assert.equal(fit.laps[0].totalAscentMeters, 35);
+  assert.equal(summarizeFit(fit).totalAscentMeters, 187, '整场数据优先');
+  assert.equal(summarizeFit(fit).avgHeartRate, 152);
+  assert.equal(summarizeFit(fixture(0, [35])).totalAscentMeters, 0);
+  assert.equal(summarizeFit(fixture(undefined, [35, 49, 0])).totalAscentMeters, 84);
+  assert.equal(summarizeFit(fixture(undefined, [undefined, 35])).totalAscentMeters, null);
+  assert.equal(summarizeFit(fixture(undefined, [35, 49], 2)).totalAscentMeters, null);
+});

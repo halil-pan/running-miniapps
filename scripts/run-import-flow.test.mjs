@@ -96,6 +96,7 @@ function importResult(dateKey) {
     durationSec: 1243,
     startedAt: '21:18',
     avgHeartRate: 133,
+    totalAscentMeters: 0,
     avgCadence: 84,
     calories: 229,
     track: {
@@ -131,6 +132,8 @@ test('FIT 日期贯穿实际页面与 Storage：写入、手动保存及装备�
   const run = storage.get('rotd:v1:day:2026-12-09').run;
   assert.equal(run.date, '2026-12-09');
   assert.equal(run.track.points.length, 2);
+  assert.equal(run.metrics.avgHeartRate, 133);
+  assert.equal(run.metrics.totalAscentMeters, 0);
   assert.equal(storage.get('rotd:v1:day:2026-12-16'), source);
   assert.deepEqual(storage.get('rotd:v1:day:2026-12-09').gearIds, ['target']);
   page.save();
@@ -453,4 +456,44 @@ test('手动清除旧示例不会删除真实跑步和用户装备', () => {
     Array.from(storage.getGearLibrary(), (item) => item.id),
     ['own'],
   );
+});
+
+test('分享图可单独选择 FIT 心率和爬升；旧记录缺少字段时不伪造数据', () => {
+  const { load } = runtime();
+  const { buildPosterData } = load('miniprogram/services/poster.ts');
+  const run = { date: '2026-12-17', distanceKm: 5, durationSec: 1575 };
+  const entry = { run, gearIds: [], posterMetrics: ['heartRate', 'ascent'] };
+  const noFit = buildPosterData(entry, []);
+  assert.equal(noFit.metrics.length, 0);
+  assert.equal(noFit.options.find(({ key }) => key === 'ascent').missingLabel, '无数据');
+  run.metrics = { avgHeartRate: 152 };
+  assert.deepEqual(
+    Array.from(buildPosterData(entry, []).metrics, ({ key }) => key),
+    ['heartRate'],
+  );
+  run.metrics.totalAscentMeters = 0;
+  assert.deepEqual(
+    Array.from(buildPosterData(entry, []).metrics, ({ value }) => value),
+    ['152', '0'],
+  );
+  assert.deepEqual(
+    Array.from(
+      buildPosterData({ ...entry, posterMetrics: undefined }, []).metrics,
+      ({ key }) => key,
+    ),
+    ['time', 'pace'],
+  );
+});
+
+test('首页与 FIT 导入区的帮助入口提供导出、转发、选择的步骤', () => {
+  const { page, modals, open } = runtime();
+  page.openFitGuide();
+  open('index').openFitGuide();
+  assert.equal(modals.length, 2);
+  for (const modal of modals) {
+    assert.equal(modal.title, 'FIT 从哪来？');
+    assert.match(modal.content, /运动 App.*导出.*FIT/);
+    assert.match(modal.content, /文件传输助手/);
+    assert.match(modal.content, /回到小程序/);
+  }
 });

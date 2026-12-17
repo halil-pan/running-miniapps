@@ -47,9 +47,10 @@ export interface TrackShape {
   sourceCount: number;
 }
 
-/** FIT 导入的可选指标：海报不展示，只存字段 */
+/** FIT 导入的可选指标；心率与爬升可加入分享图。 */
 export interface RunMetrics {
   avgHeartRate?: number;
+  totalAscentMeters?: number;
   cadence?: number;
   calories?: number;
 }
@@ -66,7 +67,7 @@ export interface RunRecord {
   isDemo?: boolean;
   /** 真实轨迹（FIT 导入） */
   track?: TrackShape;
-  /** FIT 导入附带的心率/步频/卡路里 */
+  /** FIT 导入附带的心率、爬升、步频和卡路里。 */
   metrics?: RunMetrics;
 }
 
@@ -79,7 +80,7 @@ export interface PhotoMeta {
   addedAt: string;
 }
 
-export type PosterMetric = 'time' | 'pace' | 'feeling' | 'temperature';
+export type PosterMetric = 'time' | 'pace' | 'feeling' | 'temperature' | 'heartRate' | 'ascent';
 
 export type PosterCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type PosterBrandMode = 'logo' | 'name' | 'hidden';

@@ -44,6 +44,8 @@ export interface FitSessionMessage {
   totalDistanceMeters?: number;
   totalCalories?: number;
   avgHeartRate?: number;
+  /** 累计正爬升（米），与净海拔变化不同。 */
+  totalAscentMeters?: number;
   avgCadence?: number;
   sport?: number;
 }
@@ -55,6 +57,8 @@ export interface FitLapMessage {
   totalTimerTimeSec?: number;
   totalDistanceMeters?: number;
   avgHeartRate?: number;
+  /** 累计正爬升（米），与净海拔变化不同。 */
+  totalAscentMeters?: number;
   avgCadence?: number;
 }
 
@@ -326,6 +330,9 @@ function assignField(
         case 18:
           session.avgCadence = value;
           break;
+        case 22:
+          session.totalAscentMeters = value;
+          break;
         default:
           break;
       }
@@ -354,6 +361,9 @@ function assignField(
           break;
         case 17:
           lap.avgCadence = value;
+          break;
+        case 21:
+          lap.totalAscentMeters = value;
           break;
         default:
           break;
