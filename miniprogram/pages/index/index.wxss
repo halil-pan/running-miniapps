@@ -68,7 +68,7 @@
 .route { margin:0 0 14px; padding:12px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); }
 .route-caption { display:block; margin-bottom:7px; }
 .route-axis { position:relative; display:flex; gap:4px; }
-.route-axis::before { content:""; position:absolute; top:22px; left:0; right:0; height:1px; background:var(--axis); opacity:.75; }
+.route-axis::before { content:""; position:absolute; inset:22px 0 auto; height:1px; background:var(--axis); }
 .route-point { position:relative; flex:1; min-width:0; text-align:center; font-size:12px; }
 .route-start { text-align:left; }
 .route-finish,.segment-pace,.elapsed,.finish { text-align:right; }
@@ -90,7 +90,7 @@
 .split-entry .chevron::before,.home-links .chevron::before { transform:rotate(-45deg); }
 
 .result-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin:0 0 12px; }
-.result-action { width:100%; padding:3px; background:transparent; border-color:transparent; font-size:12px; flex-wrap:wrap; }
+.result-action { width:100%; padding:3px; background:none; border:0; font-size:12px; flex-wrap:wrap; }
 .locale-en .result-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .album-recovery { grid-column:1/-1; display:flex; align-items:center; color:var(--error-ink); }
 #album-settings { margin-left:auto; }

@@ -795,7 +795,7 @@ Page({
       startInputError: false,
       advancedSummary,
       deltaText: state.deltaValue.map(value => String(value).padStart(2, '0')).join(':'),
-      strategyError: result.strategyError || '',
+      strategyError: result.strategyError ? `${state.m.halfTimeGap} ≤ ${formatPace(splitDeltaLimit(targetSeconds))}` : '',
       ...(result.strategyError && { advancedOpen: true }),
       error: result.error,
       errorField: errorEntry(state, result, distanceError),

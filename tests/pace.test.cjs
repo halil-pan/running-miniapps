@@ -1079,6 +1079,7 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
   assert.equal(page.data.staleResult, true);
   // The gap, not the target, is the entry that cannot be honoured any more.
   assert.equal(page.data.errorField, 'delta');
+  assert.equal(page.data.strategyError, '前后半程用时差 ≤ 03:00');
   assert.equal(page.data.finishDuration, '04:00:00');
   assert.equal(page.data.paceText, '05:41');
   assert.equal(page.data.finishArrival, '11:00:00');
