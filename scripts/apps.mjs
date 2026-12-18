@@ -7,7 +7,7 @@ export const slugPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 export const designDeps = ['@running/design-tokens', '@running/design-token-generator']
 export const nativeTasks = ['build', 'check', 'lint', 'typecheck', 'test', 'check:package']
 export const designTasks = ['generate', 'dev', 'check:generated']
-export const validationHint = '修复后运行 pnpm check。'
+export const validationHint = '修复后运行 pnpm check:repo。'
 
 export function fail(path, reason, fix) {
   throw new Error(path + '：' + reason + '。修复：' + fix + '。' + validationHint)

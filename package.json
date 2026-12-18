@@ -18,7 +18,8 @@
     "check:pace": "node scripts/workspace.mjs check marathon-pace",
     "help": "node scripts/repo.mjs help",
     "apps": "node scripts/repo.mjs apps",
-    "doctor": "node scripts/repo.mjs doctor"
+    "doctor": "node scripts/repo.mjs doctor",
+    "check:repo": "node scripts/check-repo-cli.mjs"
   },
   "devDependencies": {
     "turbo": "2.8.19"

@@ -102,7 +102,8 @@
         ],
         "reads": [
           "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
-          "packages/design-tokens/tokens.json、生成器源码"
+          "packages/design-tokens/tokens.json、生成器源码",
+          "先运行 check:repo，再只读检查生成物，之后才执行 lint/typecheck/test/包体"
         ],
         "writes": [
           "Turbo 本地缓存及日志（不修改源码）"
@@ -264,6 +265,22 @@
         "writes": [],
         "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
         "verify": "比较 --json 输出与实际状态；检查退出码。"
+      },
+      "check:repo": {
+        "script": "node scripts/check-repo-cli.mjs",
+        "summary": "只读核对应用声明、pnpm 实际发现、独立工程及命令合同",
+        "cwd": ".",
+        "usage": "pnpm check:repo",
+        "prerequisites": [
+          "锁定 Node 与 pnpm"
+        ],
+        "args": [],
+        "reads": [
+          "工作区配置、应用清单、微信公开模板和命令目录"
+        ],
+        "writes": [],
+        "recovery": "按路径修复后重跑；不要绕过工作区约束。",
+        "verify": "普通仓库通过，未注册目录、缺脚本和命令漂移必须失败。"
       }
     },
     "apps/marathon-pace/package.json": {
@@ -836,6 +853,12 @@
       "commandRef": {
         "package": "package.json",
         "script": "help"
+      }
+    },
+    "scripts/check-repo-cli.mjs": {
+      "commandRef": {
+        "package": "package.json",
+        "script": "check:repo"
       }
     }
   }

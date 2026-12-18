@@ -1,3 +1,4 @@
+import { validateRepo } from './check-repo.mjs'
 import { spawnSync } from 'node:child_process'
 import { discoverApps, fail, selectMiniapps } from './apps.mjs'
 
@@ -7,7 +8,7 @@ const designOnly = new Set(['dev', 'generate', 'check:generated'])
 function main() {
   const [action, filter, ...extra] = process.argv.slice(2)
   if (!actions.has(action) || extra.length) throw new Error('用法：node scripts/workspace.mjs <' + [...actions].join('|') + '> [应用目录名]')
-  const apps = selectMiniapps(discoverApps(), filter)
+  const apps = selectMiniapps(action === 'check' ? validateRepo().apps : discoverApps(), filter)
   const tokenApps = apps.filter((app) => app.designThemes.length)
   function run(tasks, selected = apps) {
     if (!selected.length) return
