@@ -9,6 +9,7 @@
 | 开发马拉松配速计算器 | [配速规则](../apps/marathon-pace/AGENTS.md)、[产品文档](../apps/marathon-pace/docs/README.md) |
 | 确认产品共识和适用范围 | [产品原则](product-principles.md) |
 | 改界面或设计变量 | [设计规范和生成边界](design-system.md)，再读受影响的应用规则 |
+| 改共享规范、同步设计变量 | [规范来源](standards.md)、[update-standards](../.agents/skills/update-standards/SKILL.md)、[sync-design-tokens](../.agents/skills/sync-design-tokens/SKILL.md) |
 | 新增应用 | [new-app](../.agents/skills/new-app/SKILL.md)、[应用接入清单](new-app.md) |
 | 查命令和最小验收 | [命令参考](commands.md)、[验证范围](verification.md) |
 | 确认验证、发布或回滚的边界 | [各应用独立发布和回滚](release.md) |
