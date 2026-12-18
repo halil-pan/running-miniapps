@@ -5,13 +5,13 @@
     <ui-icon name="{{open ? 'chevron-up' : 'chevron-down'}}" size="16" />
   </button>
   <view wx:if="{{open}}" class="picker__panel">
-    <input class="picker__search" value="{{query}}" placeholder="搜索中文或英文品牌" placeholder-class="picker__placeholder" maxlength="36" confirm-type="search" bindinput="onQuery" />
+    <input class="picker__search" value="{{query}}" placeholder="搜索中文或英文品牌" placeholder-class="picker__placeholder" maxlength="36" cursor-spacing="80" aria-label="搜索品牌" confirm-type="search" bindinput="onQuery" />
     <view class="picker__heading">
       <text>{{query ? '搜索结果' : (all ? '全部品牌' : '常用品牌')}}</text>
       <button wx:if="{{!all && !query}}" class="picker__link picker__all" bindtap="showAll"><text>全部 {{brandCount}} 个</text><ui-icon name="chevron-down" size="16" /></button>
     </view>
     <scroll-view wx:if="{{options.length}}" class="picker__list" scroll-y style="height: {{options.length < 4 ? options.length * 44 : 176}}px" scroll-top="{{scrollTop}}" enhanced show-scrollbar="{{false}}">
-      <button wx:for="{{options}}" wx:key="id" class="picker__option" data-name="{{item.name}}" bindtap="pick" aria-label="{{item.name + (activeId === item.id ? '，已选' : '')}}">
+      <button wx:for="{{options}}" wx:key="id" class="picker__option {{activeId === item.id ? 'picker__option--selected' : ''}}" aria-pressed="{{activeId === item.id}}" data-name="{{item.name}}" bindtap="pick" aria-label="{{item.name + (activeId === item.id ? '，已选' : '')}}">
         <brand-mark src="{{item.logo}}" initial="{{item.initial}}" />
         <text class="picker__name">{{item.name}}</text>
         <text wx:if="{{item.alias}}" class="picker__alias">{{item.alias}}</text>

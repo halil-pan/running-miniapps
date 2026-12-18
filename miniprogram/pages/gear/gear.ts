@@ -13,6 +13,7 @@ import {
   getPosterGearIds,
   MAX_POSTER_GEAR,
 } from '../../services/storage';
+import { calculatePace, formatDistance, formatDurationClock, formatPace } from '../../utils/format';
 import { todayKey } from '../../utils/date';
 
 type InputEvent = WechatMiniprogram.CustomEvent<{ value: string }>;
@@ -38,6 +39,7 @@ interface CategoryOption {
 
 interface GearData {
   dateKey: string;
+  runSummary: { distance: string; duration: string; pace: string } | null;
   selected: GearView[];
   groups: GearGroup[];
   selectedCount: number;
@@ -71,6 +73,7 @@ function toView(item: GearItem, selectedIds: string[]): GearView {
 Page({
   data: {
     dateKey: '',
+    runSummary: null,
     selected: [],
     groups: [],
     selectedCount: 0,
@@ -127,6 +130,7 @@ Page({
 
   refresh() {
     const entry = getDayEntry(this.data.dateKey);
+    const run = entry.run;
     // 全库用于解析已选（含已归档），分组只用未归档的
     const library = getGearLibrary();
     const active = library.filter(
@@ -152,6 +156,13 @@ Page({
     this.setData({
       selected,
       groups,
+      runSummary: run
+        ? {
+            distance: formatDistance(run.distanceKm),
+            duration: formatDurationClock(run.durationSec),
+            pace: formatPace(calculatePace(run.distanceKm, run.durationSec)),
+          }
+        : null,
       selectedCount: selected.length,
       savedCount: getPosterGearIds(entry).length,
     });

@@ -27,7 +27,7 @@
   flex-direction: column;
   min-height: 0;
   box-sizing: border-box;
-  padding: 16rpx 28rpx calc(14rpx + env(safe-area-inset-bottom));
+  padding: 8px var(--gutter, 20px) calc(10px + env(safe-area-inset-bottom));
   gap: 12rpx;
   overflow: hidden;
 }
@@ -42,7 +42,7 @@
 }
 
 .poster-steps__current {
-  color: var(--ink);
+  color: var(--sun);
 }
 
 .poster-head {
@@ -77,8 +77,8 @@
   flex: 1;
   min-height: 70px;
   overflow: hidden;
-  border-radius: 20rpx;
-  background: #101d30;
+  border-radius: 12px;
+  background: transparent;
 }
 
 .poster-image {
@@ -132,16 +132,17 @@
 
 .poster-panel-scroll {
   box-sizing: border-box;
-  height: 27vh;
+  height: min(25vh, 197px);
   min-height: 92px;
   max-height: 205px;
-  border: 1rpx solid var(--line);
-  border-radius: 20rpx;
-  background: var(--surface);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
 }
 
 .poster-panel {
-  padding: 13rpx;
+  padding: 9px 0;
 }
 
 .layout-label {
@@ -182,30 +183,30 @@
 
 .poster-page .poster-panel .poster-choice--unavailable[disabled] {
   opacity: 1;
-  color: #aebcd0;
-  background: #17273c;
-  border: 1px dashed #435773;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--line);
 }
 
 .poster-choice__hint {
   font-size: 11px;
-  color: #94a9c2;
+  color: var(--muted);
 }
 
 .poster-page .photo-action {
   min-height: 68px;
   flex-direction: column;
   color: var(--ink);
-  background: #20334c;
-  border: 1px solid #465b76;
+  background: var(--surface);
+  border: 1px solid var(--control-line);
   padding-inline: 4px;
   font-size: 13px;
 }
 
 .poster-page .photo-action--remove {
-  color: #efb9b4;
+  color: var(--danger);
   background: transparent;
-  border-color: #46566e;
+  border-color: var(--control-line);
 }
 
 .poster-panel .muted {
@@ -230,8 +231,8 @@
   width: 44px;
   margin: 0 0 0 auto;
   padding-inline: 0;
-  background: #20334c;
-  border: 1px solid #465b76;
+  background: var(--surface);
+  border: 1px solid var(--control-line);
 }
 
 .poster-retry {
@@ -283,8 +284,8 @@ button.poster-retry__action::after {
 
 .poster-option--selected {
   color: var(--ink);
-  border-color: #adbdcf;
-  background: rgba(239, 245, 253, 0.12);
+  border-color: var(--sun);
+  background: var(--sun-subtle);
   font-weight: 600;
 }
 
@@ -308,7 +309,9 @@ button.poster-retry__action::after {
 .poster-actions {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 8px;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
 }
 
 .poster-page .btn {
@@ -378,7 +381,7 @@ button.poster-retry__action::after {
 
 .poster-actions .btn--primary.poster-action--busy[disabled] {
   background: var(--sun);
-  color: var(--paper);
+  color: var(--on-sun);
   border-color: var(--sun);
 }
 
@@ -390,4 +393,76 @@ button.poster-retry__action::after {
 .poster-empty {
   display: grid;
   gap: 16rpx;
+}
+
+.poster-page .panel-tabs {
+  gap: 3px;
+}
+
+.poster-page button.poster-tab {
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 2px;
+  gap: 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--secondary);
+  background: transparent;
+}
+
+.poster-page button.poster-tab.poster-option--selected {
+  border-bottom-color: var(--sun);
+  color: var(--sun);
+}
+
+.poster-page button.attribution-toggle {
+  justify-content: flex-end;
+  width: 50px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+}
+
+.attribution-track {
+  display: flex;
+  align-items: center;
+  width: 41px;
+  height: 23px;
+  padding: 3px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface-raised);
+}
+
+.attribution-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+
+.attribution-toggle--on .attribution-track {
+  justify-content: flex-end;
+  background: var(--sun);
+  border-color: var(--sun);
+}
+
+.attribution-toggle--on .attribution-thumb {
+  background: var(--on-sun);
+}
+
+.poster-actions button.btn {
+  min-height: 52px;
+  font-size: 16px;
+}
+
+@media (max-width: 335px) {
+  .poster-page button.poster-tab {
+    font-size: 12px;
+  }
+
+  .poster-panel .poster-choices .btn {
+    font-size: 12px;
+  }
 }

@@ -10,7 +10,7 @@
 .gear-sheet__shade {
   position: absolute;
   inset: 0;
-  background: rgba(3, 10, 20, 0.74);
+  background: rgba(0, 0, 0, 0.62);
 }
 
 .gear-sheet__dialog {
@@ -19,19 +19,19 @@
   flex-direction: column;
   width: 100%;
   max-width: 600px;
-  height: 66vh;
-  max-height: 490px;
+  height: 76vh;
+  max-height: 560px;
   box-sizing: border-box;
   border: 1px solid var(--line);
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
+  border-radius: 22px 22px 0 0;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--surface-raised);
 }
 
 .gear-sheet__header,
 .gear-sheet__footer {
-  padding-inline: 16px;
+  padding-inline: var(--gutter, 20px);
 }
 
 .gear-sheet__header {
@@ -39,12 +39,12 @@
   align-items: center;
   justify-content: space-between;
   flex: none;
-  min-height: 60px;
+  min-height: 48px;
   border-bottom: 1px solid var(--line);
 }
 
 .gear-sheet__title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -71,7 +71,7 @@
 }
 
 button.gear-sheet__submit {
-  min-height: 44px;
+  min-height: 52px;
 }
 
 .gear-sheet__error {
@@ -79,4 +79,17 @@ button.gear-sheet__submit {
   padding-bottom: 8px;
   font-size: 13px;
   color: var(--danger);
+}
+
+.gear-sheet__dialog--compact {
+  height: min(78vh, 372px);
+}
+
+.gear-sheet__handle {
+  flex: none;
+  width: 32px;
+  height: 3px;
+  margin: 8px auto 0;
+  border-radius: 999px;
+  background: var(--control-line);
 }

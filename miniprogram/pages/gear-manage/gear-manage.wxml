@@ -1,12 +1,12 @@
 <page-meta page-style="{{showForm ? 'overflow: hidden;' : ''}}" />
 <rotd-nav title="装备管理" />
 <view class="page page--with-nav manage" aria-hidden="{{showForm}}">
-  <view class="between manage__bar">
+  <view class="manage__bar">
     <text class="manage__total">
       {{total}} 件在用<text wx:if="{{archivedCount}}" class="manage__total-sub"> · {{archivedCount}} 件已归档</text>
     </text>
-    <button wx:if="{{total}}" class="manage__action" bindtap="openAdd">
-      <ui-icon name="plus" size="16" /><text>新增装备</text>
+    <button wx:if="{{total}}" class="btn btn--primary btn--with-icon manage__action" bindtap="openAdd">
+      <ui-icon name="plus" size="20" tone="dark" /><text>新增装备</text>
     </button>
   </view>
 
@@ -32,11 +32,11 @@
   <view wx:if="{{!total}}" class="manage__empty">
     <text class="manage__empty-title">{{archivedCount ? '暂无在用装备' : '你的装备库还是空的'}}</text>
     <text class="manage__empty-hint">把常穿的跑鞋、常用的手表加进来，下次做分享卡就能直接选。</text>
-    <button class="btn btn--primary manage__empty-add" bindtap="openAdd"><ui-icon name="plus" size="20" /><text>新增装备</text></button>
+    <button class="btn btn--primary manage__empty-add" bindtap="openAdd"><ui-icon name="plus" size="20" tone="dark" /><text>新增装备</text></button>
   </view>
 
   <view wx:if="{{archivedCount}}" class="archived">
-    <button class="archived__head" bindtap="toggleArchived" aria-label="{{(showArchived ? '收起已归档装备，' : '展开已归档装备，') + archivedCount + ' 件'}}">
+    <button class="archived__head" bindtap="toggleArchived" aria-expanded="{{showArchived}}" aria-label="{{(showArchived ? '收起已归档装备，' : '展开已归档装备，') + archivedCount + ' 件'}}">
       <text class="archived__title">已归档（{{archivedCount}}）</text>
       <ui-icon name="{{showArchived ? 'chevron-up' : 'chevron-down'}}" size="16" />
     </button>
@@ -68,6 +68,8 @@
       value="{{form.name}}"
       placeholder="例如 Vaporfly 3"
       placeholder-class="input-placeholder"
+      aria-label="装备型号"
+      cursor-spacing="80"
       maxlength="24"
       bindinput="onNameInput"
     />
@@ -77,13 +79,14 @@
 
     <text class="form__label">分类</text>
     <view class="form__categories">
-      <view
+      <button
         wx:for="{{categories}}"
         wx:key="value"
         class="category-chip {{form.category === item.value ? 'category-chip--active' : ''}}"
         data-value="{{item.value}}"
         bindtap="onCategoryTap"
-      ><text wx:if="{{form.category === item.value}}">✓ </text>{{item.label}}</view>
+        aria-pressed="{{form.category === item.value}}"
+      ><text wx:if="{{form.category === item.value}}">✓ </text>{{item.label}}</button>
     </view>
 
   </view>

@@ -1,0 +1,5 @@
+<view wx:if="{{drawing}}" class="track-visual" aria-role="img" aria-label="跑步路线示意，保持原有形状比例">
+  <view wx:for="{{drawing.segments}}" wx:key="id" class="track-visual__segment" style="left: {{item.left}}%; top: {{item.top}}%; width: {{item.width}}%; transform: rotate({{item.angle}}deg);" />
+  <view class="track-visual__start" style="left: {{drawing.start.left}}%; top: {{drawing.start.top}}%;" />
+  <view class="track-visual__end" style="left: {{drawing.end.left}}%; top: {{drawing.end.top}}%;" />
+</view>

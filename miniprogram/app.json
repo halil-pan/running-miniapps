@@ -7,10 +7,10 @@
     "pages/poster/poster"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#0D192B",
+    "navigationBarBackgroundColor": "#04111B",
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "ROTD",
-    "backgroundColor": "#0D192B",
+    "backgroundColor": "#04111B",
     "backgroundTextStyle": "light"
   },
   "style": "v2",

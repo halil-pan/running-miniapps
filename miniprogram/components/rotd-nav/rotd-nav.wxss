@@ -7,7 +7,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  background: var(--paper, #0d192b);
+  background: var(--paper, #04111b);
 }
 
 .nav-title {
@@ -16,8 +16,8 @@
   display: block;
   overflow: hidden;
   color: #fff;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;

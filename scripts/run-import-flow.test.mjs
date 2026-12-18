@@ -485,15 +485,56 @@ test('分享图可单独选择 FIT 心率和爬升；旧记录缺少字段时不
   );
 });
 
-test('首页与 FIT 导入区的帮助入口提供导出、转发、选择的步骤', () => {
-  const { page, modals, open } = runtime();
+test('首页 FIT 帮助可关闭或直接导入，编辑页仍提供原生说明', () => {
+  const { page, modals, open, nav, writes } = runtime();
+  const home = open('index');
+  home.onShow();
+  home.openFitGuide();
+  assert.equal(home.data.showFitGuide, true);
+  home.closeFitGuide();
+  assert.equal(home.data.showFitGuide, false);
+  assert.equal(writes.length, 0);
+  home.openFitGuide();
+  home.importFit();
+  assert.equal(home.data.showFitGuide, false);
+  assert.match(nav[0], /mode=import&flow=create/);
+  assert.equal(writes.length, 0);
+
   page.openFitGuide();
-  open('index').openFitGuide();
-  assert.equal(modals.length, 2);
-  for (const modal of modals) {
-    assert.equal(modal.title, 'FIT 从哪来？');
-    assert.match(modal.content, /运动 App.*导出.*FIT/);
-    assert.match(modal.content, /文件传输助手/);
-    assert.match(modal.content, /回到小程序/);
-  }
+  assert.equal(modals.length, 1);
+  assert.match(modals[0].content, /运动 App.*导出.*FIT/);
+  assert.match(modals[0].content, /文件传输助手/);
+
+  const markup = fs.readFileSync('miniprogram/pages/index/index.wxml', 'utf8');
+  assert.match(markup, /运动 App.*导出为 FIT/);
+  assert.match(markup, /文件传输助手/);
+  assert.match(markup, /仅在本机解析/);
+});
+
+test('首页轨迹只用已保存的归一化数据；显示几何保持比例', () => {
+  const { load, open, storage } = runtime();
+  const { trackVisualGeometry } = load('miniprogram/utils/track-visual.ts');
+  const home = open('index');
+  const date = '2026-12-16';
+  const key = 'rotd:v1:day:' + date;
+  const run = { date, distanceKm: 4.2, durationSec: 1243 };
+  storage.set(key, { run });
+  home.loadDay(date);
+  assert.equal(home.data.route, null);
+  storage.set(key, { run: { ...run, track: importResult(null).track } });
+  home.loadDay(date);
+  const geo = trackVisualGeometry(home.data.route);
+  assert.ok(geo);
+  const projectionRatio = ((geo.end.left - geo.start.left) * 2) / (geo.end.top - geo.start.top);
+  assert.ok(Math.abs(projectionRatio - 1) < 1e-8);
+  assert.equal(trackVisualGeometry(null), null);
+  assert.equal(
+    trackVisualGeometry({
+      points: [
+        { x: 0, y: 0 },
+        { x: Infinity, y: 1 },
+      ],
+    }),
+    null,
+  );
 });

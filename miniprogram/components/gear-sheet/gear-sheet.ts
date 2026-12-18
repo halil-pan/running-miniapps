@@ -4,6 +4,7 @@ Component({
     title: { type: String, value: '' },
     submitLabel: { type: String, value: '' },
     error: { type: String, value: '' },
+    compact: { type: Boolean, value: false },
   },
   methods: {
     close() {

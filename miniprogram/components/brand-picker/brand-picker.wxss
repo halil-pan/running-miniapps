@@ -127,3 +127,20 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+
+.picker .picker__field {
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+}
+
+.picker .picker__option--selected {
+  background: var(--sun-subtle);
+}
+
+.picker__search {
+  border: 1px solid var(--line);
+}
+
+.picker__search:focus {
+  border-color: var(--sun);
+}

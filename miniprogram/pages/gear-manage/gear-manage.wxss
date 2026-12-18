@@ -264,3 +264,98 @@ button.archived__head {
   padding-top: 0;
   border-top: 0;
 }
+
+.manage__bar {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.manage__total {
+  color: var(--secondary);
+}
+
+.manage__total-sub {
+  color: var(--muted);
+}
+
+button.btn.manage__action {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 14px;
+  background: var(--sun);
+  color: var(--on-sun);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.manage .group {
+  margin-top: 14px;
+}
+
+.manage .group__head {
+  margin-bottom: 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.gear-row {
+  min-height: 62px;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.gear-row + .gear-row {
+  margin: 0;
+}
+
+.gear-row__name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 15px;
+}
+
+.gear-row__brand {
+  color: var(--muted);
+}
+
+button.gear-op--delete {
+  border: 0;
+}
+
+.form__label {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.form__input {
+  min-height: 48px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  color: var(--ink);
+}
+
+button.category-chip {
+  width: 100%;
+  margin: 0;
+  padding: 4px 3px;
+  border-radius: 10px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+button.category-chip::after {
+  border: 0;
+}
+
+button.category-chip--active {
+  border-color: var(--sun);
+  color: var(--sun);
+  background: var(--sun-subtle);
+}

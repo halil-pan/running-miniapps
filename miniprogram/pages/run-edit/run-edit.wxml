@@ -8,11 +8,11 @@
 
   <view wx:if="{{isDemo}}" class="edit__demo"><view class="tag tag--sun">示例</view></view>
 
-  <button wx:if="{{!fromPoster}}" class="btn btn--ghost edit__disclosure fit-toggle" bindtap="toggleFit" aria-expanded="{{showFit}}" disabled="{{fitBusy}}">
-    <text>{{showFit ? 'FIT 导入' : '改用 FIT 导入'}}</text><ui-icon name="{{showFit ? 'chevron-up' : 'chevron-down'}}" size="16" />
+  <button wx:if="{{!fromPoster && !fitCells.length}}" class="btn btn--ghost edit__disclosure fit-toggle" bindtap="toggleFit" aria-expanded="{{showFit}}" disabled="{{fitBusy}}">
+    <view class="row edit__disclosure-copy"><ui-icon name="file-text" size="18" /><text>{{showFit ? 'FIT 导入' : '导入 FIT 文件'}}</text></view><ui-icon name="{{showFit ? 'chevron-up' : 'chevron-down'}}" size="16" />
   </button>
 
-  <view wx:if="{{!fromPoster && (showFit || fitBusy || fitError || fitCells.length)}}" class="fit-import">
+  <view wx:if="{{!fromPoster && !fitCells.length && (showFit || fitBusy || fitError)}}" class="fit-import">
     <view class="fit-import__head">
       <view class="fit-import__copy">
         <text class="fit-import__title">导入运动记录</text>
@@ -27,25 +27,31 @@
 
     <text wx:if="{{fitError}}" class="fit-import__error">{{fitError}}</text>
 
-    <view wx:if="{{fitCells.length}}" class="fit-result">
-      <view class="fit-result__head">
-        <text class="fit-result__title">解析完成</text>
-        <text class="fit-result__file">{{fitFileName}}</text>
-      </view>
-      <view class="fit-result__grid">
-        <view class="fit-result__cell" wx:for="{{fitCells}}" wx:key="label">
-          <text class="fit-result__label">{{item.label}}</text>
-          <text class="fit-result__value">{{item.value}}</text>
-        </view>
-      </view>
-      <text wx:if="{{fitMissing}}" class="fit-result__missing">{{fitMissing}}</text>
-      <view class="fit-result__actions">
-        <button class="btn btn--ghost fit-result__cancel" bindtap="dismissFit">取消</button>
-        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">填入本次记录</button>
-      </view>
-    </view>
   </view>
 
+  <view wx:if="{{fitCells.length}}" class="fit-result">
+    <view class="fit-result__head">
+      <view class="row fit-result__status"><ui-icon name="circle-check" size="22" tone="accent" /><text class="fit-result__title">解析完成</text></view>
+      <text class="fit-result__file">{{fitFileName}}</text>
+    </view>
+    <view wx:if="{{fitSummary.track}}" class="fit-result__route">
+      <image class="fit-result__contours" src="/assets/ui/contours.svg" mode="aspectFill" aria-hidden="true" />
+      <track-visual shape="{{fitSummary.track}}" />
+    </view>
+    <view class="fit-result__grid">
+      <view class="fit-result__cell" wx:for="{{fitCells}}" wx:key="label">
+        <text class="fit-result__label">{{item.label}}</text>
+        <text class="fit-result__value">{{item.value}}</text>
+      </view>
+    </view>
+    <text wx:if="{{fitMissing}}" class="fit-result__missing">{{fitMissing}}</text>
+    <text class="fit-result__privacy">仅在本机解析，不写入直到你确认保存。</text>
+    <view class="fit-result__actions">
+      <button class="btn btn--ghost fit-result__cancel" bindtap="dismissFit">取消</button>
+      <button class="btn btn--primary fit-result__apply" bindtap="applyFit">填入本次记录</button>
+    </view>
+  </view>
+  <block wx:else>
   <view wx:if="{{trackLabel}}" class="fit-track fit-track--standalone">
     <text class="fit-track__dot"></text>
     <text class="fit-track__text">{{trackLabel}} · 预览与导出均使用真实轨迹</text>
@@ -53,75 +59,75 @@
   </view>
 
   <view class="form">
-    <view class="field">
-      <view class="field__head">
-        <text class="field__label">日期</text>
-        <text class="field__meta">{{dateKey}}</text>
-      </view>
-      <picker mode="date" value="{{dateKey}}" bindchange="onDateChange" disabled="{{fromPoster}}">
+    <view class="field field--inline">
+      <text class="field__label">日期</text>
+      <picker mode="date" value="{{dateKey}}" bindchange="onDateChange" disabled="{{fromPoster}}" aria-label="记录日期">
         <view class="date-row">
-          <text class="date-row__main">{{dateLabel}}</text>
-          <text class="date-row__sub">{{weekday}}{{fromPoster ? '' : ' · 更改日期'}}</text>
+          <text class="date-row__main">{{dateLabel}} {{weekday}}</text><ui-icon wx:if="{{!fromPoster}}" name="chevron-right" size="16" />
         </view>
       </picker>
     </view>
 
-    <view class="field field--distance">
-      <view class="field__head">
+    <view class="field">
+      <view class="field__line">
         <text class="field__label">距离</text>
-        <text class="field__meta">公里</text>
+        <view class="distance-row">
+          <input
+            class="distance-input motion-number"
+            type="digit"
+            value="{{distanceInput}}"
+            placeholder="0.00"
+            placeholder-class="input-placeholder"
+            maxlength="6"
+            cursor-spacing="100"
+            aria-label="距离，公里"
+            bindinput="onDistanceInput"
+          />
+          <text class="distance-unit">KM</text>
+        </view>
       </view>
-      <view class="distance-row">
-        <input
-          class="distance-input display"
-          type="digit"
-          value="{{distanceInput}}"
-          placeholder="0.00"
-          placeholder-class="input-placeholder"
-          maxlength="6"
-          bindinput="onDistanceInput"
-        />
-        <text class="distance-unit">KM</text>
-      </view>
-      <text wx:if="{{errors.distance}}" class="field__error">{{errors.distance}}</text>
+      <text wx:if="{{errors.distance}}" class="field__error" aria-role="status">{{errors.distance}}</text>
     </view>
 
     <view class="field">
-      <view class="field__head">
+      <view class="field__line">
         <text class="field__label">时长</text>
-        <text class="field__meta">分 : 秒</text>
+        <view class="duration-row">
+          <input
+            class="duration-input duration-input--minutes motion-number"
+            type="number"
+            value="{{minutesInput}}"
+            placeholder="00"
+            placeholder-class="input-placeholder"
+            maxlength="4"
+            cursor-spacing="100"
+            aria-label="分钟"
+            bindinput="onMinutesInput"
+          />
+          <text class="duration-colon">:</text>
+          <input
+            class="duration-input duration-input--seconds motion-number"
+            type="number"
+            value="{{secondsInput}}"
+            placeholder="00"
+            placeholder-class="input-placeholder"
+            maxlength="2"
+            cursor-spacing="100"
+            aria-label="秒"
+            bindinput="onSecondsInput"
+          />
+          <text class="duration-unit">分 / 秒</text>
+        </view>
       </view>
-      <view class="duration-row">
-        <input
-          class="duration-input display"
-          type="number"
-          value="{{minutesInput}}"
-          placeholder="00"
-          placeholder-class="input-placeholder"
-          maxlength="4"
-          bindinput="onMinutesInput"
-        />
-        <text class="duration-colon display">:</text>
-        <input
-          class="duration-input display"
-          type="number"
-          value="{{secondsInput}}"
-          placeholder="00"
-          placeholder-class="input-placeholder"
-          maxlength="2"
-          bindinput="onSecondsInput"
-        />
-        <text class="duration-unit">MIN / SEC</text>
-      </view>
-      <text wx:if="{{errors.duration}}" class="field__error">{{errors.duration}}</text>
+      <text wx:if="{{errors.duration}}" class="field__error" aria-role="status">{{errors.duration}}</text>
     </view>
 
-    <view class="pace-card">
-      <view>
-        <text class="pace-card__label">自动配速</text>
-        <text class="pace-card__value display">{{paceLabel}}</text>
+    <view class="field field--inline pace-card">
+      <text class="field__label">自动配速</text>
+      <view class="pace-card__readout">
+        <text class="pace-card__value motion-number">{{paceLabel}}</text>
+        <text class="pace-card__unit">/ KM</text>
       </view>
-      <text class="pace-card__unit">/ KM</text>
     </view>
 
     <button class="btn btn--ghost edit__disclosure more-toggle" bindtap="toggleMore" aria-expanded="{{showMore}}" disabled="{{!!errors.temperature}}">
@@ -138,15 +144,16 @@
           <text class="field__meta">选填</text>
         </view>
         <view class="feelings">
-          <view
+          <button
             wx:for="{{feelings}}"
             wx:key="value"
             class="feeling {{feeling === item.value ? 'feeling--active' : ''}}"
             data-value="{{item.value}}"
             bindtap="onFeelingTap"
+            aria-pressed="{{feeling === item.value}}"
           >
             <text class="feeling__label">{{feeling === item.value ? '✓ ' : ''}}{{item.label}}</text>
-          </view>
+          </button>
         </view>
       </view>
 
@@ -155,7 +162,7 @@
           <text class="field__label">天气温度（°C）</text>
           <text class="field__meta">选填</text>
         </view>
-        <input class="text-input" value="{{temperatureInput}}" placeholder="例如 -2 或 18.5" maxlength="8" bindinput="onTemperatureInput" />
+        <input class="text-input" value="{{temperatureInput}}" placeholder="例如 -2 或 18.5" maxlength="8" cursor-spacing="100" aria-label="天气温度，摄氏度" bindinput="onTemperatureInput" />
         <text wx:if="{{errors.temperature}}" class="field__error">{{errors.temperature}}</text>
       </view>
     </block>
@@ -165,4 +172,5 @@
     <button class="btn btn--ghost edit__cancel" bindtap="cancel">取消</button>
     <button class="btn btn--primary edit__save" bindtap="save" disabled="{{fitBusy || saving}}">{{saving ? '保存中…' : (creating ? '保存并选择装备' : '保存并返回')}}</button>
   </view>
+  </block>
 </view>

@@ -1,4 +1,9 @@
 {
   "navigationBarTitleText": "ROTD",
-  "enablePullDownRefresh": false
+  "enablePullDownRefresh": false,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "gear-sheet": "/components/gear-sheet/gear-sheet",
+    "track-visual": "/components/track-visual/track-visual"
+  }
 }

@@ -3,6 +3,7 @@
   "enablePullDownRefresh": false,
   "navigationStyle": "custom",
   "usingComponents": {
-    "rotd-nav": "/components/rotd-nav/rotd-nav"
+    "rotd-nav": "/components/rotd-nav/rotd-nav",
+    "track-visual": "/components/track-visual/track-visual"
   }
 }

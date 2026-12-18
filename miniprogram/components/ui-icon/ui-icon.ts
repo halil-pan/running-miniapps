@@ -27,7 +27,7 @@ const ICONS = new Set([
   'corner-bl',
   'corner-br',
 ]);
-const DARK = new Set(['download', 'file-text', 'camera', 'image']);
+const DARK = new Set(['download', 'file-text', 'camera', 'image', 'plus']);
 
 Component({
   properties: {
@@ -38,7 +38,12 @@ Component({
   data: { iconSrc: '', iconSize: 20 },
   observers: {
     'name,tone,size'(name: string, tone: string, size: string) {
-      const suffix = tone === 'dark' && DARK.has(name) ? 'dark' : 'light';
+      const suffix =
+        tone === 'accent' && name === 'circle-check'
+          ? 'accent'
+          : tone === 'dark' && DARK.has(name)
+            ? 'dark'
+            : 'light';
       this.setData({
         iconSrc: ICONS.has(name) ? `/assets/ui-icons/${name}-${suffix}.svg` : '',
         iconSize: Math.min(24, Math.max(12, Number(size) || 20)),

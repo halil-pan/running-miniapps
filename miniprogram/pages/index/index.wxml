@@ -1,35 +1,51 @@
-<view class="page home">
+<page-meta page-style="{{showFitGuide ? 'overflow: hidden;' : ''}}" />
+<view class="page home" aria-hidden="{{showFitGuide}}">
+  <image class="home-contours" src="/assets/ui/contours.svg" mode="aspectFill" aria-hidden="true" />
+  <view class="home-wordmark-row" style="height: {{topBar.barHeight}}px; padding-top: {{topBar.top}}px; padding-right: {{topBar.titleInset}}px">
+    <text class="home-wordmark motion-number" aria-label="Running of the Day" style="line-height: {{topBar.height}}px">ROTD</text>
+  </view>
   <view class="home-head">
-    <picker mode="selector" range="{{dates}}" bindchange="selectDay">
-      <view class="home-date">{{dateCn}} ▾</view>
+    <picker mode="selector" range="{{dates}}" bindchange="selectDay" aria-label="选择跑步日期">
+      <view class="home-date"><text>{{dateCn}}</text><ui-icon name="chevron-down" size="16" /></view>
     </picker>
   </view>
   <view class="home-card {{hasRun ? '' : 'home-card--empty'}}">
     <block wx:if="{{hasRun}}">
-      <text class="eyebrow">{{hasDemo ? '示例跑步' : '跑步记录'}}</text>
-      <view class="home-distance display">{{distance}} <text>KM</text></view>
+      <track-visual wx:if="{{route}}" class="home-route" shape="{{route}}" />
+      <text wx:if="{{hasDemo}}" class="eyebrow">示例跑步</text>
+      <view class="home-distance motion-number {{distance.length > 5 ? 'home-distance--long' : ''}}"><text class="home-distance__value">{{distance}}</text><text class="home-distance__unit">KM</text></view>
       <view class="home-stats">
-        <view><text>时间</text><text class="display">{{duration}}</text></view>
-        <view><text>配速 / KM</text><text class="display">{{pace}}</text></view>
+        <view><text class="home-stats__label">时长</text><text class="motion-number">{{duration}}</text></view>
+        <view><text class="home-stats__label">配速</text><text class="motion-number">{{pace}}</text><text class="home-stats__unit">/km</text></view>
       </view>
     </block>
     <block wx:else>
-      <text class="home-empty">这一天还没有跑步记录</text>
-      <text class="muted">从微信会话选择 FIT，或手填距离和时间。</text>
+      <image class="home-shoe" src="/assets/ui/running-shoe.svg" mode="aspectFit" aria-hidden="true" />
+      <text class="home-empty">{{dateKey === currentToday ? '今天还没有跑步记录' : '这一天还没有跑步记录'}}</text>
+      <text class="home-hint">从微信聊天导入 FIT，或手动录入成绩。</text>
     </block>
   </view>
   <view class="home-actions">
-    <button wx:if="{{hasRun}}" class="btn btn--primary home-actions__primary" bindtap="openPoster">生成分享卡</button>
-    <button wx:else class="btn btn--primary btn--with-icon home-actions__primary" bindtap="importFit"><ui-icon name="file-text" tone="dark" /><text>导入 FIT</text></button>
-    <view class="home-actions__secondary">
+    <button wx:if="{{hasRun}}" class="btn btn--primary home-actions__primary" bindtap="openPoster"><text>生成分享卡</text><text aria-hidden="true"> →</text></button>
+    <button wx:else class="btn btn--primary home-actions__primary" bindtap="importFit">导入 FIT</button>
+    <view class="home-actions__secondary {{hasRun ? 'home-actions__secondary--pair' : ''}}">
       <button wx:if="{{hasRun}}" class="btn btn--ghost btn--with-icon home-actions__import" bindtap="importFit"><ui-icon name="file-text" /><text>导入 FIT</text></button>
-      <button class="btn btn--ghost btn--with-icon home-actions__manual" bindtap="openEdit"><ui-icon name="pencil" /><text>{{hasRun ? '编辑记录' : '手动录入'}}</text></button>
-      <button wx:if="{{!hasRun}}" class="btn btn--ghost home-actions__locker" bindtap="openGearManage">装备库</button>
+      <button class="btn btn--ghost btn--with-icon home-actions__manual" bindtap="openEdit"><ui-icon name="pencil" /><text>{{hasRun ? '编辑记录' : '手动录入'}}</text><ui-icon wx:if="{{!hasRun}}" class="home-row-arrow" name="chevron-right" size="16" /></button>
     </view>
   </view>
-  <button class="btn btn--ghost fit-guide-link" bindtap="openFitGuide"><text class="fit-guide-icon" aria-hidden="true">?</text><text>FIT 从哪来？</text></button>
-  <view wx:if="{{hasRun}}" class="home-links">
-    <button class="btn btn--ghost btn--small btn--with-icon" bindtap="openGearManage"><text>装备库</text><ui-icon name="chevron-right" size="16" /></button>
-    <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small" bindtap="clearDemo">清空示例</button>
+  <view class="home-links {{hasRun ? 'home-links--pair' : ''}}">
+    <button class="btn btn--ghost btn--with-icon home-actions__locker" bindtap="openGearManage"><ui-icon name="shirt" /><text>装备库</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
+    <button class="btn btn--ghost fit-guide-link" bindtap="openFitGuide" aria-expanded="{{showFitGuide}}"><text class="fit-guide-icon" aria-hidden="true">?</text><text>FIT 从哪来？</text><ui-icon wx:if="{{!hasRun}}" class="home-row-arrow" name="chevron-right" size="16" /></button>
+    <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small home-clear-demo" bindtap="clearDemo">清空示例</button>
   </view>
+</view>
+<view wx:if="{{showFitGuide}}" class="fit-guide-sheet">
+  <gear-sheet title="FIT 从哪来？" submit-label="导入 FIT" compact="{{true}}" bindclose="closeFitGuide" bindsubmit="importFit">
+    <view class="fit-guide-sheet__steps">
+      <view><text class="fit-guide-sheet__num">1</text><text>在运动 App 打开单次运动记录，导出为 FIT。</text></view>
+      <view><text class="fit-guide-sheet__num">2</text><text>把 .fit 文件发送到微信「文件传输助手」。</text></view>
+      <view><text class="fit-guide-sheet__num">3</text><text>回到小程序导入，从微信聊天选择该文件。</text></view>
+      <text class="fit-guide-sheet__privacy">仅在本机解析，不上传运动记录。</text>
+    </view>
+  </gear-sheet>
 </view>

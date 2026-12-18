@@ -1,6 +1,7 @@
 <view class="gear-sheet">
-  <view class="gear-sheet__shade" catchtouchmove="stopBackdropScroll" aria-hidden="true"></view>
-  <view class="gear-sheet__dialog" aria-role="dialog" aria-label="{{title}}">
+  <view class="gear-sheet__shade" catchtouchmove="stopBackdropScroll" bindtap="close" aria-hidden="true"></view>
+  <view class="gear-sheet__dialog {{compact ? 'gear-sheet__dialog--compact' : ''}}" aria-role="dialog" aria-label="{{title}}">
+    <view class="gear-sheet__handle" aria-hidden="true"></view>
     <view class="gear-sheet__header">
       <text class="gear-sheet__title">{{title}}</text>
       <button class="btn btn--ghost gear-sheet__cancel" bindtap="close">取消</button>

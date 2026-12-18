@@ -7,15 +7,19 @@
     <text class="step">03 分享</text>
   </view>
 
-  <view class="gear-head">
+  <view wx:if="{{runSummary}}" class="gear-summary">
+    <view class="gear-summary__distance motion-number">{{runSummary.distance}} <text>KM</text></view>
+    <view class="gear-summary__metrics">
+      <view><text>时长</text><text class="motion-number">{{runSummary.duration}}</text></view>
+      <view><text>配速</text><text class="motion-number">{{runSummary.pace}} /km</text></view>
+    </view>
+  </view>
+  <view class="selected">
+    <view class="between selected__head">
+      <view><text class="gear-heading">本次装备</text><text class="selected__count">{{selectedCount}} / {{maxGear}}</text></view>
     <button class="gear-head__link" bindtap="openManage">
       <text>管理装备库</text><ui-icon name="chevron-right" size="16" />
     </button>
-  </view>
-  <view class="selected">
-    <view class="between">
-      <text class="eyebrow">分享卡装备</text>
-      <text class="selected__count display">{{selectedCount}} / {{maxGear}}</text>
     </view>
 
     <view wx:if="{{selected.length}}" class="selected__list">
@@ -23,7 +27,7 @@
         <text class="selected-item__index display">0{{index + 1}}</text>
         <view class="selected-item__body">
           <view class="row">
-            <view class="selected-item__dot" style="background: {{item.accent}}"></view>
+
             <text class="selected-item__name">{{item.name}}</text>
           </view>
           <text class="selected-item__brand">{{item.brand}} · {{item.categoryLabel}}</text>
@@ -52,7 +56,7 @@
 
   <view class="library">
     <view class="between library__head">
-      <text class="eyebrow">装备库</text>
+      <text class="gear-heading">装备库</text>
       <button class="library__action" bindtap="toggleAddForm" aria-label="新增装备">
         <ui-icon name="plus" size="16" />
         <text>新增装备</text>
@@ -72,9 +76,9 @@
           class="gear-card {{gear.selected ? 'gear-card--on' : ''}}"
           data-id="{{gear.id}}"
           bindtap="toggleGear"
+          aria-pressed="{{gear.selected}}"
           aria-label="{{gear.brand + ' ' + gear.name + (gear.selected ? '，已选中，点按取消选择' : '，未选中，点按选择')}}"
         >
-          <view class="gear-card__accent" style="background: {{gear.accent}}"></view>
           <view class="gear-card__body">
             <view class="gear-card__brand-line">
               <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
@@ -83,7 +87,7 @@
             <text class="gear-card__name">{{gear.name}}</text>
           </view>
           <view class="gear-card__check">
-            <ui-icon name="{{gear.selected ? 'circle-check' : 'circle'}}" size="20" />
+            <ui-icon name="{{gear.selected ? 'circle-check' : 'circle'}}" size="20" tone="{{gear.selected ? 'accent' : 'light'}}" />
           </view>
         </button>
       </view>
@@ -104,27 +108,33 @@
 </view>
 <gear-sheet wx:if="{{showAddForm}}" title="新增装备" submit-label="加入装备库" error="{{addError}}" bindclose="toggleAddForm" bindsubmit="submitAdd">
   <view class="add-form">
+      <text class="gear-field-label">型号</text>
       <input
         class="add-form__input"
         value="{{newName}}"
         placeholder="型号，例如 Vaporfly 3"
         placeholder-class="input-placeholder"
+        aria-label="装备型号"
+        cursor-spacing="80"
         maxlength="24"
         bindinput="onNameInput"
       />
+      <text class="gear-field-label">品牌</text>
       <brand-picker value="{{newBrand}}" bindchange="onBrandChange" />
+      <text class="gear-field-label">分类</text>
       <view class="add-form__categories">
-        <view
+        <button
           wx:for="{{categories}}"
           wx:key="value"
           class="category-chip {{newCategory === item.value ? 'category-chip--active' : ''}}"
           data-value="{{item.value}}"
           bindtap="onCategoryTap"
+          aria-pressed="{{newCategory === item.value}}"
           aria-label="{{item.label}}{{newCategory === item.value ? '，已选' : ''}}"
         >
           <text wx:if="{{newCategory === item.value}}" class="category-chip__check">✓</text>
           <text>{{item.label}}</text>
-        </view>
+        </button>
       </view>
   </view>
 </gear-sheet>
