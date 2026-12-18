@@ -40,6 +40,10 @@
       </view>
       <scroll-view scroll-y class="poster-panel-scroll" scroll-into-view="poster-panel-{{activePanel}}">
         <view wx:if="{{activePanel === 'layout'}}" id="poster-panel-layout" class="poster-panel">
+          <text class="layout-label">{{m.posterRatio}}</text>
+          <view class="filter-options ratio-options">
+            <button wx:for="{{ratios}}" wx:key="*this" class="btn btn--small poster-option {{(model.layout.ratio || '3:4') === item ? 'poster-option--selected' : ''}}" data-ratio="{{item}}" bindtap="chooseRatio" aria-pressed="{{(model.layout.ratio || '3:4') === item}}" disabled="{{photoBusy || exporting || sharing}}">{{item}}</button>
+          </view>
           <view id="poster-layout-panel">
             <text class="layout-label">{{m.distanceTrack}}</text>
             <view class="corner-options">
@@ -61,7 +65,14 @@
           </view>
         </view>
         <view wx:elif="{{activePanel === 'photo'}}" id="poster-panel-photo" class="poster-panel">
-          <view class="photo-actions">
+          <view class="filter-options">
+            <button wx:for="{{filters}}" wx:key="*this" class="btn btn--small poster-option {{(model.layout.photoFilter || 'original') === item ? 'poster-option--selected' : ''}}" data-filter="{{item}}" bindtap="chooseFilter" aria-pressed="{{(model.layout.photoFilter || 'original') === item}}" disabled="{{photoBusy || exporting || sharing}}">{{m.photoFilters[item]}}</button>
+          </view>
+          <view wx:if="{{model.layout.photoFilter && model.layout.photoFilter !== 'original'}}" class="filter-strength">
+            <text>{{m.filterStrength}}</text>
+            <slider min="0" max="100" step="1" value="{{strength}}" show-value activeColor="var(--sun)" block-size="20" aria-label="{{m.filterStrength}}" bindchange="changeStrength" disabled="{{photoBusy || exporting || sharing}}" />
+          </view>
+          <view class="photo-actions {{model.photo ? 'photo-actions--filled' : ''}}">
             <button class="btn photo-action" bindtap="chooseFromAlbum" disabled="{{photoBusy || exporting || sharing}}"><ui-icon name="image" size="{{22}}" /><text>{{model.photo ? m.replacePhoto : m.pickAlbum}}</text></button>
             <button class="btn photo-action" bindtap="takePhoto" disabled="{{photoBusy || exporting || sharing}}"><ui-icon name="camera" size="{{22}}" /><text>{{m.takePhoto}}</text></button>
             <button wx:if="{{model.photo}}" class="btn photo-action photo-action--remove" bindtap="removePhoto" aria-label="{{m.removePosterPhoto}}" disabled="{{photoBusy || exporting || sharing}}"><ui-icon name="trash" size="{{22}}" /><text>{{m.remove}}</text></button>

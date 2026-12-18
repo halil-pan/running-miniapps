@@ -228,7 +228,7 @@ async function main() {
         if ((await p.data('renderedVersion')) !== (await p.data('previewVersion'))) return null;
         return p.data('previewPath');
       }, '分享卡 PNG');
-    const save = async (p, name) => {
+    const save = async (p, name, height = 1440) => {
       const preview = await ready(p);
       assert.equal(await (await p.$('.poster-image')).attribute('src'), preview);
       await p.callMethod('savePoster');
@@ -238,7 +238,7 @@ async function main() {
       const png = Buffer.from(await p.callMethod('getExportPreview'), 'base64');
       assert.equal(png.readUInt32BE(0), 0x89504e47);
       assert.equal(png.readUInt32BE(16), 1080);
-      assert.equal(png.readUInt32BE(20), 1440);
+      assert.equal(png.readUInt32BE(20), height);
       fs.writeFileSync(path.join(out, `${name}.png`), png);
       return png;
     };
@@ -298,6 +298,34 @@ async function main() {
     await page.callMethod('chooseFromAlbum');
     await waitFor(async () => (await page.data('model')).photo, '照片落盘');
     const withPhoto = await storage.get(dayKey(importedDate));
+    await page.callMethod('choosePanel', { currentTarget: { dataset: { panel: 'photo' } } });
+    const original = await save(page, 'filter-original');
+    const chooseFilter = (filter) =>
+      page.callMethod('chooseFilter', { currentTarget: { dataset: { filter } } });
+    for (const filter of ['dusk', 'pan', 'light', 'trail']) {
+      await chooseFilter(filter);
+      const filtered = await save(page, 'filter-' + filter);
+      assert.ok(!filtered.equals(original), filter);
+    }
+    await tool.callWxMethod('hideToast');
+    await shot('filter-controls');
+    await page.callMethod('changeStrength', { detail: { value: 0 } });
+    // Canvas rasterization can differ between redraws. Pixel identity is tested on raw RGBA.
+    await save(page, 'filter-zero');
+    assert.equal((await page.data('model')).layout.strengths.trail, 0);
+    await page.callMethod('changeStrength', { detail: { value: 75 } });
+    assert.ok(!(await save(page, 'filter-75')).equals(original));
+    for (const [ratio, height] of [
+      ['1:1', 1080],
+      ['4:5', 1350],
+      ['9:16', 1920],
+      ['3:4', 1440],
+    ]) {
+      await page.callMethod('chooseRatio', { currentTarget: { dataset: { ratio } } });
+      await save(page, 'frame-' + height, height);
+    }
+    await chooseFilter('original');
+    await ready(page);
     await storage.set(dayKey(importedDate), {
       ...withPhoto,
       posterGearIds: [],
@@ -568,6 +596,14 @@ async function main() {
           assert.deepEqual(posterEn, posterZh, '界面英语不改变同一记录的分享图 PNG');
         }
         await shot('locale-en-' + output);
+        if (target === 'poster') {
+          await page.callMethod('choosePanel', { currentTarget: { dataset: { panel: 'photo' } } });
+          await page.callMethod('chooseFilter', {
+            currentTarget: { dataset: { filter: 'trail' } },
+          });
+          await ready(page);
+          await shot('filter-controls-en');
+        }
       }
     } finally {
       await storage.remove(qaLanguageKey);

@@ -1,4 +1,5 @@
 import { initialLocale, localeUi, t, translateNotice, type LocaleUi } from '../../i18n/index';
+import { PHOTO_FILTERS } from '../../models/index';
 import type { PosterLayout, PosterMetric } from '../../models/index';
 import {
   getDayEntry,
@@ -7,7 +8,7 @@ import {
   savePosterMetrics,
 } from '../../services/storage';
 import { buildPosterData, type CanvasPosterModel } from '../../services/poster';
-import { POSTER_HEIGHT, POSTER_WIDTH, drawPoster } from '../../services/poster-canvas';
+import { drawPoster } from '../../services/poster-canvas';
 import { PHOTO_CROP_SCALE, commitDayPhoto, removeDayPhoto } from '../../services/photo-store';
 import { ensurePrivacyAuthorize } from '../../services/privacy';
 import {
@@ -15,6 +16,8 @@ import {
   isPosterCorner,
   movePosterBlock,
   POSTER_BRAND_MODES,
+  POSTER_RATIOS,
+  filterStrength,
   POSTER_CORNERS,
 } from '../../services/poster-layout';
 import { todayKey } from '../../utils/date';
@@ -43,6 +46,9 @@ class PosterCanvasQueryTimeout extends Error {
 }
 
 interface PosterDataView extends LocaleUi {
+  ratios: typeof POSTER_RATIOS;
+  strength: number;
+  filters: typeof PHOTO_FILTERS;
   panels: typeof POSTER_PANELS;
   activePanel: PosterPanel;
   isCreating: boolean;
@@ -75,6 +81,9 @@ Page({
     isCreating: false,
     corners: POSTER_CORNERS,
     cornerIcons: CORNER_ICONS,
+    ratios: POSTER_RATIOS,
+    strength: 50,
+    filters: PHOTO_FILTERS,
     brandModes: POSTER_BRAND_MODES,
     model: null,
     photoBusy: false,
@@ -167,6 +176,7 @@ Page({
     this.setData(
       {
         model,
+        strength: model ? filterStrength(model.layout) : 50,
         previewVersion: this.data.previewVersion + 1,
         previewError: '',
         exportError: '',
@@ -279,6 +289,34 @@ Page({
     }
   },
 
+  chooseRatio(event: WechatMiniprogram.BaseEvent) {
+    const layout = this.data.model?.layout;
+    const ratio = POSTER_RATIOS.find((r) => r === event.currentTarget.dataset.ratio);
+    if (layout && ratio && ratio !== (layout.ratio ?? '3:4'))
+      this.updateLayout({ ...layout, ratio });
+  },
+  chooseFilter(event: WechatMiniprogram.BaseEvent) {
+    const layout = this.data.model?.layout;
+    const filter = PHOTO_FILTERS.find((f) => f === event.currentTarget.dataset.filter);
+    if (layout && filter && filter !== (layout.photoFilter ?? 'original'))
+      this.updateLayout({ ...layout, photoFilter: filter });
+  },
+  changeStrength(event: WechatMiniprogram.CustomEvent<{ value: number }>) {
+    const layout = this.data.model?.layout;
+    const value = event.detail.value;
+    if (
+      layout?.photoFilter &&
+      layout.photoFilter !== 'original' &&
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 100 &&
+      value !== filterStrength(layout)
+    )
+      this.updateLayout({
+        ...layout,
+        strengths: { ...layout.strengths, [layout.photoFilter]: value },
+      });
+  },
   toggleAttribution() {
     const layout = this.data.model?.layout;
     if (layout) this.updateLayout({ ...layout, showAttribution: !layout.showAttribution });
@@ -508,10 +546,10 @@ Page({
       try {
         wx.canvasToTempFilePath({
           canvas,
-          width: POSTER_WIDTH,
-          height: POSTER_HEIGHT,
-          destWidth: POSTER_WIDTH,
-          destHeight: POSTER_HEIGHT,
+          width: canvas.width,
+          height: canvas.height,
+          destWidth: canvas.width,
+          destHeight: canvas.height,
           fileType: 'png',
           success: ({ tempFilePath }) => {
             if (settled) {

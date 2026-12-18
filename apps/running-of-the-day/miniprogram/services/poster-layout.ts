@@ -1,3 +1,9 @@
+import {
+  PHOTO_FILTERS,
+  POSTER_HEIGHTS,
+  type FilterStrengths,
+  type PosterRatio,
+} from '../models/index';
 import type { PosterBrandMode, PosterCorner, PosterLayout } from '../models/index';
 
 export const POSTER_CORNERS: { value: PosterCorner; label: string }[] = [
@@ -31,12 +37,37 @@ export function isPosterBrandMode(value: unknown): value is PosterBrandMode {
   return POSTER_BRAND_MODES.some((mode) => mode.value === value);
 }
 
+export const POSTER_RATIOS = Object.keys(POSTER_HEIGHTS) as PosterRatio[];
+export function filterStrength(layout: PosterLayout) {
+  const filter = layout.photoFilter;
+  if (!filter || filter === 'original') return 0;
+  return (
+    layout.strengths?.[filter] ?? (filter === 'trail' ? layout.trailStrength : undefined) ?? 50
+  );
+}
 export function normalizePosterLayout(layout?: Partial<PosterLayout>): PosterLayout {
+  const strengths: FilterStrengths = {};
+  for (const key of PHOTO_FILTERS) {
+    if (key === 'original') continue;
+    const v = layout?.strengths?.[key];
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100) strengths[key] = v;
+  }
   const runCorner = isPosterCorner(layout?.runCorner) ? layout.runCorner : DEFAULT_LAYOUT.runCorner;
   const gearCorner = isPosterCorner(layout?.gearCorner)
     ? layout.gearCorner
     : DEFAULT_LAYOUT.gearCorner;
   return {
+    ...(layout?.ratio && POSTER_RATIOS.includes(layout.ratio) ? { ratio: layout.ratio } : {}),
+    ...(Object.keys(strengths).length ? { strengths } : {}),
+    ...(layout?.photoFilter && PHOTO_FILTERS.includes(layout.photoFilter)
+      ? { photoFilter: layout.photoFilter }
+      : {}),
+    ...(typeof layout?.trailStrength === 'number' &&
+    Number.isInteger(layout.trailStrength) &&
+    layout.trailStrength >= 0 &&
+    layout.trailStrength <= 100
+      ? { trailStrength: layout.trailStrength }
+      : {}),
     runCorner,
     gearCorner:
       runCorner !== gearCorner

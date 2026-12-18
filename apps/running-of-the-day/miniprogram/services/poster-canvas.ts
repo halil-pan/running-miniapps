@@ -1,3 +1,5 @@
+import { POSTER_HEIGHTS } from '../models/index';
+import { filterStrength } from './poster-layout';
 import type { PosterCorner, PosterMetric } from '../models/index';
 import type { CanvasPosterModel } from './poster';
 import { fitPosterBrandLogo, preloadGearLogos } from './brand-logo';
@@ -5,8 +7,8 @@ import { drawPosterGearIcon } from './poster-gear-icons';
 import { ANTON_GLYPHS } from './poster-glyphs';
 import { drawTrackPolyline } from './track-canvas';
 
+import { filterPhoto, FILTER_WIDTH } from './photo-filter';
 export const POSTER_WIDTH = 1080;
-export const POSTER_HEIGHT = 1440;
 
 const DEFAULT_PHOTO = '/assets/poster/night-run.jpg';
 const WHITE = '#faf3dd';
@@ -163,41 +165,53 @@ export async function drawPoster(
   const logos =
     showGear && layout.brandMode === 'logo' ? await preloadGearLogos(gear, WHITE) : null;
   if (!canDraw()) return null;
+  const posterHeight = POSTER_HEIGHTS[layout.ratio ?? '3:4'];
   canvas.width = POSTER_WIDTH;
-  canvas.height = POSTER_HEIGHT;
+  canvas.height = posterHeight;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = '#101d30';
-  ctx.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT);
+  ctx.fillRect(0, 0, POSTER_WIDTH, posterHeight);
   if (photo) {
-    const scale = Math.max(POSTER_WIDTH / photo.width, POSTER_HEIGHT / photo.height);
+    const scale = Math.max(POSTER_WIDTH / photo.width, posterHeight / photo.height);
     const width = POSTER_WIDTH / scale;
-    const height = POSTER_HEIGHT / scale;
-    ctx.drawImage(
-      photo,
-      (photo.width - width) * (chosen ? 0.5 : 1),
-      (photo.height - height) / 2,
-      width,
-      height,
-      0,
-      0,
-      POSTER_WIDTH,
-      POSTER_HEIGHT,
-    );
+    const height = posterHeight / scale;
+    const drawBackground = (w: number, h: number) =>
+      ctx.drawImage(
+        photo,
+        (photo.width - width) * (chosen ? 0.5 : 1),
+        (photo.height - height) / 2,
+        width,
+        height,
+        0,
+        0,
+        w,
+        h,
+      );
+    const { photoFilter } = layout;
+    const strength = filterStrength(layout);
+    if (photoFilter && strength > 0) {
+      const filterHeight = posterHeight / 2;
+      drawBackground(FILTER_WIDTH, filterHeight);
+      const pixels = ctx.getImageData(0, 0, FILTER_WIDTH, filterHeight);
+      filterPhoto(pixels.data, photoFilter, strength);
+      ctx.putImageData(pixels, 0, 0);
+      ctx.drawImage(canvas, 0, 0, FILTER_WIDTH, filterHeight, 0, 0, POSTER_WIDTH, posterHeight);
+    } else drawBackground(POSTER_WIDTH, posterHeight);
   }
 
-  const shade = ctx.createLinearGradient(0, 0, 0, POSTER_HEIGHT);
+  const shade = ctx.createLinearGradient(0, 0, 0, posterHeight);
   shade.addColorStop(0, 'rgba(5,12,20,.64)');
   shade.addColorStop(0.24, 'rgba(5,12,20,.50)');
   shade.addColorStop(0.5, 'rgba(5,12,20,.17)');
   shade.addColorStop(0.76, 'rgba(5,12,20,.59)');
   shade.addColorStop(1, 'rgba(5,12,20,.69)');
   ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT);
+  ctx.fillRect(0, 0, POSTER_WIDTH, posterHeight);
 
   const metricColumns = metrics.length > 4 ? 3 : metrics.length;
   const metricHeight = METRIC_HEIGHT + (metrics.length > metricColumns ? METRIC_ROW_STEP : 0);
-  const bottom = POSTER_HEIGHT - (metrics.length ? metricHeight + 36 : PAD + 18);
+  const bottom = posterHeight - (metrics.length ? metricHeight + 36 : PAD + 18);
   const route = measurePosterTrack(track);
   const runHeight = route ? ROUTE_TOP + route.height + 10 : RUN_BASELINE + 10;
   const run = cornerAnchor(layout.runCorner, runHeight, bottom);
@@ -300,7 +314,7 @@ export async function drawPoster(
   ctx.textAlign = 'left';
 
   if (metrics.length) {
-    const y = POSTER_HEIGHT - metricHeight;
+    const y = posterHeight - metricHeight;
     ctx.save();
     ctx.shadowColor = 'transparent';
     ctx.fillStyle = 'rgba(250,243,221,.55)';
@@ -320,7 +334,7 @@ export async function drawPoster(
     ctx.save();
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(250,243,221,.82)';
-    text(ctx, ATTRIBUTION, POSTER_WIDTH - PAD, POSTER_HEIGHT - 27, '600 17px', 300);
+    text(ctx, ATTRIBUTION, POSTER_WIDTH - PAD, posterHeight - 27, '600 17px', 300);
     ctx.restore();
   }
   return { photoError: Boolean(model.photo && !chosen) };

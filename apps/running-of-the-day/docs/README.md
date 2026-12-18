@@ -7,7 +7,7 @@
 - 首页可从微信会话导入 FIT，也可手动录入日期、距离、时长，配速自动计算。体感和摄氏温度选填。
 - 分享卡最多展示六件装备，按选择顺序排列。可就地新增、跳过或调序。装备库支持鞋、上衣、裤子、手表、帽子、眼镜、袜子和其他。
 - 分享卡的距离与轨迹、装备可独立选择四角位置。装备类型图标和产品名称可开关，品牌可显示 Logo、文字或隐藏。
-- 夜跑分享卡为 1080 × 1440 PNG，可选照片、选择要展示的数据。预览显示实际生成的 PNG，保存和分享均使用该文件。分享菜单不可用时，可保存到相册再发送。
+- 夜跑分享卡默认 1080 × 1440 PNG，支持切换画幅和滤镜，可选照片、选择要展示的数据。预览显示实际生成的 PNG，保存和分享均使用该文件。分享菜单不可用时，可保存到相册再发送。
 - 数据保存在本机。首页日期菜单可以打开历史记录。配图按 [本地照片策略](features/photo-storage.md) 保留。
 
 用微信开发者工具导入 `apps/running-of-the-day`。基础库为 3.18.2，TypeScript 由开发者工具编译。可用 AppID 写到已忽略的 `project.private.config.json`。首次启动进入空态，已保存的示例仍可从首页清空。
@@ -36,7 +36,7 @@ pnpm --filter @running/running-of-the-day verify:devtools   # 启动开发者工
 
 | 文件                                                                                             | 内容                                          |
 | ------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| [features/photo-storage.md](features/photo-storage.md)                                           | 配图槽位、本地存图与容量清理策略              |
+| [features/photo-storage.md](features/photo-storage.md)                                           | 分享图画幅与滤镜、本地存图与容量清理策略      |
 | [features/fit-import.md](features/fit-import.md)                                                 | FIT 最小 reader、轨迹抽稀与导入链路           |
 | [decisions/0001-wechat-miniprogram-stack.md](decisions/0001-wechat-miniprogram-stack.md)         | 技术选型记录                                  |
 | [decisions/0002-mvp-scope-and-export.md](decisions/0002-mvp-scope-and-export.md)                 | MVP 范围与导出实现                            |

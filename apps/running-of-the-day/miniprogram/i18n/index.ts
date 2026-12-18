@@ -46,6 +46,10 @@ function viewMessages(locale: Locale) {
     categoryNames: category,
     feeling,
     metric,
+    photoFilters:
+      locale === 'en'
+        ? { original: 'Original', dusk: 'Dusk', pan: 'Pan', light: 'Glow', trail: 'Echo' }
+        : { original: '原图', dusk: '暮色', pan: '追风', light: '流光', trail: '余影' },
     corner: {
       'top-left': m.topLeft,
       'top-right': m.topRight,
