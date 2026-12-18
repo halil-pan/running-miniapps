@@ -44,6 +44,15 @@
     </view>
   </view>
 
+  <view class="pace-hero">
+    <image class="pace-hero__contours" src="/assets/pace-hero-contours.svg" mode="aspectFit" aria-hidden="true" />
+    <text class="pace-hero__mark athletic" aria-hidden="true">P</text>
+    <view class="pace-hero__copy">
+      <text class="pace-hero__label">{{m.heroLabel}}</text>
+      <text id="pace-hero-heading" class="pace-hero__heading">{{m.heroHeading}}</text>
+    </view>
+  </view>
+
   <view class="field">
     <view class="field-heading">
       <text class="label">{{m.distance}}</text>

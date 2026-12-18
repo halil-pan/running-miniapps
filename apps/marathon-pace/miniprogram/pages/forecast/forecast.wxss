@@ -23,6 +23,7 @@
 .error { display:block; margin-top:7px; color:var(--error-ink); }
 .apply { width:100%; min-height:50px; margin-top:10px; }
 .choice[disabled] { opacity:.46; }
+@media(prefers-color-scheme:light) { .choice[disabled] { opacity:1; color:var(--disabled-ink); } }
 .clear-baseline { background:transparent; color:var(--error-ink); }
 .compact { flex:none; padding-inline:10px; }
 .score { color:var(--accent); font-size:30px; }

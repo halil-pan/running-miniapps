@@ -2,12 +2,13 @@
 
 /* Midnight Athletic follows WeChat theme. */
 page {
-  --page:#fcfdfe; --muted:#53616f; --hint:#526778;
-  --accent:#0369a1; --on-accent:#fff; --pressed:#075480; --control:#edf2f6;
-  --rule:rgba(24,48,72,.15); --edge:rgba(26,53,79,.25);
-  --selected:#e2f0fa; --selected-ink:#075480; --selected-edge:#447d9f;
-  --axis:#4f829e; --finish:#edf4f8;
-  --sheet:#f2f7fb; --error-ink:#991b1b; --gutter:20px;
+  --page:#f4f8fc; --muted:#52697b; --hint:#516779;
+  --accent:#075985; --on-accent:#fff; --pressed:#0c4a6e; --control:#e8f0f7;
+  --rule:#c5d7e4; --edge:#71899c;
+  --selected:#dcecf7; --selected-ink:#0b4c73; --selected-edge:#6894af;
+  --axis:#557b94; --finish:#dcecf7;
+  --sheet:#fff; --disabled-ink:#52697b; --error-ink:#9f2424; --gutter:20px;
+  --hero-wash:#e7f2f9; --hero-mark:#7499b4;
   --font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
   --font-reading:"DIN Alternate","Helvetica Neue",Arial,sans-serif;
   --font-motion:"Arial Narrow","Avenir Next Condensed","DIN Alternate",Arial,sans-serif;
@@ -21,6 +22,7 @@ page {
     --selected:rgba(234,255,67,.10); --selected-ink:#eaff43; --selected-edge:#b0be38;
     --axis:#eaff43; --finish:#172f40;
     --sheet:#102535; --error-ink:#ff827a;
+    --hero-wash:#0c202d; --hero-mark:#86a145;
   }
 }
 @media (max-width:340px) { page { --gutter:16px; } }

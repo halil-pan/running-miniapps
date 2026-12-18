@@ -3,6 +3,25 @@
 .home-identity { display:flex; align-items:center; gap:9px; }
 .pace-mark { width:22px; height:22px; flex:none; border-radius:4px; }
 .home-title { overflow:hidden; font-size:17px; font-weight:800; white-space:nowrap; text-overflow:ellipsis; }
+.pace-hero {
+  position:relative; isolation:isolate; display:flex; align-items:center; min-height:88px;
+  overflow:hidden; margin:0 0 13px; padding:9px 0 14px; border-bottom:1px solid var(--rule);
+  background:linear-gradient(105deg,var(--page) 30%,var(--hero-wash) 100%);
+}
+.pace-hero__contours { position:absolute; top:-15px; right:-30px; width:205px; height:118px; opacity:.30; pointer-events:none; }
+.pace-hero__mark { position:absolute; top:-12px; right:18px; color:var(--hero-mark); font-size:104px; line-height:1; opacity:.31; pointer-events:none; }
+.pace-hero__copy { position:relative; width:calc(100% - 78px); }
+.pace-hero__label { display:block; margin-bottom:5px; color:var(--accent); font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+.pace-hero__heading { display:block; color:var(--ink); font-size:clamp(20px,6.2vw,28px); line-height:1.12; font-weight:850; letter-spacing:-.025em; }
+.locale-en .pace-hero__heading { letter-spacing:-.045em; }
+@media(max-width:340px) {
+  .pace-hero__mark { right:8px; }
+  .pace-hero__copy { width:calc(100% - 68px); }
+}
+@media(prefers-color-scheme:dark) {
+  .pace-hero__contours { opacity:.24; }
+  .pace-hero__mark { opacity:.38; }
+}
 .stopwatch { position:relative; flex:none; width:18px; height:18px; border:1.6px solid currentColor; border-radius:50%; color:var(--accent); }
 .stopwatch::before,.stopwatch::after { content:""; position:absolute; left:50%; background:currentColor; }
 .stopwatch::before { width:33%; height:1.5px; top:-5px; transform:translateX(-50%); }
@@ -22,6 +41,7 @@
 }
 .choice { border:1px solid var(--rule); border-radius:10px; background:var(--control); color:var(--ink); }
 .choice[disabled] { opacity:.48; }
+@media(prefers-color-scheme:light) { .choice[disabled] { opacity:1; color:var(--disabled-ink); } }
 .choice::after,.text-button::after,.advanced-head::after { border:0; }
 .choice.selected { border-color:var(--selected-edge); background:var(--selected); color:var(--selected-ink); font-weight:700; }
 .action-icon { flex:none; width:16px; height:16px; }
