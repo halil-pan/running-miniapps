@@ -1,20 +1,20 @@
 @import 'styles/generated/design-tokens.wxss';
 
 page {
-  --secondary: #b5c2cf;
-  --ink-soft: #eaff43;
-  --sky: #eaff43;
-  --sun: #eaff43;
-  --sun-deep: #d4e82f;
-  --on-sun: #061018;
-  --sun-subtle: rgba(234, 255, 67, 0.1);
-  --paper: #04111b;
-  --surface-raised: #102535;
-  --surface: #0a1b29;
-  --muted: #8295a7;
-  --line: rgba(255, 255, 255, 0.16);
-  --control-line: rgba(255, 255, 255, 0.28);
-  --danger: #ff827a;
+  --secondary: #344e63;
+  --ink-soft: #0b4c73;
+  --sky: #075985;
+  --sun: #075985;
+  --sun-deep: #0c4a6e;
+  --on-sun: #ffffff;
+  --sun-subtle: #dcecf7;
+  --paper: #f4f8fc;
+  --surface-raised: #ffffff;
+  --surface: #e8f0f7;
+  --muted: #52697b;
+  --line: #b9cad8;
+  --control-line: #73899a;
+  --danger: #9f2424;
 
   background: var(--paper);
   color: var(--ink);
@@ -24,6 +24,26 @@ page {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Light is the baseline; WeChat applies the original Midnight palette in dark mode. */
+@media (prefers-color-scheme: dark) {
+  page {
+    --secondary: #b5c2cf;
+    --ink-soft: #eaff43;
+    --sky: #eaff43;
+    --sun: #eaff43;
+    --sun-deep: #d4e82f;
+    --on-sun: #061018;
+    --sun-subtle: rgba(234, 255, 67, 0.1);
+    --paper: #04111b;
+    --surface-raised: #102535;
+    --surface: #0a1b29;
+    --muted: #8295a7;
+    --line: rgba(255, 255, 255, 0.16);
+    --control-line: rgba(255, 255, 255, 0.28);
+    --danger: #ff827a;
+  }
 }
 
 view,
@@ -137,7 +157,7 @@ button.btn {
 }
 
 .btn[disabled] {
-  opacity: 0.55;
+  opacity: 1;
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--control-line);
@@ -155,13 +175,13 @@ button.btn {
 }
 
 .tag--sky {
-  color: #075985;
-  background: rgba(56, 189, 248, 0.16);
+  color: var(--ink-soft);
+  background: var(--sun-subtle);
 }
 
 .tag--sun {
-  color: var(--sun);
-  background: rgba(224, 194, 143, 0.28);
+  color: var(--ink-soft);
+  background: var(--sun-subtle);
 }
 
 .stack {
@@ -189,7 +209,7 @@ button.btn {
 }
 
 .input-placeholder {
-  color: #b3c0c8;
+  color: var(--muted);
 }
 
 .btn--with-icon {
@@ -253,5 +273,22 @@ button.btn--ghost:active:not([disabled]) {
 @media (prefers-reduced-motion: reduce) {
   button.btn {
     transition: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tag--sky {
+    color: #075985;
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .tag--sun {
+    color: var(--sun);
+    background: rgba(224, 194, 143, 0.28);
+  }
+  .input-placeholder {
+    color: #b3c0c8;
+  }
+  .btn[disabled] {
+    opacity: 0.55;
   }
 }

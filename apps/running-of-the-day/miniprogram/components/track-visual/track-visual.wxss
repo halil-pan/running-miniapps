@@ -1,5 +1,7 @@
 :host {
   display: block;
+  --track-line: var(--sun, #075985);
+  --track-start: var(--paper, #f4f8fc);
 }
 .track-visual {
   position: relative;
@@ -11,7 +13,7 @@
   height: 2px;
   margin-top: -1px;
   border-radius: 2px;
-  background: var(--sun, #eaff43);
+  background: var(--track-line);
   transform-origin: 0 50%;
 }
 .track-visual__start,
@@ -19,7 +21,7 @@
   position: absolute;
   width: 7px;
   height: 7px;
-  border: 1.5px solid var(--sun, #eaff43);
+  border: 1.5px solid var(--track-line);
   box-sizing: border-box;
   border-radius: 50%;
   transform: translate(-50%, -50%);
@@ -27,8 +29,15 @@
 .track-visual__start {
   width: 10px;
   height: 10px;
-  background: var(--paper, #04111b);
+  background: var(--track-start);
 }
 .track-visual__end {
-  background: var(--sun, #eaff43);
+  background: var(--track-line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --track-line: var(--sun, #eaff43);
+    --track-start: var(--paper, #04111b);
+  }
 }

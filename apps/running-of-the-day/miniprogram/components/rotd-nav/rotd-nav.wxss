@@ -7,7 +7,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  background: var(--paper, #04111b);
+  background: var(--paper, #f4f8fc);
 }
 
 .nav-title {
@@ -15,7 +15,7 @@
   box-sizing: border-box;
   display: block;
   overflow: hidden;
-  color: #fff;
+  color: var(--ink, #14283a);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -30,9 +30,9 @@
   box-sizing: border-box;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--control-line, #73899a);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.38);
+  background: transparent;
 }
 
 button.nav-button {
@@ -55,7 +55,7 @@ button.nav-button::after {
 }
 
 button.nav-button--pressed {
-  background: rgba(255, 255, 255, 0.11);
+  background: var(--sun-subtle, #dcecf7);
 }
 
 button.nav-button[disabled] {
@@ -69,6 +69,7 @@ button.nav-button[disabled] .nav-icon {
 .nav-icon {
   width: 17px;
   height: 17px;
+  filter: brightness(0) invert(0.16);
 }
 
 .nav-divider {
@@ -76,5 +77,27 @@ button.nav-button[disabled] .nav-icon {
   align-self: center;
   width: 1px;
   height: 62%;
-  background: rgba(255, 255, 255, 0.43);
+  background: var(--control-line, #73899a);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-bar {
+    background: var(--paper, #04111b);
+  }
+  .nav-title {
+    color: #fff;
+  }
+  .nav-capsule {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.38);
+  }
+  button.nav-button--pressed {
+    background: rgba(255, 255, 255, 0.11);
+  }
+  .nav-icon {
+    filter: none;
+  }
+  .nav-divider {
+    background: rgba(255, 255, 255, 0.43);
+  }
 }

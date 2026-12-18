@@ -13,7 +13,7 @@
 }
 
 .manage__total-sub {
-  color: #93a1ab;
+  color: var(--muted);
 }
 
 button.manage__action,
@@ -104,7 +104,7 @@ button.gear-op::after {
 .group__count {
   margin-left: 10rpx;
   font-size: 20rpx;
-  color: #a5b2bb;
+  color: var(--muted);
 }
 
 .gear-row {
@@ -248,7 +248,7 @@ button.archived__head {
   margin-bottom: 20rpx;
   font-size: 20rpx;
   line-height: 1.6;
-  color: #93a1ab;
+  color: var(--muted);
 }
 
 .manage__select {
@@ -358,4 +358,14 @@ button.category-chip--active {
   border-color: var(--sun);
   color: var(--sun);
   background: var(--sun-subtle);
+}
+
+@media (prefers-color-scheme: dark) {
+  .manage__total-sub,
+  .manage__hint {
+    color: #93a1ab;
+  }
+  .group__count {
+    color: #a5b2bb;
+  }
 }

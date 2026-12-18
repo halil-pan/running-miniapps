@@ -57,7 +57,7 @@
       "name": "circle-check",
       "upstream": "circle-check",
       "sha256": "6d154dfdb63567fd387aa3c5f70ad49d29db41ab921b0338dc3184980c0bee4c",
-      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+      "changes": "set stroke colors for local light, accent and daylight SVG image rendering; geometry unchanged"
     },
     {
       "name": "share",

@@ -6,12 +6,16 @@
     "pages/gear-manage/gear-manage",
     "pages/poster/poster"
   ],
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "window": {
-    "navigationBarBackgroundColor": "#04111B",
-    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "@pageColor",
+    "navigationBarTextStyle": "@navText",
     "navigationBarTitleText": "ROTD",
-    "backgroundColor": "#04111B",
-    "backgroundTextStyle": "light"
+    "backgroundColor": "@pageColor",
+    "backgroundColorTop": "@pageColor",
+    "backgroundColorBottom": "@pageColor",
+    "backgroundTextStyle": "@backgroundText"
   },
   "style": "v2",
   "componentFramework": "glass-easel",

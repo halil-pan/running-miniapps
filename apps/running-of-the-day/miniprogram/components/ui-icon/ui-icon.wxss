@@ -9,3 +9,27 @@
   flex: none;
   pointer-events: none;
 }
+
+.icon--night {
+  display: none;
+}
+
+/* Recolor only local UI glyphs, never brand marks or render data. */
+.icon--light {
+  filter: brightness(0) invert(0.16);
+}
+.icon--dark {
+  filter: var(--primary-icon-filter, brightness(0) invert(1));
+}
+@media (prefers-color-scheme: dark) {
+  .icon--night {
+    display: block;
+  }
+  .icon--day {
+    display: none;
+  }
+  .icon--light,
+  .icon--dark {
+    filter: none;
+  }
+}

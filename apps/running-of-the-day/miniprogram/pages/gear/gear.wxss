@@ -38,7 +38,7 @@ button.gear-card::after {
 }
 
 .selected .eyebrow {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
 }
 
 .selected__count {
@@ -56,7 +56,7 @@ button.gear-card::after {
   align-items: center;
   gap: 6px 4px;
   padding: 16rpx 0;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.12);
+  border-top: 1rpx solid var(--line);
 }
 
 .selected-item--long .selected-item__body {
@@ -188,7 +188,7 @@ button.op--remove {
 .group__count {
   margin-left: 10rpx;
   font-size: 20rpx;
-  color: #a5b2bb;
+  color: var(--muted);
 }
 
 .gear-grid {
@@ -265,7 +265,7 @@ button.op--remove {
   flex: none;
   width: 24px;
   height: 24px;
-  color: #93a1ab;
+  color: var(--muted);
 }
 
 .gear-grid button.gear-card--on {
@@ -585,4 +585,19 @@ button.category-chip--active {
   border-color: var(--sun);
   color: var(--sun);
   background: var(--sun-subtle);
+}
+
+@media (prefers-color-scheme: dark) {
+  .selected .eyebrow {
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .selected-item {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+  .group__count {
+    color: #a5b2bb;
+  }
+  .gear-card__check {
+    color: #93a1ab;
+  }
 }

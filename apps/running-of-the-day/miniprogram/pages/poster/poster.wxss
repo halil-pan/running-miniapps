@@ -96,7 +96,7 @@
   border-radius: 18rpx;
   padding: 6rpx 13rpx;
   color: var(--ink);
-  background: rgba(13, 25, 43, 0.9);
+  background: var(--surface-raised);
   font-size: 21rpx;
 }
 
@@ -246,8 +246,8 @@
   gap: 6px;
   padding: 0 5px 0 12px;
   border-radius: 10px;
-  background: rgba(13, 25, 43, 0.89);
-  color: #d9e2ee;
+  background: var(--surface-raised);
+  color: var(--ink);
   font-size: 12px;
 }
 
@@ -263,7 +263,7 @@ button.poster-retry__action {
   padding: 0 8px;
   border: 0;
   background: transparent;
-  color: #fff9ed;
+  color: var(--sun);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
@@ -464,5 +464,23 @@ button.poster-retry__action::after {
 
   .poster-panel .poster-choices .btn {
     font-size: 12px;
+  }
+}
+
+/* Keep the notice legible over the independent, unchanged PNG. */
+.poster-actions .btn--primary:not(.poster-action--busy)[disabled] {
+  --primary-icon-filter: brightness(0) invert(0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+  .poster-updating {
+    background: rgba(13, 25, 43, 0.9);
+  }
+  .poster-retry {
+    background: rgba(13, 25, 43, 0.89);
+    color: #d9e2ee;
+  }
+  button.poster-retry__action {
+    color: #fff9ed;
   }
 }

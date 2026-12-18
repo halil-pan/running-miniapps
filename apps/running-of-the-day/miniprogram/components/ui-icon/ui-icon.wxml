@@ -1,1 +1,5 @@
-<image wx:if="{{iconSrc}}" class="icon" src="{{iconSrc}}" mode="aspectFit" aria-hidden="true" style="width:{{iconSize}}px;height:{{iconSize}}px" />
+<image wx:if="{{iconSrc && iconTone !== 'accent'}}" class="icon icon--{{iconTone}}" src="{{iconSrc}}" mode="aspectFit" aria-hidden="true" style="width:{{iconSize}}px;height:{{iconSize}}px" />
+<block wx:elif="{{iconSrc}}">
+  <image class="icon icon--night" src="{{iconSrc}}" mode="aspectFit" aria-hidden="true" style="width:{{iconSize}}px;height:{{iconSize}}px" />
+  <image class="icon icon--day" src="/assets/ui-icons/circle-check-day.svg" mode="aspectFit" aria-hidden="true" style="width:{{iconSize}}px;height:{{iconSize}}px" />
+</block>

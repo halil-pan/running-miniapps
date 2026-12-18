@@ -20,7 +20,8 @@
       </view>
     </block>
     <block wx:else>
-      <image class="home-shoe" src="/assets/ui/running-shoe.svg" mode="aspectFit" aria-hidden="true" />
+      <image class="home-shoe home-shoe--night" src="/assets/ui/running-shoe.svg" mode="aspectFit" aria-hidden="true" />
+      <image class="home-shoe home-shoe--day" src="/assets/ui/running-shoe-day.svg" mode="aspectFit" aria-hidden="true" />
       <text class="home-empty">{{dateKey === currentToday ? '今天还没有跑步记录' : '这一天还没有跑步记录'}}</text>
       <text class="home-hint">从微信聊天导入 FIT，或手动录入成绩。</text>
     </block>

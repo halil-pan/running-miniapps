@@ -35,7 +35,7 @@ Component({
     tone: { type: String, value: 'light' },
     size: { type: String, value: '20' },
   },
-  data: { iconSrc: '', iconSize: 20 },
+  data: { iconSrc: '', iconSize: 20, iconTone: 'light' },
   observers: {
     'name,tone,size'(name: string, tone: string, size: string) {
       const suffix =
@@ -45,6 +45,7 @@ Component({
             ? 'dark'
             : 'light';
       this.setData({
+        iconTone: suffix,
         iconSrc: ICONS.has(name) ? `/assets/ui-icons/${name}-${suffix}.svg` : '',
         iconSize: Math.min(24, Math.max(12, Number(size) || 20)),
       });

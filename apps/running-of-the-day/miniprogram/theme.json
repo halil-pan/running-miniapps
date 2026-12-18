@@ -1,0 +1,14 @@
+{
+  "light": {
+    "navText": "black",
+    "pageColor": "#f4f8fc",
+    "posterBackdropColor": "#f4f8fc",
+    "backgroundText": "dark"
+  },
+  "dark": {
+    "navText": "white",
+    "pageColor": "#04111b",
+    "posterBackdropColor": "#0d192b",
+    "backgroundText": "light"
+  }
+}
