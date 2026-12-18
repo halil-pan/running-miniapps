@@ -17,14 +17,16 @@
 .track-visual__start,
 .track-visual__end {
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border: 1.5px solid var(--sun, #eaff43);
   box-sizing: border-box;
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
 .track-visual__start {
+  width: 10px;
+  height: 10px;
   background: var(--paper, #04111b);
 }
 .track-visual__end {

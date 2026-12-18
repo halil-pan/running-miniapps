@@ -74,10 +74,10 @@
 .duration-input {
   height: 48px;
   min-width: 0;
-  font-size: 38px;
+  font-size: 36px;
   line-height: 1.05;
   text-align: right;
-  padding: 0 6px 0 2px;
+  padding: 0 12px 0 3px;
   color: var(--ink);
   border-bottom: 1px solid var(--control-line);
 }
@@ -93,11 +93,11 @@
 }
 
 .duration-input--minutes {
-  width: clamp(70px, 22vw, 104px);
+  width: clamp(79px, 24vw, 105px);
 }
 
 .duration-input--seconds {
-  width: 50px;
+  width: 58px;
 }
 
 .duration-colon {
