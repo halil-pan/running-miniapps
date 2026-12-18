@@ -2,7 +2,7 @@
  * FIT reader 回归测试：用测试里自造的 FIT 二进制覆盖正常文件、截断、字段缺失、
  * CRC / 定义异常、压缩时间戳与未知 message。
  *
- *   npm test
+ *   pnpm --filter @running/running-of-the-day test
  *
  * 用 Node 自带的类型剥离直接加载 TypeScript，不需要构建产物。
  */

@@ -4,9 +4,9 @@
 
 ## 打开工程
 
-在微信开发者工具中导入**本仓库根目录**（包含 `project.config.json` 的目录），直接点击“编译”。配置中的 `miniprogramRoot` 为 `miniprogram/`，AppID 沿用 `wx6c64a5c2999ff1c9`，基础库配置 `3.18.2`；实际运行版本以证据为准。
+在微信开发者工具中导入**`apps/marathon-pace`**（包含 `project.config.json` 的目录），直接点击“编译”。配置中的 `miniprogramRoot` 为 `miniprogram/`，模板使用游客 AppID，真机与发行请用独立本机工程配置，基础库配置 `3.18.2`；实际运行版本以证据为准。
 
-不需要安装业务依赖，也不需要运行构建或监听命令。直接修改 `miniprogram/` 下的原生文件。`project.private.config.json` 为工具个人设置，已忽略，不提交。
+小程序没有业务 npm 依赖。首次开发请在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm generate`。直接修改 `miniprogram/` 下的原生文件。`project.private.config.json` 为工具个人设置，已忽略，不提交。
 
 ```text
 project.config.json       微信开发者工具根工程配置
@@ -34,13 +34,12 @@ docs/                     计划、待验收清单、运行证据和历史文档
 在仓库根目录执行：
 
 ```sh
-node --test tests/
-python3 scripts/check-package.py --max-bytes 420000
+pnpm check:pace
 ```
 
-测试只需 Node，不需要 npm 安装；计算模块是小程序与 Node 共用的 CommonJS 源码。Python 脚本统计 `miniprogram/` 源文件的字节和 SHA-256，**不是微信编译包体或服务端包体**；加上 `--max-bytes 420000` 会在源文件总量超出该值时以非零码退出。
+单元测试使用 Node 内置测试运行器；计算模块是小程序与 Node 共用的 CommonJS 源码。Python 脚本统计 `miniprogram/` 源文件的字节和 SHA-256，**不是微信编译包体或服务端包体**；加上 `--max-bytes 420000` 会在源文件总量超出该值时以非零码退出。
 
-420000 是仓库自定的软预算，不是微信的包体限制（微信单包上限 2MB）。当前 main 约 411850 字节，离 420000 还有余量；预算用完时应当拆包或精简功能，而不是删注释和文案省字节。
+420000 是仓库自定的软预算，不是微信的包体限制（微信单包上限 2MB）。实际余量以检查输出为准；预算用完时应当拆包或精简功能，而不是删注释和文案省字节。
 
 ## 汇总验证的检查配置
 
@@ -53,12 +52,12 @@ node <hl-converge-integrate 目录>/scripts/hl-converge.mjs config set default-t
 
 ## 可选模拟器自动化
 
-只在需要自动化时安装微信官方 `miniprogram-automator@0.13.0`。依赖放在 `automation/`，不会打包进小程序。
+微信官方 `miniprogram-automator@0.13.0` 由工作区统一安装，不会打包进小程序。自动化必须在独立测试工程中运行。
 
 ```sh
-npm ci --prefix automation --ignore-scripts --no-audit --no-fund
-/Applications/wechatwebdevtools.app/Contents/MacOS/cli auto --project "$PWD" --auto-port 9422 --trust-project
-NODE_PATH="$PWD/automation/node_modules" node scripts/simulator-smoke.cjs
+pnpm install --frozen-lockfile
+/Applications/wechatwebdevtools.app/Contents/MacOS/cli auto --project "$DISPOSABLE_PACE_PROJECT" --auto-port 9422 --trust-project
+pnpm --filter @running/marathon-pace verify:devtools
 ```
 
 截图和结果默认写到忽略目录 `.local/smoke/`；也可传入输出目录。`WECHAT_WS` 可指定其他本地自动化端口。脚本不注入 Page 数据、计算结果或 wx mock。SDK 输入及组件事件检查不替代手动键盘、真实选择器弹起或手机验收。

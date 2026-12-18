@@ -1,0 +1,24 @@
+{
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "lint": "node ../../scripts/native-project.mjs lint",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test tests/*.test.cjs",
+    "verify:devtools": "node scripts/simulator-smoke.cjs",
+    "generate": "running-generate --app marathon-pace",
+    "dev": "running-generate --app marathon-pace --watch",
+    "build": "node ../../scripts/native-project.mjs build",
+    "check:generated": "running-generate --app marathon-pace --check",
+    "check:package": "node ../../scripts/native-project.mjs check && python3 scripts/check-package.py --max-bytes 420000",
+    "check": "pnpm run check:generated && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:package"
+  },
+  "devDependencies": {
+    "miniprogram-automator": "0.13.0",
+    "typescript": "~5.9.3",
+    "@running/design-tokens": "workspace:*",
+    "@running/design-token-generator": "workspace:*"
+  },
+  "name": "@running/marathon-pace"
+}

@@ -71,7 +71,7 @@ POC 基准与本次实测：
 
 ## 6. 测试与验证
 
-`npm test` 用 Node 自带类型剥离直接加载 TS，`scripts/fit-fixture.mjs` 在测试里现造 FIT 二进制：
+`pnpm --filter @running/running-of-the-day test` 用 Node 自带类型剥离直接加载 TS，`scripts/fit-fixture.mjs` 在测试里现造 FIT 二进制：
 
 | 用例                  | 覆盖                                                      |
 | --------------------- | --------------------------------------------------------- |
@@ -86,7 +86,7 @@ POC 基准与本次实测：
 | 大端文件              | 大端定义 + 数据可解析                                     |
 | 轨迹抽稀              | 静止点/无效点过滤、直线压成 2 点、15k 点落在一二百点      |
 
-`npm run verify:devtools` 通过微信文件选择 API 的测试替身导入 FIT 夹具，并检查运动日期、轨迹落盘、返回编辑及导出 PNG。截图路径见 [#15 验收记录](../release/issue-15-validation.md)。
+`pnpm --filter @running/running-of-the-day verify:devtools` 通过微信文件选择 API 的测试替身导入 FIT 夹具，并检查运动日期、轨迹落盘、返回编辑及导出 PNG。截图路径见 [#15 验收记录](../release/issue-15-validation.md)。
 
 ## 7. 已知限制
 

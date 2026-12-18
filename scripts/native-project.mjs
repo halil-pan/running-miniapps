@@ -1,0 +1,81 @@
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { dirname, join, relative, resolve, sep } from 'node:path'
+import { spawnSync } from 'node:child_process'
+
+const mode = process.argv[2]
+const root = process.cwd()
+const mini = join(root, 'miniprogram')
+const stage = join(root, 'dist', 'native-wechat')
+const configFile = join(root, 'project.config.json')
+const config = JSON.parse(readFileSync(configFile))
+if (config.compileType !== 'miniprogram' || config.miniprogramRoot !== 'miniprogram/') {
+  throw new Error('Expected a native WeChat project with its own miniprogram/ directory')
+}
+
+function walk(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === '.DS_Store') return []
+    const path = join(directory, entry.name)
+    if (entry.isSymbolicLink() || ['node_modules', 'miniprogram_npm', '.git', 'project.private.config.json'].includes(entry.name)) {
+      throw new Error(`Unexpected packaged file: ${path}`)
+    }
+    if (!entry.isFile() && !entry.isDirectory()) throw new Error(`Unexpected file type: ${path}`)
+    return entry.isDirectory() ? walk(path) : [path]
+  })
+}
+
+const files = walk(mini)
+function outputFile(path) {
+  if (!path.startsWith(mini + sep) || !files.includes(path)) {
+    throw new Error(`Missing or external runtime file: ${path}`)
+  }
+}
+const app = JSON.parse(readFileSync(join(mini, 'app.json')))
+outputFile(join(mini, 'app.wxss'))
+outputFile(join(mini, 'styles/generated/design-tokens.wxss'))
+for (const page of app.pages) {
+  outputFile(join(mini, page + '.json'))
+  outputFile(join(mini, page + '.wxml'))
+}
+for (const file of files) {
+  if (/\.[jt]s$/.test(file)) {
+    // Static ESM and CommonJS imports in the native app must resolve locally.
+    for (const [, target] of readFileSync(file, 'utf8').matchAll(/(?:\bfrom\s+|\bimport\s+|\brequire\(\s*|\bimport\(\s*)['"]([^'"]+)['"]/g)) {
+      if (!target.startsWith('.')) throw new Error(`Unexpected bare runtime import: ${target}`)
+      const base = resolve(dirname(file), target)
+      const match = [base, base + '.ts', base + '.js', base + '.json', join(base, 'index.ts'), join(base, 'index.js')]
+        .find((candidate) => files.includes(candidate))
+      outputFile(match ?? base)
+    }
+  }
+  if (!file.endsWith('.wxss')) continue
+  for (const [, target] of readFileSync(file, 'utf8').matchAll(/@import\s+["']([^"']+)["']/g)) {
+    outputFile(target.startsWith('/') ? resolve(mini, '.' + target) : resolve(dirname(file), target))
+  }
+}
+
+if (mode === 'lint') {
+  for (const file of [...files, ...walk(join(root, 'scripts')), ...walk(join(root, 'tests')), configFile]) {
+    if (file.endsWith('.json')) JSON.parse(readFileSync(file, 'utf8'))
+    if (/\.[cm]?js$/.test(file)) {
+      const result = spawnSync(process.execPath, ['--check', file], { stdio: 'inherit' })
+      if (result.status !== 0) process.exit(result.status ?? 1)
+    }
+  }
+  console.log('Native JS/JSON syntax passed')
+} else if (mode === 'build') {
+  rmSync(stage, { recursive: true, force: true })
+  mkdirSync(stage, { recursive: true })
+  for (const file of files) {
+    const target = join(stage, 'miniprogram', relative(mini, file))
+    mkdirSync(dirname(target), { recursive: true })
+    cpSync(file, target)
+  }
+  cpSync(configFile, join(stage, 'project.config.json'))
+  console.log(`Prepared dist/native-wechat (${files.length} runtime files; not a compiled WeChat package)`)
+} else if (mode === 'check') {
+  const size = files.reduce((sum, file) => sum + lstatSync(file).size, 0)
+  console.log(`Native source: ${files.length} files, ${size} bytes`)
+} else {
+  throw new Error('Expected lint, build or check')
+}

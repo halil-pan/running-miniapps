@@ -10,3 +10,6 @@ package-lock.json
 docs/prototype/screenshots/
 project.private.config.json
 assets/
+dist/
+.local/
+.turbo/

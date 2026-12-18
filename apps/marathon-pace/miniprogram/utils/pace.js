@@ -111,6 +111,9 @@ function splitUnits(finish, keySplits, points) {
   return splits;
 }
 
+/** @param {{distance?: string | number, targetValue?: string | number, paceValue?: string | number,
+ * startValue?: string | number, keySplits?: boolean, checkpointUnits?: number[],
+ * strategy?: string, deltaSeconds?: number, paceTolerance?: number}} [input] */
 function calculate({ distance, targetValue, paceValue, startValue, keySplits = false, checkpointUnits,
   strategy = 'even', deltaSeconds = 0, paceTolerance = 0 } = {}, t = paceText) {
   const parsed = parseDistance(distance, t);

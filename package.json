@@ -1,0 +1,23 @@
+{
+  "name": "running-miniapps",
+  "private": true,
+  "packageManager": "pnpm@10.30.0",
+  "engines": {
+    "node": "26.13.0"
+  },
+  "scripts": {
+    "dev": "node scripts/workspace.mjs dev",
+    "generate": "node scripts/workspace.mjs generate",
+    "build": "node scripts/workspace.mjs build",
+    "check:generated": "node scripts/workspace.mjs check:generated",
+    "check": "node scripts/workspace.mjs check",
+    "lint": "node scripts/workspace.mjs lint",
+    "typecheck": "node scripts/workspace.mjs typecheck",
+    "test": "node scripts/workspace.mjs test",
+    "check:rotd": "node scripts/workspace.mjs check running-of-the-day",
+    "check:pace": "node scripts/workspace.mjs check marathon-pace"
+  },
+  "devDependencies": {
+    "turbo": "2.8.19"
+  }
+}

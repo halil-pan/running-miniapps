@@ -12,7 +12,7 @@
 - [ ] 服务类目已选好（见第 4 节），并且主体类型能选到该类目（个人主体受限，需在平台上确认）。
 - [ ] 小程序名称已定：`ROTD`；主体为个人，类目维持「工具 > 备忘录」「工具 > 信息查询」。名称与简介里**不要**出现「最」「第一」「官方」「微信」等词。
 - [ ] 版本号已确认。`package.json` 与 `miniprogram/app.ts` 的 `globalData.version` 都是 `1.0.0`，两处已同步。
-- [ ] `npm run check` 通过；`npm run verify:devtools` 通过（开发者工具导出与页面流程无回归）。
+- [ ] `pnpm check:rotd` 通过；`pnpm --filter @running/running-of-the-day verify:devtools` 通过（开发者工具导出与页面流程无回归）。
 - [ ] [device-checklist.md](device-checklist.md) 第 1–8 项在 iOS / Android 各至少一台机上全绿，证据截图已存档。
 - [ ] 小程序头像准备好：`assets/logo/icon-144.png`（144×144）与 `assets/logo/icon-512.png`（512×512）已存在，提交时按平台要求的规格上传，不要用带圆角的 `icon-rounded-512.png` 去撞平台的圆角裁切。
 - [ ] 主包体积在平台限制内（当前无运行时依赖，`docs/`、`assets/` 已在 `project.config.json` 的 `packOptions.ignore` 里排除，理论上很小；仍要在「详情 → 本地代码」里看一眼实际体积）。

@@ -11,6 +11,6 @@
 
 ## 验证方式
 
-执行 `npm run check` 和 `npm run verify:devtools`。改版前后使用同一有效 FIT 前台解析、相同设备和字体、背景及装备，比较默认、配图、无轨迹与角位/署名组合的 1080×1440 PNG。实际读屏、软键盘、系统相册和分享需要分别用 iOS 与 Android 真机验证，不能用模拟回调代替。
+执行 `pnpm check:rotd` 和 `pnpm --filter @running/running-of-the-day verify:devtools`。改版前后使用同一有效 FIT 前台解析、相同设备和字体、背景及装备，比较默认、配图、无轨迹与角位/署名组合的 1080×1440 PNG。实际读屏、软键盘、系统相册和分享需要分别用 iOS 与 Android 真机验证，不能用模拟回调代替。
 
-验收脚本使用临时工程副本与每次唯一的本地存储及配图目录，防止中断后测试图片进入日常调试记录。未指定 AppID 时，可通过 `ROTD_DEVTOOLS_CONFIG=/路径/project.config.json npm run verify:devtools` 使用已有本机调试配置；不要提交含 AppID 的配置副本。
+验收脚本使用临时工程副本与每次唯一的本地存储及配图目录，防止中断后测试图片进入日常调试记录。未指定 AppID 时，可通过 `ROTD_DEVTOOLS_CONFIG=/路径/project.config.json pnpm --filter @running/running-of-the-day verify:devtools` 使用已有本机调试配置；不要提交含 AppID 的配置副本。

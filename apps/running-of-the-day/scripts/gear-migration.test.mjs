@@ -2,7 +2,7 @@
  * 装备库迁移回归测试：直接跑旧版 `rotd:v1:gear` 的数据形态，确认
  * 分类映射、字段补齐、脏数据过滤都不会丢用户已录入的装备。
  *
- *   npm run test:migration
+ *   pnpm --filter @running/running-of-the-day test
  *
  * 用 Node 自带的类型剥离加载 TypeScript，不引入编译产物或测试框架。
  */

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    ".node-version",
+    "scripts/native-project.mjs"
+  ],
+  "remoteCache": {
+    "enabled": false
+  },
+  "tasks": {
+    "generate": {
+      "inputs": [
+        "package.json",
+        "$TURBO_ROOT$/packages/design-tokens/**",
+        "$TURBO_ROOT$/tooling/design-token-generator/*.mjs",
+        "$TURBO_ROOT$/tooling/design-token-generator/package.json"
+      ],
+      "outputs": [
+        "miniprogram/styles/generated/**"
+      ]
+    },
+    "build": {
+      "dependsOn": [
+        "generate"
+      ],
+      "outputs": [
+        "dist/native-wechat/**"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!dist/**",
+        "!.local/**"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "generate"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "check:generated": {
+      "cache": false,
+      "outputs": []
+    },
+    "lint": {
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!dist/**",
+        "!.local/**"
+      ]
+    },
+    "typecheck": {
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!dist/**",
+        "!.local/**"
+      ]
+    },
+    "test": {
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!dist/**",
+        "!.local/**"
+      ],
+      "dependsOn": [
+        "^test"
+      ]
+    },
+    "check:package": {
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!dist/**",
+        "!.local/**"
+      ]
+    }
+  }
+}

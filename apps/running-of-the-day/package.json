@@ -1,17 +1,22 @@
 {
-  "name": "running-of-the-day",
+  "name": "@running/running-of-the-day",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "生成「当日跑步数据 + 装备」社交媒体分享图的微信小程序",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint . && pnpm run format:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --experimental-strip-types --test scripts/gear-migration.test.mjs scripts/fit-reader.test.mjs scripts/privacy-errors.test.mjs scripts/run-import-flow.test.mjs scripts/poster-editor.test.mjs scripts/brand-fallback.test.mjs scripts/issue18-gear.test.mjs scripts/devtools-isolation.test.mjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
-    "verify:devtools": "node scripts/verify-devtools.mjs"
+    "check": "pnpm run check:generated && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:package",
+    "verify:devtools": "node scripts/verify-devtools.mjs",
+    "generate": "running-generate --app running-of-the-day",
+    "dev": "running-generate --app running-of-the-day --watch",
+    "build": "node ../../scripts/native-project.mjs build",
+    "check:generated": "running-generate --app running-of-the-day --check",
+    "check:package": "node ../../scripts/native-project.mjs check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -21,7 +26,9 @@
     "miniprogram-automator": "^0.13.0",
     "prettier": "^3.10.2",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "@running/design-tokens": "workspace:*",
+    "@running/design-token-generator": "workspace:*"
   },
   "engines": {
     "node": ">=20"

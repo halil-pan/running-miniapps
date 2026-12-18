@@ -10,17 +10,17 @@
 - 夜跑分享卡为 1080 × 1440 PNG，可选照片、选择要展示的数据。预览显示实际生成的 PNG，保存和分享均使用该文件。分享菜单不可用时，可保存到相册再发送。
 - 数据保存在本机。首页日期菜单可以打开历史记录。配图按 [本地照片策略](features/photo-storage.md) 保留。
 
-用微信开发者工具导入仓库根目录。基础库为 3.18.2，TypeScript 由开发者工具编译。可用 AppID 写到已忽略的 `project.private.config.json`。首次启动进入空态，已保存的示例仍可从首页清空。
+用微信开发者工具导入 `apps/running-of-the-day`。基础库为 3.18.2，TypeScript 由开发者工具编译。可用 AppID 写到已忽略的 `project.private.config.json`。首次启动进入空态，已保存的示例仍可从首页清空。
 
 本地验证和待完成的真机项目见 [#15 验收记录](release/issue-15-validation.md)。
 
 ## 开发
 
 ```sh
-npm install
-npm run check             # typecheck + ESLint + Prettier + 装备迁移测试
-npm test                  # 单测：装备库迁移 + FIT reader + 失败分类（node:test）
-npm run verify:devtools   # 启动开发者工具自动化，逐页截图并验证导出
+pnpm install --frozen-lockfile
+pnpm check:rotd             # typecheck + ESLint + Prettier + 装备迁移测试
+pnpm --filter @running/running-of-the-day test                  # 单测：装备库迁移 + FIT reader + 失败分类（node:test）
+pnpm --filter @running/running-of-the-day verify:devtools   # 启动开发者工具自动化，逐页截图并验证导出
 ```
 
 `verify:devtools` 需要本机已登录微信开发者工具、配置了可用 AppID，并在「设置 → 安全设置」里开启 CLI/HTTP 调用。

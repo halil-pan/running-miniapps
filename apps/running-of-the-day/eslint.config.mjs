@@ -4,7 +4,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/**', 'miniprogram/miniprogram_npm/**', 'coverage/**'],
+    ignores: [
+      'node_modules/**',
+      'miniprogram/miniprogram_npm/**',
+      'coverage/**',
+      'dist/**',
+      '.local/**',
+      '.tmp/**',
+      '.turbo/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
