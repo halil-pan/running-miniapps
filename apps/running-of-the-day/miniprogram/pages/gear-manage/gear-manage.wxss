@@ -283,7 +283,7 @@ button.btn.manage__action {
   width: 100%;
   min-height: 54px;
   border-radius: 14px;
-  background: var(--sun);
+  background: var(--sun-fill);
   color: var(--on-sun);
   font-size: 17px;
   font-weight: 750;

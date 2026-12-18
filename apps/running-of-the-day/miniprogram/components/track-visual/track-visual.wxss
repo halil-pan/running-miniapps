@@ -1,7 +1,7 @@
 :host {
   display: block;
-  --track-line: var(--sun, #075985);
-  --track-start: var(--paper, #f4f8fc);
+  --track-line: var(--sun, #3d5215);
+  --track-start: var(--paper, #fcfdf6);
 }
 .track-visual {
   position: relative;

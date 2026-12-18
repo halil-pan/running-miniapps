@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { messagesFor } = require('../miniprogram/i18n');
 const { light, dark } = require('../miniprogram/theme.json');
 const app = require('../miniprogram/app.json');
 const read = file => fs.readFileSync(path.join(__dirname, '../miniprogram', file), 'utf8');
@@ -42,9 +41,9 @@ test('daylight palette meets 4.5:1 for regular text and 3:1 for meaningful input
   assert.ok(ink, 'generated daylight ink role');
   const roles = { ...lightRoles, ink };
   const pairs = [
-    ['ink', 'page'], ['ink', 'control'], ['ink', 'sheet'], ['ink', 'hero-wash'],
+    ['ink', 'page'], ['ink', 'control'], ['ink', 'sheet'],
     ['muted', 'page'], ['muted', 'sheet'], ['hint', 'control'], ['disabled-ink', 'control'],
-    ['accent', 'page'], ['accent', 'hero-wash'], ['on-accent', 'accent'], ['on-accent', 'pressed'],
+    ['accent', 'page'], ['on-accent', 'action'], ['on-accent', 'pressed'],
     ['selected-ink', 'selected'], ['error-ink', 'page']
   ];
   for (const [fg, bg] of pairs) {
@@ -53,12 +52,10 @@ test('daylight palette meets 4.5:1 for regular text and 3:1 for meaningful input
   assert.ok(contrast(roles.edge, roles.control) >= 3, 'input edge against control background');
 });
 
-test('original hero is decorative, bilingual, and precedes the first input', () => {
+test('home shows only the italic PACE wordmark over decorative wave artwork', () => {
   const template = read('pages/index/index.wxml');
-  const hero = template.match(/<view class="pace-hero">[\s\S]*?<view class="field">/)?.[0] || '';
-  assert.match(hero, /pace-hero-contours\.svg" mode="aspectFit" aria-hidden="true"/);
-  assert.match(hero, /aria-hidden="true">P<\/text>/);
-  assert.match(hero, /\{\{m\.heroHeading\}\}/);
-  assert.match(messagesFor('zh-CN').heroHeading, /[\p{Script=Han}]/u);
-  assert.doesNotMatch(messagesFor('en').heroHeading, /[\p{Script=Han}]/u);
+  const header = template.split('<view class="field">')[0];
+  assert.match(header, /home-contours\.svg" mode="aspectFill" aria-hidden="true"/);
+  assert.match(header, /<text id="home-title" class="home-title athletic" aria-label="\{\{m\.appTitle\}\}"[^>]+>PACE<\/text>/);
+  assert.doesNotMatch(header, /pace-mark|pace-hero|heroHeading|>\{\{m\.appTitle\}\}<|>P<\/text>/);
 });

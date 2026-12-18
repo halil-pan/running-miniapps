@@ -7,7 +7,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  background: var(--paper, #f4f8fc);
+  background: var(--paper, #fcfdf6);
 }
 
 .nav-title {
@@ -15,7 +15,7 @@
   box-sizing: border-box;
   display: block;
   overflow: hidden;
-  color: var(--ink, #14283a);
+  color: var(--ink, #172218);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -30,7 +30,7 @@
   box-sizing: border-box;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--control-line, #73899a);
+  border: 1px solid var(--control-line, #76834f);
   border-radius: 999px;
   background: transparent;
 }
@@ -55,7 +55,7 @@ button.nav-button::after {
 }
 
 button.nav-button--pressed {
-  background: var(--sun-subtle, #dcecf7);
+  background: var(--sun-subtle, #edf7ae);
 }
 
 button.nav-button[disabled] {
@@ -77,7 +77,7 @@ button.nav-button[disabled] .nav-icon {
   align-self: center;
   width: 1px;
   height: 62%;
-  background: var(--control-line, #73899a);
+  background: var(--control-line, #76834f);
 }
 
 @media (prefers-color-scheme: dark) {

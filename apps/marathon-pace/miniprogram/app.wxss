@@ -2,13 +2,12 @@
 
 /* Midnight Athletic follows WeChat theme. */
 page {
-  --page:#f4f8fc; --muted:#52697b; --hint:#516779;
-  --accent:#075985; --on-accent:#fff; --pressed:#0c4a6e; --control:#e8f0f7;
-  --rule:#c5d7e4; --edge:#71899c;
-  --selected:#dcecf7; --selected-ink:#0b4c73; --selected-edge:#6894af;
-  --axis:#557b94; --finish:#dcecf7;
-  --sheet:#fff; --disabled-ink:#52697b; --error-ink:#9f2424; --gutter:20px;
-  --hero-wash:#e7f2f9; --hero-mark:#7499b4;
+  --page:#fcfdf6; --muted:#55604a; --hint:#586249;
+  --accent:#3d5215; --action:#e8f548; --on-accent:#182218; --pressed:#d8ea32; --control:#f1f4e8;
+  --rule:#d7dfc4; --edge:#76834f;
+  --selected:#edf7ae; --selected-ink:#35470f; --selected-edge:#798b37;
+  --axis:#6b7d42; --finish:#edf7ae;
+  --sheet:#fff; --disabled-ink:#55604a; --error-ink:#9f2424; --gutter:20px;
   --font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
   --font-reading:"DIN Alternate","Helvetica Neue",Arial,sans-serif;
   --font-motion:"Arial Narrow","Avenir Next Condensed","DIN Alternate",Arial,sans-serif;
@@ -17,17 +16,16 @@ page {
 @media (prefers-color-scheme:dark) {
   page {
     --page:#04111b; --muted:#b5c2cf; --hint:#8295a7;
-    --accent:#eaff43; --on-accent:#061018; --pressed:#d4e82f; --control:#0a1b29;
+    --accent:#eaff43; --action:#eaff43; --on-accent:#061018; --pressed:#d4e82f; --control:#0a1b29;
     --rule:rgba(255,255,255,.16); --edge:rgba(255,255,255,.28);
     --selected:rgba(234,255,67,.10); --selected-ink:#eaff43; --selected-edge:#b0be38;
     --axis:#eaff43; --finish:#172f40;
     --sheet:#102535; --error-ink:#ff827a;
-    --hero-wash:#0c202d; --hero-mark:#86a145;
   }
 }
 @media (max-width:340px) { page { --gutter:16px; } }
 .athletic { font-family:var(--font-motion); font-style:italic; font-weight:900; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
-.midnight-primary { background:var(--accent)!important; color:var(--on-accent)!important; border-color:transparent!important; min-height:54px!important; border-radius:14px!important; font-size:17px!important; font-weight:700!important; }
+.midnight-primary { background:var(--action)!important; color:var(--on-accent)!important; border-color:transparent!important; min-height:54px!important; border-radius:14px!important; font-size:17px!important; font-weight:700!important; }
 .midnight-primary.control-hover { background:var(--pressed)!important; opacity:1; }
 .contour { position:relative; overflow:hidden; }
 .contour::after {

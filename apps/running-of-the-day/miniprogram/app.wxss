@@ -1,19 +1,20 @@
 @import 'styles/generated/design-tokens.wxss';
 
 page {
-  --secondary: #344e63;
-  --ink-soft: #0b4c73;
-  --sky: #075985;
-  --sun: #075985;
-  --sun-deep: #0c4a6e;
-  --on-sun: #ffffff;
-  --sun-subtle: #dcecf7;
-  --paper: #f4f8fc;
+  --secondary: #3f4e38;
+  --ink-soft: #35470f;
+  --sky: #3d5215;
+  --sun: #3d5215;
+  --sun-fill: #e8f548;
+  --sun-deep: #d8ea32;
+  --on-sun: #182218;
+  --sun-subtle: #edf7ae;
+  --paper: #fcfdf6;
   --surface-raised: #ffffff;
-  --surface: #e8f0f7;
-  --muted: #52697b;
-  --line: #b9cad8;
-  --control-line: #73899a;
+  --surface: #f1f4e8;
+  --muted: #55604a;
+  --line: #d7dfc4;
+  --control-line: #76834f;
   --danger: #9f2424;
 
   background: var(--paper);
@@ -33,6 +34,7 @@ page {
     --ink-soft: #eaff43;
     --sky: #eaff43;
     --sun: #eaff43;
+    --sun-fill: #eaff43;
     --sun-deep: #d4e82f;
     --on-sun: #061018;
     --sun-subtle: rgba(234, 255, 67, 0.1);
@@ -132,7 +134,7 @@ button.btn {
 
 .btn--primary {
   color: var(--on-sun);
-  background: var(--sun);
+  background: var(--sun-fill);
 }
 
 .btn--dark {

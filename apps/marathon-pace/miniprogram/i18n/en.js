@@ -27,8 +27,6 @@ module.exports = {
   finish: 'Finish',
   halfway: 'Halfway',
   appTitle: 'Marathon Pace Calculator',
-  heroLabel: 'Race plan',
-  heroHeading: 'Run your pace.',
   generatingImage: 'Generating…',
   workoutPhases: 'Training phases',
   myBaselineVDOT: 'My baseline VDOT',

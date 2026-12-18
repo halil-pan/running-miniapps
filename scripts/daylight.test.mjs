@@ -39,22 +39,22 @@ const apps = {
   'running-of-the-day': {
     background: 'paper',
     pairs: [
-      ['ink', 'paper'], ['secondary', 'surface'], ['muted', 'surface'], ['on-sun', 'sun'],
-      ['on-sun', 'sun-deep'], ['ink-soft', 'sun-subtle'], ['danger', 'paper'],
+      ['ink', 'paper'], ['secondary', 'surface'], ['muted', 'surface'], ['on-sun', 'sun-fill'],
+      ['on-sun', 'sun-deep'], ['ink-soft', 'sun-subtle'], ['sun', 'paper'], ['danger', 'paper'],
     ],
     shape: [['control-line', 'paper']],
     // Night selected/edge roles use alpha and are checked separately in rendered QA.
-    night: [['ink', 'paper'], ['muted', 'surface'], ['on-sun', 'sun'], ['danger', 'paper']],
+    night: [['ink', 'paper'], ['muted', 'surface'], ['on-sun', 'sun-fill'], ['danger', 'paper']],
   },
   'marathon-pace': {
     background: 'page',
     pairs: [
-      ['ink', 'page'], ['muted', 'control'], ['hint', 'control'], ['on-accent', 'accent'],
-      ['on-accent', 'pressed'], ['selected-ink', 'selected'], ['error-ink', 'page'],
+      ['ink', 'page'], ['muted', 'control'], ['hint', 'control'], ['on-accent', 'action'],
+      ['on-accent', 'pressed'], ['selected-ink', 'selected'], ['accent', 'page'], ['error-ink', 'page'],
       ['disabled-ink', 'control'],
     ],
     shape: [['edge', 'page'], ['axis', 'page']],
-    night: [['ink', 'page'], ['muted', 'control'], ['on-accent', 'accent'], ['error-ink', 'page']],
+    night: [['ink', 'page'], ['muted', 'control'], ['on-accent', 'action'], ['error-ink', 'page']],
   },
 };
 
@@ -68,8 +68,8 @@ for (const [app, config] of Object.entries(apps)) {
     const generated = palette(read(app, 'styles/generated/design-tokens.wxss'));
     for (const mode of ['light', 'dark']) {
       const roles = { ...generated.light, ...source.light, ...(mode === 'dark' ? { ...generated.dark, ...source.dark } : {}) };
-      assert.equal(roles.ink, mode === 'light' ? '#14283a' : '#f8fafc');
-      assert.equal(roles[config.background], mode === 'light' ? '#f4f8fc' : '#04111b');
+      assert.equal(roles.ink, mode === 'light' ? '#172218' : '#f8fafc');
+      assert.equal(roles[config.background], mode === 'light' ? '#fcfdf6' : '#04111b');
       const resolveNative = (key) => {
         const ref = appJson.window[key];
         assert.match(ref, /^@\w+$/);
@@ -92,3 +92,10 @@ for (const [app, config] of Object.entries(apps)) {
     }
   });
 }
+
+test('配速首页与 ROTD 使用同一波浪，独立原生包不跨应用读取', () => {
+  assert.equal(
+    read('marathon-pace', 'assets/home-contours.svg'),
+    read('running-of-the-day', 'assets/ui/contours.svg'),
+  );
+});

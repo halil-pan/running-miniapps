@@ -21,8 +21,10 @@
   <text wx:if="{{error}}" id="{{kind}}-duration-error" class="duration-error" aria-role="alert">{{m.durationInputError}}</text>
 </template>
 <view class="wrapper locale-{{locale}}" aria-hidden="{{exportOpen || splitOpen || favoritesOpen}}" style="--navigation-height: {{navigation.height}}px">
+  <image class="home-contours" src="/assets/home-contours.svg" mode="aspectFill" aria-hidden="true" />
   <view class="home-nav" style="padding-top: {{navigation.top}}px; padding-right: {{navigation.right}}px">
-    <view class="home-identity"><image class="pace-mark" src="/assets/pace-mark.png" aria-hidden="true"/><text id="home-title" class="home-title" style="line-height: {{navigation.bar}}px">{{m.appTitle}}</text></view>
+    <image class="home-contours" src="/assets/home-contours.svg" mode="aspectFill" aria-hidden="true" />
+    <text id="home-title" class="home-title athletic" aria-label="{{m.appTitle}}" style="line-height: {{navigation.bar}}px">PACE</text>
   </view>
   <view wx:if="{{finishDuration && showStickyResult}}" id="sticky-result" class="sticky-result">
     <view class="sticky-result-content">
@@ -41,15 +43,6 @@
         <image class="action-icon action-icon-light" src="/assets/kubai-line/arrow-up-light.svg" aria-hidden="true" />
         <image class="action-icon action-icon-dark" src="/assets/kubai-line/arrow-up-dark.svg" aria-hidden="true" />
       </button>
-    </view>
-  </view>
-
-  <view class="pace-hero">
-    <image class="pace-hero__contours" src="/assets/pace-hero-contours.svg" mode="aspectFit" aria-hidden="true" />
-    <text class="pace-hero__mark athletic" aria-hidden="true">P</text>
-    <view class="pace-hero__copy">
-      <text class="pace-hero__label">{{m.heroLabel}}</text>
-      <text id="pace-hero-heading" class="pace-hero__heading">{{m.heroHeading}}</text>
     </view>
   </view>
 

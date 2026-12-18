@@ -19,7 +19,7 @@
   filter: brightness(0) invert(0.16);
 }
 .icon--dark {
-  filter: var(--primary-icon-filter, brightness(0) invert(1));
+  filter: var(--primary-icon-filter, none);
 }
 @media (prefers-color-scheme: dark) {
   .icon--night {

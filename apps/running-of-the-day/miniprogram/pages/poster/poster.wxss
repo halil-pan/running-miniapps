@@ -380,7 +380,7 @@ button.poster-retry__action::after {
 }
 
 .poster-actions .btn--primary.poster-action--busy[disabled] {
-  background: var(--sun);
+  background: var(--sun-fill);
   color: var(--on-sun);
   border-color: var(--sun);
 }
@@ -444,7 +444,7 @@ button.poster-retry__action::after {
 
 .attribution-toggle--on .attribution-track {
   justify-content: flex-end;
-  background: var(--sun);
+  background: var(--sun-fill);
   border-color: var(--sun);
 }
 

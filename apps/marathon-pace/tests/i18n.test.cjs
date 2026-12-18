@@ -61,12 +61,10 @@ test('all four pages follow the changed WeChat locale on return without rewritin
       instance.onShow();
       assert.equal(instance.data.m[titleKey], messagesFor('en')[titleKey]);
       assert.equal(mockTitles.at(-1), messagesFor('en')[titleKey]);
-      if (pageName === 'index') assert.equal(instance.data.m.heroHeading, 'Run your pace.');
       language = 'zh-TW';
       instance.onShow();
       assert.equal(instance.data.m[titleKey], messagesFor('zh-CN')[titleKey]);
       assert.equal(mockTitles.at(-1), messagesFor('zh-CN')[titleKey]);
-      if (pageName === 'index') assert.equal(instance.data.m.heroHeading, '跑出你的节奏');
     }
   } finally {
     delete global.Page;

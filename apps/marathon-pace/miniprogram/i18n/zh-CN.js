@@ -3,8 +3,6 @@ const { paceMessages } = require('../utils/pace');
 module.exports = {
   ...paceMessages,
   appTitle: '马拉松配速计算器',
-  heroLabel: '赛事配速',
-  heroHeading: '跑出你的节奏',
   generatingImage: '生成中…',
   workoutPhases: '训练阶段',
   myBaselineVDOT: '我的基准 VDOT',

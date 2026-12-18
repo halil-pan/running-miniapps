@@ -99,9 +99,9 @@ test('共享规则：漂移不写回、双端浅色生效、模板使用默认�
   }
   const out = (slug) => join(root, 'apps', slug, 'miniprogram/styles/generated/design-tokens.wxss')
   for (const slug of ['running-of-the-day', 'marathon-pace']) {
-    assert.match(readFileSync(out(slug), 'utf8'), /--ink: #14283a;[^]*prefers-color-scheme: dark[^]*--ink: #f8fafc;/)
+    assert.match(readFileSync(out(slug), 'utf8'), /--ink: #172218;[^]*prefers-color-scheme: dark[^]*--ink: #f8fafc;/)
   }
-  assert.doesNotMatch(readFileSync(out('coverage-fixture'), 'utf8'), /#14283a|prefers-color-scheme/)
+  assert.doesNotMatch(readFileSync(out('coverage-fixture'), 'utf8'), /#172218|prefers-color-scheme/)
   const file = out('coverage-fixture')
   const correct = readFileSync(file)
   writeFileSync(file, 'hand edit')
