@@ -15,7 +15,7 @@ function createTranslator(locale) {
 
 function getLocale(api) {
   const language = api.getAppBaseInfo?.()?.language;
-  return !language || /^zh(?:[-_]|$)/i.test(language) ? 'zh-CN' : 'en';
+  return typeof language === 'string' && /^en(?:[-_]|$)/i.test(language.trim()) ? 'en' : 'zh-CN';
 }
 
 function distanceLabels(messages) {

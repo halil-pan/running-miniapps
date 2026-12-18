@@ -26,9 +26,52 @@ test('uses the current WeChat locale on each call', () => {
   assert.equal(getLocale(api), 'zh-CN');
   language = 'en_GB';
   assert.equal(getLocale(api), 'en');
-  language = 'fr';
+  language = 'EN-us';
   assert.equal(getLocale(api), 'en');
+  language = 'fr-FR';
+  assert.equal(getLocale(api), 'zh-CN');
+  language = null;
+  assert.equal(getLocale(api), 'zh-CN');
   assert.equal(getLocale({}), 'zh-CN');
+});
+
+test('all four pages follow the changed WeChat locale on return without rewriting the plan', () => {
+  const mockTitles = [];
+  let language = 'en_US';
+  global.wx = {
+    getAppBaseInfo: () => ({ language }),
+    getStorageSync: () => undefined,
+    setStorageSync: () => { throw new Error('Locale change may not persist a plan or a locale'); },
+    setNavigationBarTitle: ({ title }) => mockTitles.push(title),
+    onAppShow() {},
+    showShareMenu() {}
+  };
+  try {
+    for (const [pageName, titleKey] of [
+      ['index', 'appTitle'], ['forecast', 'forecastTitle'], ['training', 'trainingTitle'], ['workouts', 'workoutsTitle']
+    ]) {
+      let instance;
+      language = 'en_US';
+      global.Page = definition => {
+        instance = { ...definition, data: structuredClone(definition.data),
+          setData(patch, done) { Object.assign(this.data, patch); done?.(); } };
+      };
+      require(`../miniprogram/pages/${pageName}/${pageName}.js`);
+      instance.onLoad?.();
+      instance.onShow();
+      assert.equal(instance.data.m[titleKey], messagesFor('en')[titleKey]);
+      assert.equal(mockTitles.at(-1), messagesFor('en')[titleKey]);
+      if (pageName === 'index') assert.equal(instance.data.m.heroHeading, 'Run your pace.');
+      language = 'zh-TW';
+      instance.onShow();
+      assert.equal(instance.data.m[titleKey], messagesFor('zh-CN')[titleKey]);
+      assert.equal(mockTitles.at(-1), messagesFor('zh-CN')[titleKey]);
+      if (pageName === 'index') assert.equal(instance.data.m.heroHeading, '跑出你的节奏');
+    }
+  } finally {
+    delete global.Page;
+    delete global.wx;
+  }
 });
 
 test('English forecast errors and exported images use the current language', () => {
