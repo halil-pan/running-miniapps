@@ -2,6 +2,8 @@
 
 从仓库根目录执行工作区命令，从应用目录执行应用命令（也可以用 `pnpm --filter <包名> <脚本>`）。
 
+先用 `pnpm run help`、`pnpm run help build`、`pnpm run help marathon-pace check:package`、`pnpm apps` 或 `pnpm run doctor` 查询。支持 `--json`。
+
 逐条参考：[命令目录](../scripts/command-catalog.json)。`packages` 按 package.json 路径和脚本名查找，`standalone` 按入口路径查找；有 `commandRef` 时沿引用读相同命令记录。每条记录包含工作目录、命令/参数、前置条件、读写范围、失败修复和复验。应用脚本以 package.json 的实际执行串为准；目录中的 `script` 是核对用快照，不是第二个执行入口。
 
 - **`check:generated` 只读**。失败先检查权威输入，确认预期后运行 `generate`。运行 `build` 前先检查漂移，以免预期诊断被生成步骤覆盖。

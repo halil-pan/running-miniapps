@@ -14,11 +14,11 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [
-          "所选应用（默认两个微信应用） 的 miniprogram/styles/generated/",
+          "所选应用（默认所有声明的微信应用） 的 miniprogram/styles/generated/",
           "Turbo 本地缓存及日志（不修改源码）"
         ],
         "recovery": "查看监听输出，修复输入；Ctrl+C 停止。",
@@ -36,11 +36,11 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [
-          "所选应用（默认两个微信应用） 的 miniprogram/styles/generated/",
+          "所选应用（默认所有声明的微信应用） 的 miniprogram/styles/generated/",
           "Turbo 本地缓存及日志（不修改源码）"
         ],
         "recovery": "检查 Tokens JSON、应用覆盖和生成器错误；修复权威输入。",
@@ -58,12 +58,12 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [
-          "所选应用（默认两个微信应用） 的 miniprogram/styles/generated/",
-          "所选应用（默认两个微信应用） 的 dist/native-wechat/（覆盖独立产物目录）",
+          "所选应用（默认所有声明的微信应用） 的 miniprogram/styles/generated/",
+          "所选应用（默认所有声明的微信应用） 的 dist/native-wechat/（覆盖独立产物目录）",
           "Turbo 本地缓存及日志（不修改源码）"
         ],
         "recovery": "先跑 check:generated，按错误修复必需文件、生成物或非法运行时引用。",
@@ -81,7 +81,7 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [],
@@ -101,7 +101,7 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [
@@ -122,7 +122,7 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试"
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试"
         ],
         "writes": [
           "Turbo 本地缓存及日志（不修改源码）"
@@ -142,7 +142,7 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试"
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试"
         ],
         "writes": [
           "Turbo 本地缓存及日志（不修改源码）"
@@ -162,7 +162,7 @@
           "可选位置参数 <app-id>；省略检查全部微信应用"
         ],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试"
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试"
         ],
         "writes": [
           "Turbo 本地缓存及日志（不修改源码）"
@@ -180,7 +180,7 @@
         ],
         "args": [],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [
@@ -200,7 +200,7 @@
         ],
         "args": [],
         "reads": [
-          "所选应用（默认两个微信应用） 的源码、构建配置、脚本及测试",
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
           "packages/design-tokens/tokens.json、生成器源码"
         ],
         "writes": [
@@ -208,6 +208,62 @@
         ],
         "recovery": "停在第一个失败阶段。先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
         "verify": "再次执行同一命令；检查各子任务实际运行，不把成功当作发布。"
+      },
+      "help": {
+        "script": "node scripts/repo.mjs help",
+        "summary": "查询工具说明、参数、读写、副作用与复验",
+        "cwd": ".",
+        "usage": "pnpm run help",
+        "prerequisites": [
+          "Node 和 pnpm；可用 node scripts/repo.mjs help 绕过 pnpm 启动做诊断"
+        ],
+        "args": [
+          "可选命令名、应用目录与命令、或维护入口路径",
+          "--json 输出稳定字段"
+        ],
+        "reads": [
+          "命令目录、应用声明"
+        ],
+        "writes": [],
+        "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
+        "verify": "比较 --json 输出与实际状态；检查退出码。"
+      },
+      "apps": {
+        "script": "node scripts/repo.mjs apps",
+        "summary": "列出应用、产品能力、类型及主题依赖",
+        "cwd": ".",
+        "usage": "pnpm apps",
+        "prerequisites": [
+          "Node 和 pnpm；可用 node scripts/repo.mjs apps 绕过 pnpm 启动做诊断"
+        ],
+        "args": [
+          "--json 输出稳定字段"
+        ],
+        "reads": [
+          "应用声明"
+        ],
+        "writes": [],
+        "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
+        "verify": "比较 --json 输出与实际状态；检查退出码。"
+      },
+      "doctor": {
+        "script": "node scripts/repo.mjs doctor",
+        "summary": "诊断 Node、pnpm、Python 和可选微信本地条件",
+        "cwd": ".",
+        "usage": "pnpm run doctor",
+        "prerequisites": [
+          "Node 和 pnpm；可用 node scripts/repo.mjs doctor 绕过 pnpm 启动做诊断"
+        ],
+        "args": [
+          "可选应用目录",
+          "--json 输出稳定字段"
+        ],
+        "reads": [
+          ".node-version、根包清单、应用声明、私有配置文件是否存在（不读内容）"
+        ],
+        "writes": [],
+        "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
+        "verify": "比较 --json 输出与实际状态；检查退出码。"
       }
     },
     "apps/marathon-pace/package.json": {
@@ -774,6 +830,12 @@
       "commandRef": {
         "package": "apps/running-of-the-day/package.json",
         "script": "verify:devtools"
+      }
+    },
+    "scripts/repo.mjs": {
+      "commandRef": {
+        "package": "package.json",
+        "script": "help"
       }
     }
   }

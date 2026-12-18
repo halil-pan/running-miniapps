@@ -15,7 +15,10 @@
     "typecheck": "node scripts/workspace.mjs typecheck",
     "test": "node scripts/workspace.mjs test",
     "check:rotd": "node scripts/workspace.mjs check running-of-the-day",
-    "check:pace": "node scripts/workspace.mjs check marathon-pace"
+    "check:pace": "node scripts/workspace.mjs check marathon-pace",
+    "help": "node scripts/repo.mjs help",
+    "apps": "node scripts/repo.mjs apps",
+    "doctor": "node scripts/repo.mjs doctor"
   },
   "devDependencies": {
     "turbo": "2.8.19"
