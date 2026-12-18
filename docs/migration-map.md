@@ -10,3 +10,14 @@
 ## 事项定位
 
 旧仓 Issue 编号不等于新仓 Issue 编号，尤其是 ROTD #19、#20、草稿 PR #8 和配速 #28。功能迁移没有重启已取消的 COROS 项目，也不顺带重做已开发页面。私有迁移备份需保留原文、讨论、原作者、时间、附件与 diff；Git 合并不包含 GitHub 评论或审查。审核授权、订阅和跨仓跳转不能假设可迁移。除非新位置可搜索、可恢复及切换条件核对完毕，保留旧仓。
+
+### 已建立的新位置
+
+| 原事项 | 新位置 |
+| --- | --- |
+| ROTD #19（已取消） | [历史归档](archive/)；不重开 |
+| ROTD #20（开放） | [新 Issue #1](https://github.com/halil-pan/running-miniapps/issues/1)，原有四张画板同时保有离线副本 |
+| 配速 #28（开放） | [新 Issue #2](https://github.com/halil-pan/running-miniapps/issues/2)，原始七组画板标题保留于附件索引 |
+| ROTD 草稿 PR #8 | [草稿 PR #3](https://github.com/halil-pan/running-miniapps/pull/3)，仅原 FIT 可行性文档；保留 Git 作者及日期，未合并 |
+
+不要把旧编号换成当前仓中的相同数字。原生转移虽有跳转，不作为切换后唯一定位方式。原始归档与附件可从私有备份恢复。详见[验收与未验边界](migration-verification.md)。
