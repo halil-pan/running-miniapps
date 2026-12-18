@@ -2,14 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { rootDir, runTokens, sourcePath } from './generator.mjs';
+import { discoverTokenThemes, rootDir, runTokens, sourcePath } from './generator.mjs';
 
 try {
   const { values: { app, check, watch } } = parseArgs({
     options: { app: { type: 'string' }, check: { type: 'boolean' }, watch: { type: 'boolean' } },
   });
   if (!app || (check && watch)) {
-    throw new Error('用法：running-generate --app <running-of-the-day|marathon-pace> [--check|--watch]');
+    throw new Error('用法：running-generate --app <' + Object.keys(discoverTokenThemes()).join('|') + '> [--check|--watch]');
   }
   const generate = () => {
     const changed = runTokens({ app, check });

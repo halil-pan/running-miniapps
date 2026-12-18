@@ -1,6 +1,8 @@
 import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
+
+import { discoverApps } from './apps.mjs'
 
 const mode = process.argv[2]
 const root = process.cwd()
@@ -25,14 +27,16 @@ function walk(directory) {
 }
 
 const files = walk(mini)
-function outputFile(path) {
+function outputFile(path, source) {
   if (!path.startsWith(mini + sep) || !files.includes(path)) {
-    throw new Error(`Missing or external runtime file: ${path}`)
+    throw new Error(`${source ?? mini}: Missing or external runtime file: ${path}；改为本应用 miniprogram/ 内的文件后重跑 check:package。`)
   }
 }
 const app = JSON.parse(readFileSync(join(mini, 'app.json')))
 outputFile(join(mini, 'app.wxss'))
-outputFile(join(mini, 'styles/generated/design-tokens.wxss'))
+const appInfo = discoverApps().find(({ slug, kind }) => slug === basename(root) && kind === 'wechat')
+if (!appInfo) throw new Error('Missing native project declaration: ' + basename(root))
+if (appInfo.designThemes.length) outputFile(join(mini, 'styles/generated/design-tokens.wxss'))
 for (const page of app.pages) {
   outputFile(join(mini, page + '.json'))
   outputFile(join(mini, page + '.wxml'))
@@ -45,12 +49,17 @@ for (const file of files) {
       const base = resolve(dirname(file), target)
       const match = [base, base + '.ts', base + '.js', base + '.json', join(base, 'index.ts'), join(base, 'index.js')]
         .find((candidate) => files.includes(candidate))
-      outputFile(match ?? base)
+      outputFile(match ?? base, file)
     }
   }
-  if (!file.endsWith('.wxss')) continue
-  for (const [, target] of readFileSync(file, 'utf8').matchAll(/@import\s+["']([^"']+)["']/g)) {
-    outputFile(target.startsWith('/') ? resolve(mini, '.' + target) : resolve(dirname(file), target))
+  const localReference = (target) => outputFile(
+    target.startsWith('/') ? resolve(mini, '.' + target) : resolve(dirname(file), target), file)
+  if (file.endsWith('.wxss')) {
+    for (const [, target] of readFileSync(file, 'utf8').matchAll(/@import\s+["']([^"']+)["']/g)) localReference(target)
+  }
+  if (file.endsWith('.wxml')) {
+    const markup = readFileSync(file, 'utf8').replace(/<!--[^]*?-->/g, '')
+    for (const [, target] of markup.matchAll(/<(?:import|include|wxs)(?=\s)[^>]*?\ssrc\s*=\s*["']([^"']+)["']/g)) localReference(target)
   }
 }
 
@@ -75,7 +84,9 @@ if (mode === 'lint') {
   console.log(`Prepared dist/native-wechat (${files.length} runtime files; not a compiled WeChat package)`)
 } else if (mode === 'check') {
   const size = files.reduce((sum, file) => sum + lstatSync(file).size, 0)
-  console.log(`Native source: ${files.length} files, ${size} bytes`)
+  const budget = appInfo.sourceBudgetBytes
+  if (budget !== null && size > budget) throw new Error('源码包体 ' + size + ' bytes 超出 ' + budget + ' bytes；减少源资产后重跑 check:package（不等同微信编译包）。')
+  console.log(`Native source: ${files.length} files, ${size} bytes` + (budget === null ? '' : ' / ' + budget + ' budget bytes'))
 } else {
   throw new Error('Expected lint, build or check')
 }

@@ -20,5 +20,21 @@
     "@running/design-tokens": "workspace:*",
     "@running/design-token-generator": "workspace:*"
   },
-  "name": "@running/marathon-pace"
+  "name": "@running/marathon-pace",
+  "runningApp": {
+    "kind": "wechat",
+    "label": "马拉松配速计算器",
+    "storageNamespace": "pace-plan:",
+    "designThemes": [
+      "light",
+      "dark"
+    ],
+    "python": true,
+    "capabilities": [
+      "配速和分段",
+      "成绩预测和训练",
+      "打印手环",
+      "pacePlan 产品 Skill"
+    ]
+  }
 }

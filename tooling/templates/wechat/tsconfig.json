@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "module": "commonjs",
+    "target": "ES2022"
+  },
+  "include": [
+    "miniprogram/**/*.js",
+    "types/**/*.d.ts"
+  ]
+}

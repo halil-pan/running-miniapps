@@ -2,7 +2,8 @@
   "$schema": "https://turborepo.dev/schema.json",
   "globalDependencies": [
     ".node-version",
-    "scripts/native-project.mjs"
+    "scripts/native-project.mjs",
+    "scripts/apps.mjs"
   ],
   "remoteCache": {
     "enabled": false
@@ -13,7 +14,8 @@
         "package.json",
         "$TURBO_ROOT$/packages/design-tokens/**",
         "$TURBO_ROOT$/tooling/design-token-generator/*.mjs",
-        "$TURBO_ROOT$/tooling/design-token-generator/package.json"
+        "$TURBO_ROOT$/tooling/design-token-generator/package.json",
+        "$TURBO_ROOT$/apps/*/package.json"
       ],
       "outputs": [
         "miniprogram/styles/generated/**"

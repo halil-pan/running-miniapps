@@ -1,0 +1,5 @@
+{
+  "pages": ["pages/index/index"],
+  "window": { "navigationBarTitleText": "__SLUG__", "navigationBarTextStyle": "white", "navigationBarBackgroundColor": "#04111b" },
+  "sitemapLocation": "sitemap.json"
+}

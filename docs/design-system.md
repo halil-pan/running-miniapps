@@ -13,7 +13,7 @@
 
 ## 源与生成物
 
-- [设计源](../packages/design-tokens/tokens.json) 只接入了经源码对照同义、同色的正文 `ink`，共享色为 `#f8fafc`。配速浅色已有 `#161e27` 作为产品覆盖。两个 `app.wxss` 导入自己的 WXSS 后，其他变量和样式保持原位。
+- [设计源](../packages/design-tokens/tokens.json) 只接入了经源码对照同义、同色的正文 `ink`，配速浅色保留自己的覆盖。准确色值只在上面的 JSON 中维护。两个 `app.wxss` 导入自己的 WXSS 后，其他变量和样式保持原位。
 - [生成工具](../tooling/design-token-generator/) 使用确定顺序，无时间戳，直接输出 app 本地的 `miniprogram/styles/generated/design-tokens.wxss`。开发者工具无需 npm 或跨出小程序目录。该目录只允许生成器拥有的文件。
 - 改源后运行 `pnpm generate`，审查及提交对应 WXSS。单应用生成只写本应用。生成文件缺失、内容不同或目录有多余文件时 `pnpm check:generated` 失败，不覆盖工程；先检查报告，再明确执行生成或移除确认废弃的产物。目录或输出文件是软链接时，不跟随。
 - 等高线、背景、间距与其他色值先用家族规范协调。确认实际消费者行为等价后才扩充 JSON；字体版权、转发相册、低端机和真实打印应以各端单独验证为准。

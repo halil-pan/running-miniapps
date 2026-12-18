@@ -1,0 +1,1050 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "package.json": {
+      "dev": {
+        "script": "node scripts/workspace.mjs dev",
+        "summary": "持续监听 Token 源文件并重新生成；不是 Web 服务，也不启动微信工具。",
+        "cwd": ".",
+        "usage": "pnpm dev [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "所选应用（默认所有声明的微信应用） 的 miniprogram/styles/generated/",
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "查看监听输出，修复输入；Ctrl+C 停止。",
+        "verify": "在隔离副本修改 Token，观察目标输出更新、非目标不变。"
+      },
+      "generate": {
+        "script": "node scripts/workspace.mjs generate",
+        "summary": "显式生成各应用的本地 WXSS，保留应用覆盖。",
+        "cwd": ".",
+        "usage": "pnpm generate [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "所选应用（默认所有声明的微信应用） 的 miniprogram/styles/generated/",
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "检查 Tokens JSON、应用覆盖和生成器错误；修复权威输入。",
+        "verify": "重跑两次，确认第二次无字节差异，再执行相同范围 check:generated。"
+      },
+      "build": {
+        "script": "node scripts/workspace.mjs build",
+        "summary": "先 generate，再准备独立微信原生工程，非微信编译或上传。",
+        "cwd": ".",
+        "usage": "pnpm build [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "所选应用（默认所有声明的微信应用） 的 miniprogram/styles/generated/",
+          "所选应用（默认所有声明的微信应用） 的 dist/native-wechat/（覆盖独立产物目录）",
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "先跑 check:generated，按错误修复必需文件、生成物或非法运行时引用。",
+        "verify": "检查 dist/native-wechat/miniprogram 与项目配置；对目标应用单独检查、编译或预览。"
+      },
+      "check:generated": {
+        "script": "node scripts/workspace.mjs check:generated",
+        "summary": "只读比对生成物；缺失或漂移返回非零。",
+        "cwd": ".",
+        "usage": "pnpm check:generated [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "修正后重跑；用 git diff 确认命令本身没覆盖生成文件。"
+      },
+      "check": {
+        "script": "node scripts/workspace.mjs check",
+        "summary": "先只读比对生成物，再运行 lint、类型、测试、native/source 检查。",
+        "cwd": ".",
+        "usage": "pnpm check [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+          "Python 3（根检查选择配速或配速应用检查时必需；CI 对齐 3.12.16）"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码",
+          "先运行 check:repo，再只读检查生成物，之后才执行 lint/typecheck/test/包体"
+        ],
+        "writes": [
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "停在第一个失败阶段。先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "再次执行同一命令；检查各子任务实际运行，不把成功当作发布。"
+      },
+      "lint": {
+        "script": "node scripts/workspace.mjs lint",
+        "summary": "配速执行原生 JS/JSON 和运行时路径检查；ROTD 执行 ESLint 与 Prettier 样式检查。",
+        "cwd": ".",
+        "usage": "pnpm lint [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "按错误路径修复；格式错误先限缩改动，勿全量改无关文件。",
+        "verify": "重跑 lint，确认无额外源码差异。"
+      },
+      "typecheck": {
+        "script": "node scripts/workspace.mjs typecheck",
+        "summary": "按应用的 tsconfig 检查类型。",
+        "cwd": ".",
+        "usage": "pnpm typecheck [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "修复类型报错，不用宽类型或关闭检查绕过。",
+        "verify": "重跑 typecheck，观察 tsc 退出码。"
+      },
+      "test": {
+        "script": "node scripts/workspace.mjs test",
+        "summary": "运行应用的 Node 自动化测试。",
+        "cwd": ".",
+        "usage": "pnpm test [<app-id>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [
+          "可选位置参数 <app-id>；省略检查全部微信应用"
+        ],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "根据失败用例缩小范围，补正反向回归。",
+        "verify": "检查失败数为 0；不代表真机验证。"
+      },
+      "check:rotd": {
+        "script": "node scripts/workspace.mjs check running-of-the-day",
+        "summary": "先只读比对生成物，再运行 lint、类型、测试、native/source 检查。",
+        "cwd": ".",
+        "usage": "pnpm check:rotd",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "停在第一个失败阶段。先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "再次执行同一命令；检查各子任务实际运行，不把成功当作发布。"
+      },
+      "check:pace": {
+        "script": "node scripts/workspace.mjs check marathon-pace",
+        "summary": "先只读比对生成物，再运行 lint、类型、测试、native/source 检查。",
+        "cwd": ".",
+        "usage": "pnpm check:pace",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+          "Python 3（根检查选择配速或配速应用检查时必需；CI 对齐 3.12.16）"
+        ],
+        "args": [],
+        "reads": [
+          "所选应用（默认所有声明的微信应用） 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "Turbo 本地缓存及日志（不修改源码）"
+        ],
+        "recovery": "停在第一个失败阶段。先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "再次执行同一命令；检查各子任务实际运行，不把成功当作发布。"
+      },
+      "help": {
+        "script": "node scripts/repo.mjs help",
+        "summary": "查询工具说明、参数、读写、副作用与复验",
+        "cwd": ".",
+        "usage": "pnpm run help",
+        "prerequisites": [
+          "Node 和 pnpm；可用 node scripts/repo.mjs help 绕过 pnpm 启动做诊断"
+        ],
+        "args": [
+          "可选命令名、应用目录与命令、或维护入口路径",
+          "--json 输出稳定字段"
+        ],
+        "reads": [
+          "命令目录、应用声明"
+        ],
+        "writes": [],
+        "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
+        "verify": "比较 --json 输出与实际状态；检查退出码。"
+      },
+      "apps": {
+        "script": "node scripts/repo.mjs apps",
+        "summary": "列出应用、产品能力、类型及主题依赖",
+        "cwd": ".",
+        "usage": "pnpm apps",
+        "prerequisites": [
+          "Node 和 pnpm；可用 node scripts/repo.mjs apps 绕过 pnpm 启动做诊断"
+        ],
+        "args": [
+          "--json 输出稳定字段"
+        ],
+        "reads": [
+          "应用声明"
+        ],
+        "writes": [],
+        "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
+        "verify": "比较 --json 输出与实际状态；检查退出码。"
+      },
+      "doctor": {
+        "script": "node scripts/repo.mjs doctor",
+        "summary": "诊断 Node、pnpm、Python 和可选微信本地条件",
+        "cwd": ".",
+        "usage": "pnpm run doctor",
+        "prerequisites": [
+          "Node 和 pnpm；可用 node scripts/repo.mjs doctor 绕过 pnpm 启动做诊断"
+        ],
+        "args": [
+          "可选应用目录",
+          "--json 输出稳定字段"
+        ],
+        "reads": [
+          ".node-version、根包清单、应用声明、私有配置文件是否存在（不读内容）"
+        ],
+        "writes": [],
+        "recovery": "按输出提示修复后重跑；微信可选项不影响本地检查。",
+        "verify": "比较 --json 输出与实际状态；检查退出码。"
+      },
+      "check:repo": {
+        "script": "node scripts/check-repo-cli.mjs",
+        "summary": "只读核对应用声明、pnpm 实际发现、独立工程及命令合同",
+        "cwd": ".",
+        "usage": "pnpm check:repo",
+        "prerequisites": [
+          "锁定 Node 与 pnpm"
+        ],
+        "args": [],
+        "reads": [
+          "工作区配置、应用清单、微信公开模板和命令目录"
+        ],
+        "writes": [],
+        "recovery": "按路径修复后重跑；不要绕过工作区约束。",
+        "verify": "普通仓库通过，未注册目录、缺脚本和命令漂移必须失败。"
+      },
+      "new:app": {
+        "script": "node scripts/scaffold.mjs",
+        "summary": "预览或显式创建隔离的微信原生模板，不安装、不上传",
+        "cwd": ".",
+        "usage": "pnpm new:app <slug> [--dry-run|--write]",
+        "prerequisites": [
+          "锁定 Node 与 pnpm；在干净的本地分支使用"
+        ],
+        "args": [
+          "kebab-case 应用目录名；默认仅预览",
+          "--write 创建新目录；拒绝覆盖"
+        ],
+        "reads": [
+          "apps/ 应用声明、tooling/templates/wechat/"
+        ],
+        "writes": [
+          "仅在 --write 时创建 apps/<slug>/；不改锁文件或旧产品"
+        ],
+        "recovery": "更换冲突名称；写入出错会回滚本次目录。依接入文档完成产品决策与验证。",
+        "verify": "预览前后状态一致；显式创建后查应用清单，更新根锁文件并生成、检查、构建。"
+      }
+    },
+    "apps/marathon-pace/package.json": {
+      "lint": {
+        "script": "node ../../scripts/native-project.mjs lint",
+        "summary": "执行原生 JS/JSON 和运行时路径检查。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm lint",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "按错误路径修复；格式错误先限缩改动，勿全量改无关文件。",
+        "verify": "重跑 lint，确认无额外源码差异。"
+      },
+      "typecheck": {
+        "script": "tsc -p tsconfig.json",
+        "summary": "按应用的 tsconfig 检查类型。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm typecheck",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "修复类型报错，不用宽类型或关闭检查绕过。",
+        "verify": "重跑 typecheck，观察 tsc 退出码。"
+      },
+      "test": {
+        "script": "node --test tests/*.test.cjs",
+        "summary": "运行应用的 Node 自动化测试。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm test",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "根据失败用例缩小范围，补正反向回归。",
+        "verify": "检查失败数为 0；不代表真机验证。"
+      },
+      "verify:devtools": {
+        "script": "node scripts/simulator-smoke.cjs",
+        "summary": "连接开发者工具跑配速模拟器测试。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm verify:devtools [<output-dir>]",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+          "安装微信开发者工具；先在隔离工程中配置自动化，只用模拟数据"
+        ],
+        "args": [
+          "可选 <output-dir>，默认 .local/smoke",
+          "WECHAT_WS，默认 ws://127.0.0.1:9422；仅连接事先启动的测试工程"
+        ],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "DevTools 自动化端点"
+        ],
+        "writes": [
+          "截图和 results.json",
+          "对连接的模拟器进行交互；使用隔离副本"
+        ],
+        "recovery": "检查 ws、目标工程和端口；先读 results.json 或终端错误。",
+        "verify": "查看 results.json、截图和异常；真机、上传与发布另验。"
+      },
+      "generate": {
+        "script": "running-generate --app marathon-pace",
+        "summary": "显式生成各应用的本地 WXSS，保留应用覆盖。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm generate",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "检查 Tokens JSON、应用覆盖和生成器错误；修复权威输入。",
+        "verify": "重跑两次，确认第二次无字节差异，再执行相同范围 check:generated。"
+      },
+      "dev": {
+        "script": "running-generate --app marathon-pace --watch",
+        "summary": "持续监听 Token 源文件并重新生成；不是 Web 服务，也不启动微信工具。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm dev",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "查看监听输出，修复输入；Ctrl+C 停止。",
+        "verify": "在隔离副本修改 Token，观察目标输出更新、非目标不变。"
+      },
+      "build": {
+        "script": "node ../../scripts/native-project.mjs build",
+        "summary": "从当前源码（不自动 generate）准备独立微信原生工程，非微信编译或上传。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm build",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 dist/native-wechat/（覆盖独立产物目录）"
+        ],
+        "recovery": "先跑 check:generated，按错误修复必需文件、生成物或非法运行时引用。",
+        "verify": "检查 dist/native-wechat/miniprogram 与项目配置；对目标应用单独检查、编译或预览。"
+      },
+      "check:generated": {
+        "script": "running-generate --app marathon-pace --check",
+        "summary": "只读比对生成物；缺失或漂移返回非零。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm check:generated",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "修正后重跑；用 git diff 确认命令本身没覆盖生成文件。"
+      },
+      "check:package": {
+        "script": "node ../../scripts/native-project.mjs check && python3 scripts/check-package.py --max-bytes 420000",
+        "summary": "核对原生运行时文件、静态引用和源码字节；非微信包大小。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm check:package",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+          "Python 3（根检查选择配速或配速应用检查时必需；CI 对齐 3.12.16）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "检查运行时引用、必需资源、项目配置及来源预算（Python）；实际微信编译包另在 DevTools 验收。",
+        "verify": "修复后重跑；配速需要不超出 420000 字节。"
+      },
+      "check": {
+        "script": "pnpm run check:generated && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:package",
+        "summary": "先只读比对生成物，再运行 lint、类型、测试、native/source 检查。",
+        "cwd": "apps/marathon-pace",
+        "usage": "pnpm check",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+          "Python 3（根检查选择配速或配速应用检查时必需；CI 对齐 3.12.16）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "停在第一个失败阶段。先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "再次执行同一命令；检查各子任务实际运行，不把成功当作发布。"
+      }
+    },
+    "apps/running-of-the-day/package.json": {
+      "typecheck": {
+        "script": "tsc --noEmit",
+        "summary": "按应用的 tsconfig 检查类型。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm typecheck",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "修复类型报错，不用宽类型或关闭检查绕过。",
+        "verify": "重跑 typecheck，观察 tsc 退出码。"
+      },
+      "lint": {
+        "script": "eslint . && pnpm run format:check",
+        "summary": "执行 ESLint 与 Prettier 样式检查。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm lint",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "按错误路径修复；格式错误先限缩改动，勿全量改无关文件。",
+        "verify": "重跑 lint，确认无额外源码差异。"
+      },
+      "format": {
+        "script": "prettier --write .",
+        "summary": "用 Prettier 重写本应用受支持文件。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm format",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [
+          "本应用被 Prettier 匹配的文件（可能不止目标文件）"
+        ],
+        "recovery": "先检查应用工作区，如非全量格式任务优先单文件。",
+        "verify": "检查 git diff 并运行 format:check。"
+      },
+      "format:check": {
+        "script": "prettier --check .",
+        "summary": "只读检查本应用 Prettier 格式。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm format:check",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "按输出限定目标文件后修复格式。",
+        "verify": "重跑 format:check。"
+      },
+      "test": {
+        "script": "node --experimental-strip-types --test scripts/gear-migration.test.mjs scripts/fit-reader.test.mjs scripts/privacy-errors.test.mjs scripts/run-import-flow.test.mjs scripts/poster-editor.test.mjs scripts/brand-fallback.test.mjs scripts/issue18-gear.test.mjs scripts/devtools-isolation.test.mjs",
+        "summary": "运行应用的 Node 自动化测试。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm test",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "根据失败用例缩小范围，补正反向回归。",
+        "verify": "检查失败数为 0；不代表真机验证。"
+      },
+      "check": {
+        "script": "pnpm run check:generated && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:package",
+        "summary": "先只读比对生成物，再运行 lint、类型、测试、native/source 检查。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm check",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "停在第一个失败阶段。先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "再次执行同一命令；检查各子任务实际运行，不把成功当作发布。"
+      },
+      "verify:devtools": {
+        "script": "node scripts/verify-devtools.mjs",
+        "summary": "ROTD 在带独立存储前缀和照片目录的临时工程中跑模拟器回归。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm verify:devtools",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+          "安装微信开发者工具；先在隔离工程中配置自动化，只用模拟数据"
+        ],
+        "args": [
+          "WECHAT_DEVTOOLS_CLI（可选工具路径）",
+          "ROTD_DEVTOOLS_CONFIG（可选本机工程配置路径）",
+          "ROTD_SCREENSHOTS（可选输出目录，默认 .tmp/issue-15-devtools）"
+        ],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "独立测试工程配置、DevTools 自动化"
+        ],
+        "writes": [
+          "临时隔离工程（执行结束清理）",
+          "截图输出目录",
+          "隔离的模拟器测试存储"
+        ],
+        "recovery": "检查 CLI、工具服务、配置路径和隔离锚点，不能拿真实数据绕过失败。",
+        "verify": "检查自动化退出码和截图；真机、上传与发布另验。"
+      },
+      "generate": {
+        "script": "running-generate --app running-of-the-day",
+        "summary": "显式生成各应用的本地 WXSS，保留应用覆盖。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm generate",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "检查 Tokens JSON、应用覆盖和生成器错误；修复权威输入。",
+        "verify": "重跑两次，确认第二次无字节差异，再执行相同范围 check:generated。"
+      },
+      "dev": {
+        "script": "running-generate --app running-of-the-day --watch",
+        "summary": "持续监听 Token 源文件并重新生成；不是 Web 服务，也不启动微信工具。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm dev",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "查看监听输出，修复输入；Ctrl+C 停止。",
+        "verify": "在隔离副本修改 Token，观察目标输出更新、非目标不变。"
+      },
+      "build": {
+        "script": "node ../../scripts/native-project.mjs build",
+        "summary": "从当前源码（不自动 generate）准备独立微信原生工程，非微信编译或上传。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm build",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 dist/native-wechat/（覆盖独立产物目录）"
+        ],
+        "recovery": "先跑 check:generated，按错误修复必需文件、生成物或非法运行时引用。",
+        "verify": "检查 dist/native-wechat/miniprogram 与项目配置；对目标应用单独检查、编译或预览。"
+      },
+      "check:generated": {
+        "script": "running-generate --app running-of-the-day --check",
+        "summary": "只读比对生成物；缺失或漂移返回非零。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm check:generated",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "修正后重跑；用 git diff 确认命令本身没覆盖生成文件。"
+      },
+      "check:package": {
+        "script": "node ../../scripts/native-project.mjs check",
+        "summary": "核对原生运行时文件、静态引用和源码字节；非微信包大小。",
+        "cwd": "apps/running-of-the-day",
+        "usage": "pnpm check:package",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "检查运行时引用、必需资源、项目配置；实际微信编译包另在 DevTools 验收。",
+        "verify": "看源码字节输出；此脚本不强制数值上限。"
+      }
+    },
+    "tooling/design-token-generator/package.json": {
+      "test": {
+        "script": "node --test generator.test.mjs",
+        "summary": "运行生成器的 Node 单元测试。",
+        "cwd": "tooling/design-token-generator",
+        "usage": "pnpm test",
+        "prerequisites": [
+          "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+        ],
+        "args": [],
+        "reads": [
+          "生成器源码、测试和临时夹具"
+        ],
+        "writes": [],
+        "recovery": "根据失败用例缩小范围，补正反向回归。",
+        "verify": "检查失败数为 0；不代表真机验证。"
+      }
+    }
+  },
+  "standalone": {
+    "scripts/workspace.mjs": {
+      "summary": "根任务分发给 Turbo，对选中的应用先检查脚本。",
+      "cwd": ".",
+      "usage": "node scripts/workspace.mjs <task> [<app-id>]",
+      "prerequisites": [
+        "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile",
+        "直接调用时 PATH 必须包含 Turbo；平时优先 pnpm <task>"
+      ],
+      "args": [
+        "task 必需，对应根脚本；应用 ID 可选"
+      ],
+      "reads": [
+        "应用 package.json",
+        "turbo.json",
+        "所选应用及其依赖"
+      ],
+      "writes": [
+        "按任务变化，见同名根命令；本地 Turbo 缓存/日志"
+      ],
+      "recovery": "检查任务、应用和工作区依赖；按子任务报错处理。",
+      "verify": "运行对应 pnpm 根命令并核对任务范围。"
+    },
+    "scripts/native-project.mjs": {
+      "summary": "从当前应用目录验证或准备自包含的微信原生工程。",
+      "cwd": "目标应用目录",
+      "usage": "node ../../scripts/native-project.mjs <lint|build|check>",
+      "prerequisites": [
+        "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+      ],
+      "args": [
+        "lint：语法检查；build：准备文件；check：原生源码清单"
+      ],
+      "reads": [
+        "project.config.json",
+        "miniprogram/；lint 额外读取 scripts/ 与 tests/"
+      ],
+      "writes": [
+        "仅 build 写 dist/native-wechat/"
+      ],
+      "recovery": "检查当前目录、必需资源与静态运行时引用。",
+      "verify": "检查输出与退出码；源码清单不是已编译包。"
+    },
+    "tooling/design-token-generator/generate.mjs": {
+      "summary": "显式生成、比对或监听一个应用的设计变量。",
+      "cwd": ".",
+      "usage": "node tooling/design-token-generator/generate.mjs --app <app-id> [--check|--watch]",
+      "prerequisites": [
+        "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+      ],
+      "args": [
+        "--app 必需",
+        "--check 只读，与 --watch 互斥",
+        "--watch 长期运行"
+      ],
+      "reads": [
+        "共享 Token JSON",
+        "指定应用的主题生成配置与当前生成物"
+      ],
+      "writes": [
+        "默认及 --watch 仅写目标应用的生成目录；--check 不写"
+      ],
+      "recovery": "检查应用、输入和覆盖配置；先用 --check 辨别漂移。",
+      "verify": "重复生成无差异，再单独以 --check 比对。"
+    },
+    "apps/marathon-pace/scripts/check-package.py": {
+      "summary": "打印源码文件清单、SHA256 和字节数；可强制预算。",
+      "cwd": "apps/marathon-pace",
+      "usage": "python3 scripts/check-package.py [--max-bytes N]",
+      "prerequisites": [
+        "Python 3"
+      ],
+      "args": [
+        "--max-bytes 可选，不带只汇报"
+      ],
+      "reads": [
+        "本应用 miniprogram/"
+      ],
+      "writes": [],
+      "recovery": "核对报告，减少源体积或走预算变更评审。",
+      "verify": "运行脚本（可用 --max-bytes 1 在隔离环境测试超限失败）。"
+    },
+    "apps/marathon-pace/scripts/bench-splits.cjs": {
+      "summary": "生成配速分段性能基准。",
+      "cwd": "apps/marathon-pace",
+      "usage": "node scripts/bench-splits.cjs",
+      "prerequisites": [
+        "按 .node-version 与根 packageManager 准备 Node、pnpm；先在根执行 pnpm install --frozen-lockfile"
+      ],
+      "args": [],
+      "reads": [
+        "分段计算源码和内置基准参数"
+      ],
+      "writes": [
+        ".local/bench-splits.json"
+      ],
+      "recovery": "检查基准脚本和目标分段计算；使用同一机器做对比。",
+      "verify": "检查生成的 JSON 报告；不是功能验收。"
+    },
+    "apps/marathon-pace/scripts/build-hampe-fonts.py": {
+      "summary": "遗留维护脚本：离线生成历史 Hampe 子集，不属于当前运行时。不要作为日常任务运行。",
+      "cwd": "apps/marathon-pace",
+      "usage": "python3 scripts/build-hampe-fonts.py <verified-asset-directory>",
+      "prerequisites": [
+        "仅历史复现，使用隔离副本；Python、FontTools、Zopfli、已验证的 Hampe 发布目录"
+      ],
+      "args": [
+        "发布资产目录，含 manifest.json、exports/ 和许可证文件"
+      ],
+      "reads": [
+        "本应用页面、翻译及验证后的字体原件/授权文件"
+      ],
+      "writes": [
+        "miniprogram/assets/hampe/，会恢复本版已移除的字型数据"
+      ],
+      "recovery": "校验上游资产校验和；不要因工具缺失在当前产品加回字体。",
+      "verify": "只在复现副本检查产物及许可证，不纳入当前包。"
+    },
+    "apps/marathon-pace/scripts/hl-converge-checks.json": {
+      "summary": "可选的 HL Converge 检查配置；根检查与 CI 不依赖它。",
+      "cwd": "apps/marathon-pace",
+      "usage": "由 HL Converge 读取；无直接执行入口",
+      "prerequisites": [
+        "仅可选工作流需要 HL Converge；内含 Python 源码预算步骤"
+      ],
+      "args": [],
+      "reads": [
+        "配置及本应用检查目标"
+      ],
+      "writes": [
+        "配置本身不执行；调用工具的日志按该工具配置"
+      ],
+      "recovery": "使用根 pnpm check:pace 独立复验，切勿以这份配置代替微信真机。",
+      "verify": "分别核对测试与 budget 两条步骤。"
+    },
+    "apps/marathon-pace/scripts/simulator-smoke.cjs": {
+      "commandRef": {
+        "package": "apps/marathon-pace/package.json",
+        "script": "verify:devtools"
+      }
+    },
+    "apps/running-of-the-day/scripts/verify-devtools.mjs": {
+      "commandRef": {
+        "package": "apps/running-of-the-day/package.json",
+        "script": "verify:devtools"
+      }
+    },
+    "scripts/repo.mjs": {
+      "commandRef": {
+        "package": "package.json",
+        "script": "help"
+      }
+    },
+    "scripts/check-repo-cli.mjs": {
+      "commandRef": {
+        "package": "package.json",
+        "script": "check:repo"
+      }
+    },
+    "scripts/scaffold.mjs": {
+      "commandRef": {
+        "package": "package.json",
+        "script": "new:app"
+      }
+    }
+  },
+  "profiles": {
+    "wechat-basic": {
+      "lint": {
+        "script": "node ../../scripts/native-project.mjs lint",
+        "summary": "校验原生运行时边界和 JS/JSON 语法",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ lint",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "当前应用 miniprogram/、scripts/、tests/、公开微信配置"
+        ],
+        "writes": [],
+        "recovery": "按错误路径修复；格式错误先限缩改动，勿全量改无关文件。",
+        "verify": "重跑 lint，确认无额外源码差异。"
+      },
+      "typecheck": {
+        "script": "tsc -p tsconfig.json",
+        "summary": "按应用的 tsconfig 检查类型。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ typecheck",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "修复类型报错，不用宽类型或关闭检查绕过。",
+        "verify": "重跑 typecheck，观察 tsc 退出码。"
+      },
+      "test": {
+        "script": "node --test tests/*.test.cjs",
+        "summary": "运行应用的 Node 自动化测试。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ test",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "根据失败用例缩小范围，补正反向回归。",
+        "verify": "检查失败数为 0；不代表真机验证。"
+      },
+      "generate": {
+        "script": "running-generate --app __SLUG__",
+        "summary": "显式生成各应用的本地 WXSS，保留应用覆盖。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ generate",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "检查 Tokens JSON、应用覆盖和生成器错误；修复权威输入。",
+        "verify": "重跑两次，确认第二次无字节差异，再执行相同范围 check:generated。"
+      },
+      "dev": {
+        "script": "running-generate --app __SLUG__ --watch",
+        "summary": "持续监听 Token 源文件并重新生成；不是 Web 服务，也不启动微信工具。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ dev",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "查看监听输出，修复输入；Ctrl+C 停止。",
+        "verify": "在隔离副本修改 Token，观察目标输出更新、非目标不变。"
+      },
+      "build": {
+        "script": "node ../../scripts/native-project.mjs build",
+        "summary": "从当前源码（不自动 generate）准备独立微信原生工程，非微信编译或上传。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ build",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 dist/native-wechat/（覆盖独立产物目录）"
+        ],
+        "recovery": "先跑 check:generated，按错误修复必需文件、生成物或非法运行时引用。",
+        "verify": "检查 dist/native-wechat/miniprogram 与项目配置；对目标应用单独检查、编译或预览。"
+      },
+      "check:generated": {
+        "script": "running-generate --app __SLUG__ --check",
+        "summary": "只读比对生成物；缺失或漂移返回非零。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ check:generated",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "修正后重跑；用 git diff 确认命令本身没覆盖生成文件。"
+      },
+      "check:package": {
+        "script": "node ../../scripts/native-project.mjs check",
+        "summary": "检查原生源码与模板声明的字节预算，不等于微信编译包大小",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ check:package",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "miniprogram/ 与当前应用源码预算声明"
+        ],
+        "writes": [],
+        "recovery": "定位新增资源，核对本产品预算，不静默提高预算。",
+        "verify": "检查源文件统计；故意压低预算时必须失败。"
+      },
+      "check": {
+        "script": "pnpm run check:generated && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:package",
+        "summary": "先检查生成漂移，再验证原生 JS、类型、测试和预算",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ check",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "当前应用小程序源文件、已生成 WXSS、配置与测试"
+        ],
+        "writes": [],
+        "recovery": "修复第一个失败环节并复验；预期的 Token 漂移需显式生成。",
+        "verify": "运行目标应用检查并确认其他产品无变化。"
+      }
+    }
+  }
+}
