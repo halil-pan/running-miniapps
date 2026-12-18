@@ -1,5 +1,7 @@
 # 历史 Issue / PR 索引
 
+**历史资料，不是现行规范。** 当前规则从[文档导航](../index.md)查找。
+
 本目录保留两套旧仓库的编号、议题标题、状态、公开作者、创建时间和评论数。重点记录有可脱离旧链接阅读的摘要；普通条目的标题保留了历史主题。新仓库编号不等于旧编号，请连同旧仓库名查询。
 
 - [ROTD 历史](running-of-the-day.md)：12 个 Issue、8 个 PR。重点：[停止的高驰验证 #19](running-of-the-day.md#issue-19)、[五页视觉升级 #20](running-of-the-day.md#issue-20)、[FIT 草稿 PR #8](running-of-the-day.md#pull-8)。

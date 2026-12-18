@@ -9,6 +9,10 @@
 
 产品负责人：halil-pan。新增产品先明确独立身份、数据边界和发布责任。
 
+## 开发导航
+
+开始修改前先读 [AGENTS.md](AGENTS.md)，再按[文档导航](docs/index.md)选择当前规则与应用入口。
+
 ## 启动和检查
 
 Node 版本读取 [.node-version](.node-version)，pnpm 的精确版本读取根 `package.json` 的 `packageManager`。配速包体检查需要 Python 3；CI 固定为 3.12.16。

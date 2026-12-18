@@ -1,0 +1,16 @@
+# 文档导航
+
+先读[仓库规则](../AGENTS.md)，再选当前任务。没有必要预读全部文档。
+
+| 任务 | 当前来源 |
+| --- | --- |
+| 理解目录、构建和运行时边界 | [工程架构](architecture.md) |
+| 开发 ROTD（跑步日报、FIT、装备与分享图） | [ROTD 规则](../apps/running-of-the-day/AGENTS.md)、[产品文档](../apps/running-of-the-day/docs/README.md) |
+| 开发马拉松配速计算器 | [配速规则](../apps/marathon-pace/AGENTS.md)、[产品文档](../apps/marathon-pace/docs/README.md) |
+| 确认产品共识和适用范围 | [产品原则](product-principles.md) |
+| 改界面或设计变量 | [设计规范和生成边界](design-system.md)，再读受影响的应用规则 |
+| 新增应用 | [应用接入清单](new-app.md) |
+| 确认验证、发布或回滚的边界 | [各应用独立发布和回滚](release.md) |
+| 查询迁移前的 Issue、PR、设计稿或证据 | [迁移索引](migration-map.md)、[历史索引](archive/README.md)，仅供溯源，不是现行规范 |
+
+启动命令见[仓库 README](../README.md)。产品特有的细节就近维护，共用约束以对应上表的来源为准。
