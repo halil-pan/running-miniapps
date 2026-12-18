@@ -1150,6 +1150,7 @@ test('the favorites header lines up title, count and close as three columns', ()
 test('the preset row is captioned with the entry it belongs to', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
   assert.match(wxml, /<text wx:if="\{\{timePresets.length\}\}" id="preset-label" class="meta preset-label">\{\{mode === 'target' \? m\.presetTargetLabel : m\.presetPaceLabel\}\}<\/text>/);
+  assert.ok(wxml.includes('aria-pressed="{{selectedPresetSeconds === item.seconds}}"'));
   const label = wxml.indexOf('id="preset-label"');
   // The issue #28 flow places presets above the primary splits action, with forecast below.
   assert.ok(label < wxml.indexOf('id="open-splits"'));
@@ -1363,4 +1364,78 @@ test('Midnight recovery notice has an accessible message next to the existing se
     assert.ok(messagesFor(locale).allowAlbumFirst);
     assert.ok(messagesFor(locale).enableAlbum);
   }
+});
+
+test('10 km in 50 minutes agrees across target, pace and all split views', () => {
+  const base = { distance: 10, startValue: [7, 0, 0] };
+  const target = { ...base, targetValue: [0, 50, 0] };
+  const result = calculate(target);
+  assert.equal(result.rows.length, 10);
+  assert.equal(result.paceText, '05:00');
+  assert.deepEqual(calculate({ ...base, paceValue: [0, 5, 0] }).rows, result.rows);
+  assert.deepEqual(calculate({ ...target, keySplits: true }).rows.map(row => row.km), ['5', '10']);
+  const custom = calculate({ ...target, checkpointUnits: [30000, 70000] });
+  assert.deepEqual(custom.rows.map(row => [row.km, row.time, row.finishTime, row.segmentPaceText]), [
+    ['3', '00:15:00', '07:15:00', '05:00'],
+    ['7', '00:35:00', '07:35:00', '05:00'],
+    ['10', '00:50:00', '07:50:00', '05:00']
+  ]);
+  const negative = { ...target, strategy: 'negative' };
+  assert.match(calculate({ ...negative, deltaSeconds: 360 }).strategyError, /300/);
+  assert.equal(calculate({ ...negative, deltaSeconds: 300 }).ok, true);
+});
+
+test('album cancel is silent even with denied access, explicit denial retries the same image once', async () => {
+  const messages = [];
+  const saved = [];
+  let failure = 'cancel';
+  const { page } = loadCalculatorPage(undefined, {
+    async saveImageToPhotosAlbum({ filePath }) {
+      if (failure) throw { errMsg: 'saveImageToPhotosAlbum:fail ' + failure };
+      saved.push(filePath);
+    },
+    async getSetting() { return { authSetting: { 'scope.writePhotosAlbum': false } }; },
+    async openSetting() { return { authSetting: { 'scope.writePhotosAlbum': true } }; },
+    showToast({ title }) { messages.push(title); }
+  });
+  await page.savePaceImage('cancelled.png');
+  assert.deepEqual(messages, []);
+  assert.ok(!page.data.needsAlbumPermission);
+  failure = 'auth deny';
+  await page.savePaceImage('plan.png');
+  assert.equal(page.data.needsAlbumPermission, true);
+  failure = '';
+  await Promise.all([page.onOpenAlbumSetting(), page.onOpenAlbumSetting()]);
+  assert.deepEqual(saved, ['plan.png']);
+  assert.deepEqual(messages, [page.data.m.allowAlbumFirst, page.data.m.albumSaved]);
+  assert.equal(page.data.needsAlbumPermission, false);
+});
+
+test('card and band forward the generated file and the same recoverable 10 km plan', async () => {
+  const forwards = [];
+  const feedback = [];
+  const { page } = loadCalculatorPage({
+    pacePlan: '1', distanceKm: '10', mode: 'target', seconds: '3000', startSeconds: '25200', split: 'kilometers'
+  }, {
+    async showActionSheet() { return { tapIndex: 1 }; },
+    async showShareImageMenu(options) {
+      forwards.push(options);
+      if (forwards.length === 2) throw { errMsg: 'showShareImageMenu:fail cancel' };
+    },
+    showToast({ title }) { feedback.push(title); }
+  });
+  for (const kind of ['card', 'band']) {
+    page.exportPaceImage = async () => kind + '.png';
+    await generateImage(page, kind);
+    assert.equal(page.data.exporting, false);
+    const forward = forwards.at(-1);
+    assert.equal(forward.path, kind + '.png');
+    assert.equal(forward.needShowEntrance, true);
+    assert.equal(forward.entrancePath, page.onShareAppMessage().path);
+    const query = Object.fromEntries(new URLSearchParams(forward.entrancePath.split('?')[1]));
+    const restored = loadCalculatorPage(query).page;
+    assert.equal(restored.data.finishDuration, '00:50:00');
+    assert.equal(restored.data.finishArrival, page.data.finishArrival);
+  }
+  assert.deepEqual(feedback, []);
 });

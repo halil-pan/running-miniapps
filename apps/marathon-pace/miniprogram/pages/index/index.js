@@ -679,6 +679,7 @@ Page({
     try {
       await wx.saveImageToPhotosAlbum({ filePath });
     } catch (error) {
+      if (/cancel/i.test(error?.errMsg || '')) return;
       const setting = await wx.getSetting().catch(() => null);
       if (setting?.authSetting?.[albumScope] !== false &&
           !/auth (deny|denied|reject)|authorize:fail|permission denied/i.test(error?.errMsg || '')) throw error;

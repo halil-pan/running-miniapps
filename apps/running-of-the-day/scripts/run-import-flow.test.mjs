@@ -538,3 +538,57 @@ test('首页轨迹只用已保存的归一化数据；显示几何保持比例',
     null,
   );
 });
+
+test('归档取消、确认及重启后恢复不改变历史记录与海报布局', () => {
+  const first = runtime();
+  const store = first.load('miniprogram/services/storage.ts');
+  const item = store.addGear({
+    name: 'Daily Trainer — Long Model 2026',
+    brand: 'Demo',
+    category: 'shoes',
+  });
+  const date = '2026-12-09';
+  store.saveRun(date, { date, distanceKm: 5, durationSec: 1500 });
+  store.saveGearSelection(date, [item.id]);
+  store.savePosterLayout(date, { ...store.getDayEntry(date).posterLayout, runCorner: 'top-right' });
+  const day = JSON.stringify(store.getDayEntry(date));
+  const manage = first.open('gear-manage');
+  manage.onShow();
+  const tap = { currentTarget: { dataset: { id: item.id } } };
+  manage.confirmArchive(tap);
+  first.modals.shift().success({ confirm: false });
+  assert.equal(manage.data.archivedCount, 0);
+  manage.confirmArchive(tap);
+  first.modals.shift().success({ confirm: true });
+  assert.equal(manage.data.archivedCount, 1);
+
+  const fresh = runtime();
+  for (const [key, value] of first.storage)
+    fresh.storage.set(key, JSON.parse(JSON.stringify(value)));
+  const library = fresh.open('gear-manage');
+  library.onShow();
+  assert.equal(library.data.archivedItems[0].id, item.id);
+  library.restoreItem(tap);
+  assert.equal(library.data.total, 1);
+  assert.equal(library.data.archivedCount, 0);
+  const restored = fresh.load('miniprogram/services/storage.ts').getDayEntry(date);
+  assert.equal(restored.posterLayout.runCorner, 'top-right');
+  assert.equal(JSON.stringify(restored), day);
+});
+
+test('取消 FIT 跨日期覆盖后保留目标日记录和装备', () => {
+  const { page, storage, modals, nav } = runtime();
+  const key = 'rotd:v1:day:2026-12-09';
+  const saved = { run: { date: '2026-12-09', distanceKm: 5, durationSec: 1500 }, gearIds: ['a'] };
+  storage.set(key, JSON.parse(JSON.stringify(saved)));
+  page.onLoad({ date: '2026-12-16' });
+  page.data.fitSummary = importResult('2026-12-09');
+  page.applyFit();
+  page.save();
+  const modal = modals.shift();
+  modal.success({ confirm: false });
+  modal.complete();
+  assert.equal(page.data.saving, false);
+  assert.deepEqual(storage.get(key), saved);
+  assert.deepEqual(nav, []);
+});
