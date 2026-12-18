@@ -1,5 +1,6 @@
+@import "styles/generated/design-tokens.wxss";
+
 page {
-  --ink: #f8fafc;
   --secondary: #b5c2cf;
   --ink-soft: #eaff43;
   --sky: #eaff43;

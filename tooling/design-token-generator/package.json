@@ -1,0 +1,15 @@
+{
+  "name": "@running/design-token-generator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "running-generate": "./generate.mjs"
+  },
+  "scripts": {
+    "test": "node --test generator.test.mjs"
+  },
+  "devDependencies": {
+    "@running/design-tokens": "workspace:*"
+  }
+}

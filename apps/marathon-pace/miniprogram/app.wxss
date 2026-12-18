@@ -1,6 +1,8 @@
+@import "styles/generated/design-tokens.wxss";
+
 /* Midnight Athletic follows WeChat theme. */
 page {
-  --page:#fcfdfe; --ink:#161e27; --muted:#53616f; --hint:#526778;
+  --page:#fcfdfe; --muted:#53616f; --hint:#526778;
   --accent:#0369a1; --on-accent:#fff; --pressed:#075480; --control:#edf2f6;
   --rule:rgba(24,48,72,.15); --edge:rgba(26,53,79,.25);
   --selected:#e2f0fa; --selected-ink:#075480; --selected-edge:#447d9f;
@@ -13,7 +15,7 @@ page {
 }
 @media (prefers-color-scheme:dark) {
   page {
-    --page:#04111b; --ink:#f8fafc; --muted:#b5c2cf; --hint:#8295a7;
+    --page:#04111b; --muted:#b5c2cf; --hint:#8295a7;
     --accent:#eaff43; --on-accent:#061018; --pressed:#d4e82f; --control:#0a1b29;
     --rule:rgba(255,255,255,.16); --edge:rgba(255,255,255,.28);
     --selected:rgba(234,255,67,.10); --selected-ink:#eaff43; --selected-edge:#b0be38;
