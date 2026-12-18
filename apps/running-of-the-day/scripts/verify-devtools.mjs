@@ -255,7 +255,7 @@ async function main() {
     page = await current('poster');
     await ready(page);
 
-    assert.notEqual((await page.data('canvasInstances'))[0].id, canvasBeforeEdit);
+    assert.equal((await page.data('canvasInstances'))[0].id, canvasBeforeEdit);
     const imported = await storage.get(dayKey(importedDate));
     await storage.set(gearKey, { schemaVersion: 2, items: fixtures });
     const gearIds = fixtures.map(({ id }) => id);
@@ -334,8 +334,8 @@ async function main() {
     });
     await page.callMethod('savePoster');
     await waitFor(async () => (await page.data('saveFailure')) === 'ALBUM_DENIED', '相册拒绝');
-    // iOS report: an already-rendered poster with a custom photo and gear must also recover
-    // when the gear page is dismissed without committing its draft.
+    // Returning without committing a draft must keep the valid preview and skip querying
+    // the resumed page's native canvas. A committed change must still regenerate.
     await storage.set(dayKey(importedDate), withPhoto);
     await page.callMethod('refresh');
     await ready(page);
@@ -343,14 +343,42 @@ async function main() {
     assert.ok((await page.data('model')).gear.length > 0);
     await page.callMethod('choosePanel', { currentTarget: { dataset: { panel: 'gear' } } });
     const instanceBeforeBack = (await page.data('canvasInstances'))[0].id;
+    const imageBeforeBack = await page.data('previewPath');
+    const versionBeforeBack = await page.data('previewVersion');
     await page.callMethod('openGear');
     await current('gear');
     await tool.navigateBack();
     page = await current('poster');
     await ready(page);
-    assert.notEqual((await page.data('canvasInstances'))[0].id, instanceBeforeBack);
+    assert.equal((await page.data('canvasInstances'))[0].id, instanceBeforeBack);
+    assert.equal(await page.data('previewPath'), imageBeforeBack);
+    assert.equal(await page.data('previewVersion'), versionBeforeBack);
     assert.ok((await page.data('model')).photo);
     assert.equal(await page.data('previewError'), '');
+
+    await page.callMethod('openGear');
+    page = await current('gear');
+    for (const id of withPhoto.posterGearIds.slice(1)) {
+      await page.callMethod('removeGear', { currentTarget: { dataset: { id } } });
+    }
+    await page.callMethod('goNext');
+    page = await current('poster');
+    await waitFor(async () => (await page.data('model'))?.gear.length === 1, '新装备已载入');
+    await ready(page);
+    assert.notEqual((await page.data('canvasInstances'))[0].id, instanceBeforeBack);
+    assert.notEqual(await page.data('previewPath'), imageBeforeBack);
+
+    // The exact missing-callback fault is injected in the unit test. Exercise its real
+    // route replacement here, including another onLoad, a fresh canvas and panel state.
+    await page.callMethod('reopenPreview');
+    page = await waitFor(async () => {
+      const top = await tool.currentPage();
+      return top?.path === 'pages/poster/poster' && top.query.panel === 'gear' ? top : null;
+    }, '预览页已重开');
+    await ready(page);
+    assert.equal(await page.data('activePanel'), 'gear');
+    assert.equal((await page.data('model')).gear.length, 1);
+
     const previousPreview = await page.data('previewPath');
     await tool.mockWxMethod('canvasToTempFilePath', {
       errMsg: 'canvasToTempFilePath:fail regression',

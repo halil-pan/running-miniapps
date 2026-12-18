@@ -462,3 +462,55 @@ test('手动重试应重建原生画布，不能继续用永久失效的节点',
   assert.equal(page.data.previewError, '');
   assert.equal(page.data.renderedVersion, 2);
 });
+
+test('真机故障：返回后 selector 不回调，替换当前预览页一次，保留日期、流程和选项卡', async () => {
+  const pendingTimers = new Map();
+  let serial = 0;
+  let queries = 0;
+  const routes = [];
+  const { page } = previewPage(
+    {
+      hideShareMenu() {},
+      createSelectorQuery: () => ({
+        select() {
+          return this;
+        },
+        fields() {
+          return this;
+        },
+        exec() {
+          queries++;
+        },
+      }),
+      redirectTo: (options) => routes.push(options),
+    },
+    {
+      setTimeout(fn) {
+        const id = ++serial;
+        pendingTimers.set(id, fn);
+        return id;
+      },
+      clearTimeout(id) {
+        pendingTimers.delete(id);
+      },
+    },
+  );
+  page.onLoad({ date: '2026-12-17', flow: 'create', panel: 'gear' });
+  Object.assign(page.data, { previewPath: 'previous.png', previewVersion: 2, renderedVersion: 1 });
+  page.onHide();
+  page.previewVisible = true;
+  const resumed = page.renderPreview();
+  await turn();
+  assert.equal(queries, 1);
+  pendingTimers.values().next().value();
+  await resumed;
+  assert.equal(routes.length, 1);
+  assert.equal(routes[0].url, '/pages/poster/poster?date=2026-12-17&panel=gear&flow=create');
+  assert.equal(page.data.previewPath, 'previous.png');
+  assert.notEqual(page.data.previewVersion, page.data.renderedVersion);
+  await page.renderPreview();
+  assert.equal(queries, 1); // no competitors while route replacement is in flight
+  routes[0].fail();
+  assert.match(page.data.previewError, /画布没有响应/);
+  assert.equal(page.reopenPreview(), false); // no navigation loop if replacement fails
+});

@@ -35,6 +35,12 @@ const CORNER_ICONS = {
   'bottom-right': 'corner-br',
 } as const;
 
+class PosterCanvasQueryTimeout extends Error {
+  constructor() {
+    super('画布没有响应，请重新生成。');
+  }
+}
+
 interface PosterDataView {
   panels: typeof POSTER_PANELS;
   activePanel: PosterPanel;
@@ -85,7 +91,12 @@ Page({
   } as PosterDataView,
 
   onLoad(options: Record<string, string | undefined>) {
-    this.setData({ dateKey: options.date || todayKey(), isCreating: options.flow === 'create' });
+    const activePanel = POSTER_PANELS.find(({ key }) => key === options.panel)?.key;
+    this.setData({
+      dateKey: options.date || todayKey(),
+      isCreating: options.flow === 'create',
+      ...(activePanel ? { activePanel } : {}),
+    });
     wx.hideShareMenu();
   },
 
@@ -94,6 +105,8 @@ Page({
   previewJob: 0,
   previewCanvasGeneration: 0,
   previewCanvasNeedsReset: false,
+  previewMayReopen: false,
+  previewReopening: false,
 
   onReady() {
     this.previewReady = true;
@@ -102,7 +115,7 @@ Page({
 
   onShow() {
     this.previewVisible = true;
-    if (this.previewReady && !this.data.exporting && !this.data.sharing) this.refresh();
+    if (this.previewReady && !this.data.exporting && !this.data.sharing) this.refresh(true);
   },
 
   onHide() {
@@ -110,6 +123,7 @@ Page({
     this.previewJob += 1;
     // A native 2D canvas may lose its backing surface while its page is covered.
     this.previewCanvasNeedsReset = true;
+    this.previewMayReopen = true;
     this.setData({ previewBusy: false });
   },
 
@@ -123,10 +137,20 @@ Page({
     if (filePath) wx.getFileSystemManager().unlink({ filePath, fail() {} });
   },
 
-  refresh() {
-    if (!this.previewVisible) return;
+  refresh(reusePreview = false) {
+    if (!this.previewVisible || this.previewReopening) return;
     const model = buildPosterData(getDayEntry(this.data.dateKey), getGearLibrary());
     const oldPath = this.data.previewPath;
+    if (
+      reusePreview &&
+      model &&
+      oldPath &&
+      !this.data.previewError &&
+      this.data.renderedVersion === this.data.previewVersion &&
+      JSON.stringify(model) === JSON.stringify(this.data.model)
+    ) {
+      return;
+    }
     this.setData(
       {
         model,
@@ -146,6 +170,30 @@ Page({
     this.refresh();
   },
 
+  reopenPreview() {
+    if (!this.previewVisible || !this.previewMayReopen || this.previewReopening) return false;
+    // On iOS a resumed page may never answer the native node query, even after remounting
+    // the canvas. Replace only this route, once, to get a fresh page/rendering context.
+    this.previewMayReopen = false;
+    this.previewReopening = true;
+    const { dateKey, activePanel, isCreating } = this.data;
+    const flow = isCreating ? '&flow=create' : '';
+    const fail = () => {
+      this.previewReopening = false;
+      if (this.previewVisible) this.setData({ previewError: '画布没有响应，请重新生成。' });
+    };
+    try {
+      wx.redirectTo({
+        url: `/pages/poster/poster?date=${encodeURIComponent(dateKey)}&panel=${activePanel}${flow}`,
+        fail,
+      });
+      return true;
+    } catch {
+      fail();
+      return false;
+    }
+  },
+
   resetPosterCanvas(): Promise<void> {
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('画布没有就绪，请重试。')), 1800);
@@ -160,7 +208,7 @@ Page({
 
   async renderPreview() {
     const { model, previewVersion, previewPath } = this.data;
-    if (!this.previewVisible || !model || this.data.previewBusy) return;
+    if (!this.previewVisible || this.previewReopening || !model || this.data.previewBusy) return;
     const job = ++this.previewJob;
     const ownsJob = () => this.previewVisible && this.previewJob === job;
     const isCurrent = () => ownsJob() && this.data.previewVersion === previewVersion;
@@ -192,8 +240,12 @@ Page({
           return;
         } catch (error) {
           if (!isCurrent()) return;
-          if (recovering && attempt === 0) continue;
           this.previewCanvasNeedsReset = true;
+          if (error instanceof PosterCanvasQueryTimeout && this.reopenPreview()) return;
+          if (recovering && attempt === 0) {
+            this.previewCanvasNeedsReset = false;
+            continue;
+          }
           this.setData({
             previewError: error instanceof Error ? error.message : '预览生成失败，请重试。',
           });
@@ -397,15 +449,15 @@ Page({
       let settled = false;
       let retry: ReturnType<typeof setTimeout> | undefined;
       let queryCount = 0;
-      const finish = (node?: WechatMiniprogram.Canvas) => {
+      const finish = (node?: WechatMiniprogram.Canvas, error?: Error) => {
         if (settled) return;
         settled = true;
         clearTimeout(timeout);
         if (retry !== undefined) clearTimeout(retry);
         if (node) resolve(node);
-        else reject(new Error('画布没有响应，请重新生成。'));
+        else reject(error ?? new Error('画布没有响应，请重新生成。'));
       };
-      const timeout = setTimeout(() => finish(), 1800);
+      const timeout = setTimeout(() => finish(undefined, new PosterCanvasQueryTimeout()), 1800);
       const query = () => {
         if (settled || !this.previewVisible || this.data.canvasInstances[0].id !== id) {
           finish();
