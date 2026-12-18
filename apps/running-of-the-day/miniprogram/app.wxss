@@ -1,4 +1,4 @@
-@import "styles/generated/design-tokens.wxss";
+@import 'styles/generated/design-tokens.wxss';
 
 page {
   --secondary: #b5c2cf;
