@@ -13,4 +13,4 @@
 
 新增应用、命令、Skill、规范或目录改名时，由改动提交的作者同步入口、真实来源、适用范围、命令说明和验收。运行 `pnpm check:repo`；CI 只报告错误，不自动改写规则。检查当前入口、开发 Skill、普通本地 Markdown 链接与标题、直接列出的根命令；实际执行串以命令目录比对为准。不请求外链，不将迁移索引、历史证据、归档或旧计划升格为规则。
 
-参考实践：[OpenAI Harness Engineering](https://openai.com/index/harness-engineering/)、[X Engineering](https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch)、[Codex AGENTS.md](https://developers.openai.com/codex/guides/agents-md)、[Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)。这里借鉴短入口、可复核命令、机制测试和产品边界；这些资料不证明本仓的效果，实际发现路径见新会话验收。
+参考实践：[OpenAI Harness Engineering](https://openai.com/index/harness-engineering/)、[X Engineering](https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch)、[Codex AGENTS.md](https://developers.openai.com/codex/guides/agents-md)、[Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)。这里借鉴短入口、可复核命令、机制测试和产品边界；这些资料不证明本仓的效果，实际发现路径见[新会话验收](../evidence/agent-16.md)。
