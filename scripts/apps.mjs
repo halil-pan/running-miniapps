@@ -47,9 +47,10 @@ export function discoverApps(root = repoRoot) {
       if (typeof info.storageNamespace !== 'string' || !/^[a-z][a-z0-9-]*:$/.test(info.storageNamespace) || storage.has(info.storageNamespace)) fail(file, '存储命名空间无效或重复', '为本产品声明唯一的前缀，例如 example:')
       storage.add(info.storageNamespace)
     }
+    if (info.sourceBudgetBytes !== undefined && (!Number.isSafeInteger(info.sourceBudgetBytes) || info.sourceBudgetBytes < 1)) fail(file, '源码预算必须为正整数字节', '修复 sourceBudgetBytes 声明')
     if (info.python !== undefined && typeof info.python !== 'boolean') fail(file, 'python 能力必须为布尔值', '填写 true/false 或省略')
     return [{ slug, dir, name: manifest.name, kind: info.kind, label: info.label, capabilities: info.capabilities,
-      designThemes: themes, storageNamespace: info.storageNamespace ?? null, python: info.python === true, manifest }]
+      designThemes: themes, storageNamespace: info.storageNamespace ?? null, python: info.python === true, sourceBudgetBytes: info.sourceBudgetBytes ?? null, manifest }]
   })
 }
 

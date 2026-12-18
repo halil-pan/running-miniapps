@@ -11,10 +11,12 @@
 
 ## 工程步骤
 
+先运行 `pnpm new:app <slug> --dry-run` 查看文件清单；确认后用 `pnpm new:app <slug> --write`。模板是可运行的空白项目，默认固定深色并消费共享 Token，无真实身份、数据或产品能力。不安装依赖、不更新锁文件、不生成 WXSS、不上传。失败只清理本次目录。其他主题或不消费设计源时，按下列步骤修改模板默认值。
+
 1. 从已确认的 Git 基线建立隔离工作区。正式接入把独立项目放到 `apps/<slug>/`；演练只在临时副本模拟，不能留下占位产品。
 2. 准备 `AGENTS.md`、应用说明、原生 `miniprogram/`（入口和页面）、公开 `project.config.json`。公开模板使用 `touristappid`、`compileType: miniprogram`、`miniprogramRoot: miniprogram/`。私有配置及调试数据不进 Git 或构建包。
 3. 在应用 `package.json` 声明 `name: @running/<slug>`、`private: true`、`runningApp.kind: wechat`、`label`、`capabilities` 和独立 `storageNamespace`。按产品选择 `designThemes: []`、`["dark"]` 或 `["light","dark"]`；只在确实需要时声明两项设计 `workspace:*` 开发依赖，运行时从应用内部导入本地生成物。其他直接依赖按应用声明；不要从同级工程引用。用 `python` 标注额外的 Python 检查前提。
-4. 提供 `lint`、`typecheck`、`test`、`check:package`、`check`、`build`；设计消费者另提供 `generate`、`check:generated`、`dev`。复用[原生工程脚本](../scripts/native-project.mjs)处理边界和本地构建，给 `check:package` 增加可失败的预算校验。独立构建只打包自己的运行时文件与公开项目配置。同步[命令参考](commands.md)中的说明。
+4. 提供 `lint`、`typecheck`、`test`、`check:package`、`check`、`build`；设计消费者另提供 `generate`、`check:generated`、`dev`。复用[原生工程脚本](../scripts/native-project.mjs)处理边界和本地构建，用 `runningApp.sourceBudgetBytes` 设置独立的正整数字节上限，或保留产品已有的独立预算检查。独立构建只打包自己的运行时文件与公开项目配置。同步[命令参考](commands.md)中的说明。
 5. 经审核确认依赖变化后，用 `pnpm install --lockfile-only` 更新根锁文件；在新的干净副本验证 `pnpm install --frozen-lockfile`。不要增加重复注册清单。
 6. 从根用 `pnpm apps`、`pnpm check:repo` 确认实际被发现；设计消费者先运行 `pnpm check:generated <slug>`，确认初次缺失或漂移失败且不写，再运行 `pnpm generate <slug>`。重复生成应无字节差异。验证缺少必要配置或脚本时非零退出，在可丢弃副本中演练。
 7. 执行 `pnpm check <slug>`、`pnpm build <slug>`，确认没有写到其他应用，再执行 `pnpm check`、`pnpm build`。检查冷、暖缓存与适用输入变化；记录两边产物和 Git 差异，保证旧产品源码和行为无意外改动。

@@ -1,0 +1,2 @@
+@import "./styles/generated/design-tokens.wxss";
+page { background: #04111b; color: var(--ink); }

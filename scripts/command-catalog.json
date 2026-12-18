@@ -281,6 +281,27 @@
         "writes": [],
         "recovery": "按路径修复后重跑；不要绕过工作区约束。",
         "verify": "普通仓库通过，未注册目录、缺脚本和命令漂移必须失败。"
+      },
+      "new:app": {
+        "script": "node scripts/scaffold.mjs",
+        "summary": "预览或显式创建隔离的微信原生模板，不安装、不上传",
+        "cwd": ".",
+        "usage": "pnpm new:app <slug> [--dry-run|--write]",
+        "prerequisites": [
+          "锁定 Node 与 pnpm；在干净的本地分支使用"
+        ],
+        "args": [
+          "kebab-case 应用目录名；默认仅预览",
+          "--write 创建新目录；拒绝覆盖"
+        ],
+        "reads": [
+          "apps/ 应用声明、tooling/templates/wechat/"
+        ],
+        "writes": [
+          "仅在 --write 时创建 apps/<slug>/；不改锁文件或旧产品"
+        ],
+        "recovery": "更换冲突名称；写入出错会回滚本次目录。依接入文档完成产品决策与验证。",
+        "verify": "预览前后状态一致；显式创建后查应用清单，更新根锁文件并生成、检查、构建。"
       }
     },
     "apps/marathon-pace/package.json": {
@@ -859,6 +880,170 @@
       "commandRef": {
         "package": "package.json",
         "script": "check:repo"
+      }
+    },
+    "scripts/scaffold.mjs": {
+      "commandRef": {
+        "package": "package.json",
+        "script": "new:app"
+      }
+    }
+  },
+  "profiles": {
+    "wechat-basic": {
+      "lint": {
+        "script": "node ../../scripts/native-project.mjs lint",
+        "summary": "校验原生运行时边界和 JS/JSON 语法",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ lint",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "当前应用 miniprogram/、scripts/、tests/、公开微信配置"
+        ],
+        "writes": [],
+        "recovery": "按错误路径修复；格式错误先限缩改动，勿全量改无关文件。",
+        "verify": "重跑 lint，确认无额外源码差异。"
+      },
+      "typecheck": {
+        "script": "tsc -p tsconfig.json",
+        "summary": "按应用的 tsconfig 检查类型。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ typecheck",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "修复类型报错，不用宽类型或关闭检查绕过。",
+        "verify": "重跑 typecheck，观察 tsc 退出码。"
+      },
+      "test": {
+        "script": "node --test tests/*.test.cjs",
+        "summary": "运行应用的 Node 自动化测试。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ test",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试"
+        ],
+        "writes": [],
+        "recovery": "根据失败用例缩小范围，补正反向回归。",
+        "verify": "检查失败数为 0；不代表真机验证。"
+      },
+      "generate": {
+        "script": "running-generate --app __SLUG__",
+        "summary": "显式生成各应用的本地 WXSS，保留应用覆盖。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ generate",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "检查 Tokens JSON、应用覆盖和生成器错误；修复权威输入。",
+        "verify": "重跑两次，确认第二次无字节差异，再执行相同范围 check:generated。"
+      },
+      "dev": {
+        "script": "running-generate --app __SLUG__ --watch",
+        "summary": "持续监听 Token 源文件并重新生成；不是 Web 服务，也不启动微信工具。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ dev",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 miniprogram/styles/generated/"
+        ],
+        "recovery": "查看监听输出，修复输入；Ctrl+C 停止。",
+        "verify": "在隔离副本修改 Token，观察目标输出更新、非目标不变。"
+      },
+      "build": {
+        "script": "node ../../scripts/native-project.mjs build",
+        "summary": "从当前源码（不自动 generate）准备独立微信原生工程，非微信编译或上传。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ build",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [
+          "本应用 的 dist/native-wechat/（覆盖独立产物目录）"
+        ],
+        "recovery": "先跑 check:generated，按错误修复必需文件、生成物或非法运行时引用。",
+        "verify": "检查 dist/native-wechat/miniprogram 与项目配置；对目标应用单独检查、编译或预览。"
+      },
+      "check:generated": {
+        "script": "running-generate --app __SLUG__ --check",
+        "summary": "只读比对生成物；缺失或漂移返回非零。",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ check:generated",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "本应用 的源码、构建配置、脚本及测试",
+          "packages/design-tokens/tokens.json、生成器源码"
+        ],
+        "writes": [],
+        "recovery": "先检查 Token 来源和应用覆盖，再显式执行对应 generate；不要手改生成物。",
+        "verify": "修正后重跑；用 git diff 确认命令本身没覆盖生成文件。"
+      },
+      "check:package": {
+        "script": "node ../../scripts/native-project.mjs check",
+        "summary": "检查原生源码与模板声明的字节预算，不等于微信编译包大小",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ check:package",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "miniprogram/ 与当前应用源码预算声明"
+        ],
+        "writes": [],
+        "recovery": "定位新增资源，核对本产品预算，不静默提高预算。",
+        "verify": "检查源文件统计；故意压低预算时必须失败。"
+      },
+      "check": {
+        "script": "pnpm run check:generated && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:package",
+        "summary": "先检查生成漂移，再验证原生 JS、类型、测试和预算",
+        "cwd": "apps/__SLUG__",
+        "usage": "pnpm --filter @running/__SLUG__ check",
+        "prerequisites": [
+          "根锁文件已经更新并完成安装；先生成自己的设计变量（check:generated 负责只读报告）"
+        ],
+        "args": [],
+        "reads": [
+          "当前应用小程序源文件、已生成 WXSS、配置与测试"
+        ],
+        "writes": [],
+        "recovery": "修复第一个失败环节并复验；预期的 Token 漂移需显式生成。",
+        "verify": "运行目标应用检查并确认其他产品无变化。"
       }
     }
   }

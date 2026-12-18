@@ -79,7 +79,9 @@ if (mode === 'lint') {
   console.log(`Prepared dist/native-wechat (${files.length} runtime files; not a compiled WeChat package)`)
 } else if (mode === 'check') {
   const size = files.reduce((sum, file) => sum + lstatSync(file).size, 0)
-  console.log(`Native source: ${files.length} files, ${size} bytes`)
+  const budget = appInfo.sourceBudgetBytes
+  if (budget !== null && size > budget) throw new Error('源码包体 ' + size + ' bytes 超出 ' + budget + ' bytes；减少源资产后重跑 check:package（不等同微信编译包）。')
+  console.log(`Native source: ${files.length} files, ${size} bytes` + (budget === null ? '' : ' / ' + budget + ' budget bytes'))
 } else {
   throw new Error('Expected lint, build or check')
 }

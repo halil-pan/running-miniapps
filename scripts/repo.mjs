@@ -63,8 +63,10 @@ export function main(args = process.argv.slice(2)) {
   if (operation !== 'help') invalid()
   const catalog = loadCatalog()
   if (!word) return emit({ commands: catalog.packages['package.json'] }, values.json)
-  const file = name ? apps.find((app) => app.slug === word)?.dir + '/package.json' : 'package.json'
-  let entry = command(catalog, name ?? word, file)
+  const selected = name ? apps.find((app) => app.slug === word) : null
+  if (name && !selected) throw new Error('未知应用：' + word + '；运行 pnpm apps 查找有效应用')
+  const file = selected ? selected.dir + '/package.json' : 'package.json'
+  let entry = command(catalog, name ?? word, file, selected?.manifest)
   if (entry?.commandRef) entry = command(catalog, entry.commandRef.script, entry.commandRef.package)
   if (!entry) throw new Error('未知命令：' + [word, name].filter(Boolean).join(' ') + '；运行 pnpm run help 或 pnpm apps 查找有效命令和应用')
   emit(entry, values.json)

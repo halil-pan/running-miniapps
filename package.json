@@ -19,7 +19,8 @@
     "help": "node scripts/repo.mjs help",
     "apps": "node scripts/repo.mjs apps",
     "doctor": "node scripts/repo.mjs doctor",
-    "check:repo": "node scripts/check-repo-cli.mjs"
+    "check:repo": "node scripts/check-repo-cli.mjs",
+    "new:app": "node scripts/scaffold.mjs"
   },
   "devDependencies": {
     "turbo": "2.8.19"
