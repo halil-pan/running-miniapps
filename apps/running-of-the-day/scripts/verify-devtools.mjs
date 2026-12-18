@@ -7,6 +7,7 @@ import automator from 'miniprogram-automator';
 import { buildActivityFit } from './fit-fixture.mjs';
 
 const stage = stageDevtoolsProject(process.cwd(), process.env.ROTD_DEVTOOLS_CONFIG);
+const qaLanguageKey = `${stage.prefix}qa-language`;
 const cliPath =
   process.env.WECHAT_DEVTOOLS_CLI || '/Applications/wechatwebdevtools.app/Contents/MacOS/cli';
 const out = path.resolve(process.env.ROTD_SCREENSHOTS || '.tmp/issue-15-devtools');
@@ -111,6 +112,20 @@ function buildPhotoPng(width = 1200, height = 675) {
 }
 
 async function main() {
+  // WeChat DevTools does not mock the synchronous getAppBaseInfo result reliably.
+  // Inject only its input in this disposable copy; normalization and page lifecycle remain real.
+  const localeSource = path.join(stage.projectPath, 'miniprogram/i18n/index.ts');
+  const hostLanguage = 'wx.getAppBaseInfo?.()?.language';
+  const localeCode = fs.readFileSync(localeSource, 'utf8');
+  assert.ok(localeCode.includes(hostLanguage), '缺少 QA 语言注入点');
+  fs.writeFileSync(
+    localeSource,
+    localeCode.replace(
+      hostLanguage,
+      `wx.getStorageSync(${JSON.stringify(qaLanguageKey)}) || (${hostLanguage})`,
+    ),
+  );
+
   fs.mkdirSync(out, { recursive: true });
   const tool = await automator.launch({
     cliPath,
@@ -519,7 +534,7 @@ async function main() {
     await ready(page);
     assert.equal((await page.data('model')).layout.brandMode, 'name');
     assert.equal((await page.data('model')).layout.showGearIcon, false);
-    await save(page, 'layout-d-brand-text-model');
+    const posterZh = await save(page, 'layout-d-brand-text-model');
     await tool.reLaunch(pageUrl('gear-manage'));
     page = await current('gear-manage');
     await shot('gear-library');
@@ -529,6 +544,35 @@ async function main() {
     await shot('home-record');
     await page.callMethod('loadDay', importedDate);
     await shot('home-track');
+    const runtimeBase = await tool.callWxMethod('getAppBaseInfo');
+    console.log(
+      `ROTD 微信模拟器：宿主外观 ${runtimeBase.theme ?? '未报告'}，语言 ${runtimeBase.language ?? '未报告'}`,
+    );
+    await storage.set(qaLanguageKey, 'en_US');
+    try {
+      await tool.reLaunch(pageUrl('index'));
+      page = await current('index');
+      await waitFor(async () => (await page.data('locale')) === 'en', '跟随微信英语');
+      await shot('locale-en-home');
+      for (const [target, output] of [
+        ['run-edit', 'record'],
+        ['gear', 'gear'],
+        ['gear-manage', 'gear-library'],
+        ['poster', 'poster'],
+      ]) {
+        await tool.reLaunch(pageUrl(target, importedDate));
+        page = await current(target);
+        await waitFor(async () => (await page.data('locale')) === 'en', '英语页面：' + target);
+        if (target === 'poster') {
+          await ready(page);
+          const posterEn = await save(page, 'locale-en-poster-export');
+          assert.deepEqual(posterEn, posterZh, '界面英语不改变同一记录的分享图 PNG');
+        }
+        await shot('locale-en-' + output);
+      }
+    } finally {
+      await storage.remove(qaLanguageKey);
+    }
     console.log(`DevTools 验收通过 → ${out}`);
   } finally {
     try {
