@@ -1,6 +1,8 @@
 import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
+
+import { discoverApps } from './apps.mjs'
 
 const mode = process.argv[2]
 const root = process.cwd()
@@ -32,7 +34,9 @@ function outputFile(path) {
 }
 const app = JSON.parse(readFileSync(join(mini, 'app.json')))
 outputFile(join(mini, 'app.wxss'))
-outputFile(join(mini, 'styles/generated/design-tokens.wxss'))
+const appInfo = discoverApps().find(({ slug, kind }) => slug === basename(root) && kind === 'wechat')
+if (!appInfo) throw new Error('Missing native project declaration: ' + basename(root))
+if (appInfo.designThemes.length) outputFile(join(mini, 'styles/generated/design-tokens.wxss'))
 for (const page of app.pages) {
   outputFile(join(mini, page + '.json'))
   outputFile(join(mini, page + '.wxml'))

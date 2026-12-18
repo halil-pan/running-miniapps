@@ -21,7 +21,10 @@ function fixture(t) {
   const mini = (app) => path.join(root, 'apps', app, 'miniprogram');
   const css = (app) => path.join(mini(app), 'styles', 'generated', 'design-tokens.wxss');
   fs.mkdirSync(path.dirname(sources), { recursive: true });
-  for (const app of [rotd, pace]) fs.mkdirSync(mini(app), { recursive: true });
+  for (const app of [rotd, pace]) {
+    fs.mkdirSync(mini(app), { recursive: true });
+    fs.copyFileSync(path.join(rootDir, 'apps', app, 'package.json'), path.join(mini(app), '../package.json'));
+  }
   function seed(ink = '#f8fafc') {
     fs.writeFileSync(sources, JSON.stringify({ ...inputs, values: { ink } }));
   }
@@ -96,6 +99,8 @@ test('监听先生成自己的 WXSS 并跟踪共享值修改，不写另一个�
   const { root, css, seed } = fixture(t);
   const tool = path.join(root, 'tooling', 'design-token-generator');
   fs.mkdirSync(tool, { recursive: true });
+  fs.mkdirSync(path.join(root, 'scripts'));
+  fs.copyFileSync(path.join(rootDir, 'scripts/apps.mjs'), path.join(root, 'scripts/apps.mjs'));
   for (const name of ['generate.mjs', 'generator.mjs']) {
     fs.copyFileSync(path.join(rootDir, 'tooling', 'design-token-generator', name), path.join(tool, name));
   }

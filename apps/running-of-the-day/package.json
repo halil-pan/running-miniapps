@@ -32,5 +32,19 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "runningApp": {
+    "kind": "wechat",
+    "label": "ROTD",
+    "storageNamespace": "rotd:",
+    "designThemes": [
+      "dark"
+    ],
+    "python": false,
+    "capabilities": [
+      "本地 FIT 导入",
+      "装备与跑步记录",
+      "分享海报"
+    ]
   }
 }
