@@ -29,7 +29,8 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "!dist/**",
-        "!.local/**"
+        "!.local/**",
+        "!miniprogram/styles/generated/**"
       ]
     },
     "dev": {

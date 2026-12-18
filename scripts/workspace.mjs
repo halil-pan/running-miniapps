@@ -25,6 +25,7 @@ for (const app of selected) {
 }
 function run(tasksToRun) {
   const args = ['run', ...tasksToRun, '--cache=local:rw', ...selected.map((app) => `--filter=@running/${app}`)]
+  if (tasksToRun.includes('check:generated')) args.push('--continue=always')
   const result = spawnSync('turbo', args, { stdio: 'inherit' })
   if (result.error) throw result.error
   if (result.status !== 0) process.exit(result.status ?? 1)
