@@ -43,7 +43,7 @@
 .mode-options .choice { flex:1; border:0; border-bottom:2px solid transparent; border-radius:0; background:none; color:var(--muted); }
 .mode-options .selected { border-color:var(--accent); color:var(--ink); }
 .input { width:100%; min-height:48px; margin-top:8px; padding:6px 10px; border:0; border-bottom:1px solid var(--edge); border-radius:10px 10px 0 0; background:var(--control); color:var(--ink); }
-.input:focus,.duration-entry:focus-within { border-color:var(--accent); }
+.input:focus { border-color:var(--accent); }
 .input-placeholder,.checkpoint-inactive { color:var(--hint); }
 .wrapper .duration-input { text-align:right; font-size:clamp(24px,7vw,38px); }
 

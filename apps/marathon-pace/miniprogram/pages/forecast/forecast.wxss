@@ -14,7 +14,7 @@
 .choice.selected { border-color:var(--selected-edge); background:var(--selected); color:var(--selected-ink); font-weight:700; }
 .input { width:100%; height:48px; margin-top:8px; padding:4px 10px; border-bottom:1px solid var(--edge); background:var(--control); color:var(--ink); }
 .duration-input { text-align:right; font-size:28px; }
-.duration-entry:focus-within,.input:focus { border-color:var(--accent); }
+.input:focus { border-color:var(--accent); }
 .forecast-result { border-bottom:1px solid var(--rule); padding-bottom:12px; }
 .forecast-hero { padding:6px 2px 12px; border-bottom:1px solid var(--rule); margin-bottom:10px; }
 .forecast-hero > view,.forecast-hero > text { position:relative; z-index:1; }

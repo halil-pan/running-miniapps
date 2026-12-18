@@ -169,6 +169,11 @@
       "name": "nav-home",
       "upstream": null,
       "changes": "ROTD original custom navigation icon"
+    },
+    {
+      "name": "circle-help",
+      "upstream": null,
+      "changes": "ROTD original help icon; same 24px grid and round 2px stroke as neighboring controls"
     }
   ]
 }

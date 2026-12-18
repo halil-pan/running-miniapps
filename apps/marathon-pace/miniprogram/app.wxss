@@ -45,10 +45,12 @@ button, input { font-family: var(--font-sans); }
 .duration-entry {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--edge);
-  border-radius: 10px 10px 0 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
   background: var(--control);
 }
+.duration-entry:focus-within { border-color: var(--accent); }
 .duration-input {
   flex: 1;
   min-width: 0;
@@ -64,10 +66,19 @@ button, input { font-family: var(--font-sans); }
   justify-content: center;
 }
 .duration-picker {
+  position: relative;
   width: 44px;
   height: 48px;
-  border-inline-start: 1px solid var(--rule);
   color: var(--accent);
+}
+.duration-picker::before {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--rule);
+  pointer-events: none;
 }
 .chevron { flex: none; width: 16px; height: 16px; }
 .chevron::before {

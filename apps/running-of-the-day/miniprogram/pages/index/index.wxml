@@ -36,7 +36,7 @@
   </view>
   <view class="home-links {{hasRun ? 'home-links--pair' : ''}}">
     <button class="btn btn--ghost btn--with-icon home-actions__locker" bindtap="openGearManage"><ui-icon name="shirt" /><text>{{m.locker}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
-    <button class="btn btn--ghost fit-guide-link" bindtap="openFitGuide" aria-expanded="{{showFitGuide}}"><text class="fit-guide-icon" aria-hidden="true">?</text><text>{{m.fitGuide}}</text><ui-icon wx:if="{{!hasRun}}" class="home-row-arrow" name="chevron-right" size="16" /></button>
+    <button class="btn btn--ghost btn--with-icon home-fit-guide" bindtap="openFitGuide" aria-expanded="{{showFitGuide}}"><ui-icon name="circle-help" /><text>{{m.fitGuide}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
     <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small home-clear-demo" bindtap="clearDemo">{{m.clearDemo}}</button>
   </view>
 </view>

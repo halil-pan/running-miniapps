@@ -8,6 +8,7 @@ const ICONS = new Set([
   'x',
   'circle',
   'circle-check',
+  'circle-help',
   'share',
   'download',
   'image',

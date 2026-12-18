@@ -181,7 +181,7 @@
         </view>
         <block wx:if="{{strategy !== 'even'}}">
           <view class="field-heading advanced-heading"><text class="label advanced-label">{{m.halfTimeGap}}</text><text class="meta">{{m.ms}}</text></view>
-          <picker id="delta-picker" mode="multiSelector" range="{{deltaRanges}}" value="{{deltaPickerValue}}" data-kind="delta" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
+          <picker id="delta-picker" aria-label="{{m.halfTimeGap}}" mode="multiSelector" range="{{deltaRanges}}" value="{{deltaPickerValue}}" data-kind="delta" bindcolumnchange="onTimeColumnChange" bindchange="onTimeChange" bindcancel="onTimeCancel">
             <view class="duration-entry">
               <text class="duration-input numeric delta-value">{{deltaText}}</text>
               <view class="duration-picker"><view class="chevron" aria-hidden="true"></view></view>
