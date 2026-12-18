@@ -305,14 +305,24 @@ async function main() {
     });
     await page.callMethod('savePoster');
     await waitFor(async () => (await page.data('saveFailure')) === 'ALBUM_DENIED', '相册拒绝');
+    const previousPreview = await page.data('previewPath');
     await tool.mockWxMethod('canvasToTempFilePath', {
       errMsg: 'canvasToTempFilePath:fail regression',
     });
     await page.callMethod('refresh');
-    await waitFor(async () => page.data('exportError'), '导出失败反馈');
-    await shot('07-export-error');
+    await waitFor(
+      async () => (await page.data('previewError')) && !(await page.data('previewBusy')),
+      '预览更新失败反馈',
+    );
+    assert.equal(await page.data('previewPath'), previousPreview);
+    assert.notEqual(await page.data('renderedVersion'), await page.data('previewVersion'));
+    assert.equal(await page.data('lastExportPath'), '');
+    await shot('07-preview-retry');
 
     await tool.restoreWxMethod('canvasToTempFilePath');
+    await page.callMethod('refresh');
+    await ready(page);
+    assert.equal(await page.data('previewError'), '');
     await storage.set(dayKey(importedDate), withPhoto);
     await tool.reLaunch(pageUrl('poster', importedDate));
     page = await current('poster');
