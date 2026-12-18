@@ -113,7 +113,22 @@ function display(
   return advance * widthScale;
 }
 
-function loadPhoto(canvas: WechatMiniprogram.Canvas, path: string) {
+// Keep one scratch surface per live poster canvas. Never scale a canvas onto
+// itself: overlapping GPU reads and writes can repeat tiles on iOS.
+const filterLayers = new WeakMap<WechatMiniprogram.Canvas, WechatMiniprogram.OffscreenCanvas>();
+function filterLayer(canvas: WechatMiniprogram.Canvas, height: number) {
+  let layer = filterLayers.get(canvas);
+  if (!layer || layer.height !== height) {
+    layer = wx.createOffscreenCanvas({ type: '2d', width: FILTER_WIDTH, height });
+    filterLayers.set(canvas, layer);
+  }
+  return layer;
+}
+
+function loadPhoto(
+  canvas: WechatMiniprogram.Canvas | WechatMiniprogram.OffscreenCanvas,
+  path: string,
+) {
   return new Promise<WechatMiniprogram.Image | null>((resolve) => {
     let settled = false;
     const finish = (image: WechatMiniprogram.Image | null) => {
@@ -156,16 +171,22 @@ export async function drawPoster(
   model: CanvasPosterModel,
   canDraw: () => boolean = () => true,
 ) {
-  const chosen = model.photo ? await loadPhoto(canvas, model.photo) : null;
-  if (!canDraw()) return null;
-  const photo = chosen ?? (await loadPhoto(canvas, DEFAULT_PHOTO));
-  if (!canDraw()) return null;
   const { metrics, gear, track, layout } = model;
+  const posterHeight = POSTER_HEIGHTS[layout.ratio ?? '3:4'];
+  const { photoFilter } = layout;
+  const strength = filterStrength(layout);
+  const layer = photoFilter && strength > 0 ? filterLayer(canvas, posterHeight / 2) : null;
+  const source = layer ?? canvas;
+  const chosen = model.photo ? await loadPhoto(source, model.photo) : null;
+  if (!canDraw()) return null;
+  const photo = chosen ?? (await loadPhoto(source, DEFAULT_PHOTO));
+  if (!canDraw()) return null;
+
   const showGear = model.showGear && gear.length > 0;
   const logos =
     showGear && layout.brandMode === 'logo' ? await preloadGearLogos(gear, WHITE) : null;
   if (!canDraw()) return null;
-  const posterHeight = POSTER_HEIGHTS[layout.ratio ?? '3:4'];
+
   canvas.width = POSTER_WIDTH;
   canvas.height = posterHeight;
   const ctx = canvas.getContext('2d');
@@ -176,8 +197,8 @@ export async function drawPoster(
     const scale = Math.max(POSTER_WIDTH / photo.width, posterHeight / photo.height);
     const width = POSTER_WIDTH / scale;
     const height = posterHeight / scale;
-    const drawBackground = (w: number, h: number) =>
-      ctx.drawImage(
+    const drawBackground = (target: Ctx, w: number, h: number) =>
+      target.drawImage(
         photo,
         (photo.width - width) * (chosen ? 0.5 : 1),
         (photo.height - height) / 2,
@@ -188,16 +209,16 @@ export async function drawPoster(
         w,
         h,
       );
-    const { photoFilter } = layout;
-    const strength = filterStrength(layout);
-    if (photoFilter && strength > 0) {
-      const filterHeight = posterHeight / 2;
-      drawBackground(FILTER_WIDTH, filterHeight);
-      const pixels = ctx.getImageData(0, 0, FILTER_WIDTH, filterHeight);
+    if (layer && photoFilter) {
+      const scratch = layer.getContext('2d');
+      scratch.fillStyle = '#101d30';
+      scratch.fillRect(0, 0, layer.width, layer.height);
+      drawBackground(scratch, layer.width, layer.height);
+      const pixels = scratch.getImageData(0, 0, layer.width, layer.height);
       filterPhoto(pixels.data, photoFilter, strength);
-      ctx.putImageData(pixels, 0, 0);
-      ctx.drawImage(canvas, 0, 0, FILTER_WIDTH, filterHeight, 0, 0, POSTER_WIDTH, posterHeight);
-    } else drawBackground(POSTER_WIDTH, posterHeight);
+      scratch.putImageData(pixels, 0, 0);
+      ctx.drawImage(layer, 0, 0, POSTER_WIDTH, posterHeight);
+    } else drawBackground(ctx, POSTER_WIDTH, posterHeight);
   }
 
   const shade = ctx.createLinearGradient(0, 0, 0, posterHeight);

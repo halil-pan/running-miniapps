@@ -23,6 +23,8 @@ pnpm --filter @running/running-of-the-day test                  # 单测：装�
 pnpm --filter @running/running-of-the-day verify:devtools   # 启动开发者工具自动化，逐页截图并验证导出
 ```
 
+分享图自动验收使用 macOS 的 `sips` 从内置夜跑照片右侧裁出跑者，先用方图连续切换四种滤镜，核对实际导出的人物、背景和文字，再检查其他画幅。更换内置照片时同步检查取景。
+
 `verify:devtools` 需要本机已登录微信开发者工具、配置了可用 AppID，并在「设置 → 安全设置」里开启 CLI/HTTP 调用。
 
 透明单色品牌 PNG 的规格和来源见 [品牌素材说明](../miniprogram/assets/brands/LICENSE.md)。

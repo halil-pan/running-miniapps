@@ -618,3 +618,64 @@ test('四种画幅下的双排数据、六件装备与轨迹保持间隔', async
     }
   }
 });
+
+test('切滤镜时只从独立半尺寸画布合成，禁止海报自绘；原图和零强度绕过处理', async () => {
+  const layers = [];
+  const { load } = runtime({
+    createOffscreenCanvas({ width, height, type }) {
+      assert.equal(type, '2d');
+      const layer = Object.assign(canvasSpy(), { width, height });
+      layers.push(layer);
+      const scratch = layer.getContext();
+      scratch.getImageData = () => ({ data: new Uint8ClampedArray(width * height * 4) });
+      scratch.putImageData = () => {
+        layer.ready = true;
+      };
+      return layer;
+    },
+  });
+  const { drawPoster } = load('miniprogram/services/poster-canvas.ts');
+  const { normalizePosterLayout } = load('miniprogram/services/poster-layout.ts');
+  const canvas = canvasSpy();
+  const ctx = canvas.getContext();
+  const draws = [];
+  ctx.drawImage = (src, ...args) => {
+    assert.notEqual(src, canvas, '不能将海报本身作为缩放来源');
+    draws.push({ src, args });
+  };
+  ctx.getImageData = ctx.putImageData = () => assert.fail('主画布不应读写滤镜像素');
+  const render = async (photoFilter, ratio = '1:1', strength = 50) => {
+    const layout = normalizePosterLayout({
+      photoFilter,
+      ratio,
+      strengths: { [photoFilter]: strength },
+    });
+    await drawPoster(canvas, {
+      layout,
+      photo: 'fixture',
+      metrics: [],
+      gear: [],
+      distance: '5.00',
+      dateLabel: '12/17 / 2026',
+    });
+    assert.equal(draws.length, 1);
+    return draws.pop();
+  };
+  await render('original');
+  await render('dusk', '1:1', 0);
+  assert.equal(layers.length, 0);
+  for (const filter of ['dusk', 'pan', 'light', 'trail']) {
+    const { src, args } = await render(filter);
+    assert.equal(layers.length, 1);
+    assert.equal(src, layers[0]);
+    assert.equal(src.ready, true);
+    assert.deepEqual([src.width, src.height], [540, 540]);
+    assert.deepEqual(args, [0, 0, 1080, 1080]);
+    src.ready = false;
+  }
+  const { src, args } = await render('pan', '9:16');
+  assert.equal(src, layers[1]);
+  assert.equal(src.height, 960);
+  assert.deepEqual(args, [0, 0, 1080, 1920]);
+  assert.ok(!layers.includes((await render('original')).src));
+});

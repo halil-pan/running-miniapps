@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { stageDevtoolsProject } from './devtools-isolation.mjs';
-import zlib from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 import automator from 'miniprogram-automator';
 import { buildActivityFit } from './fit-fixture.mjs';
 
@@ -30,85 +30,28 @@ async function waitFor(ref, label) {
   throw new Error(`等待超时：${label}`);
 }
 
-const CRC32_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n += 1) {
-    let value = n;
-    for (let bit = 0; bit < 8; bit += 1) {
-      value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
-    }
-    table[n] = value >>> 0;
-  }
-  return table;
-})();
-
-function crc32(buffer) {
-  let crc = 0xffffffff;
-  for (const byte of buffer) {
-    crc = CRC32_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-function pngChunk(type, data) {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length, 0);
-  const typeBuffer = Buffer.from(type, 'ascii');
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])), 0);
-  return Buffer.concat([length, typeBuffer, data, crc]);
-}
-
-/** 造一张 1200 × 675 的「照片」：天空渐变 + 落日 + 地面，用来覆盖选图链路 */
-function buildPhotoPng(width = 1200, height = 675) {
-  const rowLength = width * 3 + 1;
-  const raw = Buffer.alloc(rowLength * height);
-  const horizon = Math.round(height * 0.62);
-  for (let y = 0; y < height; y += 1) {
-    raw[y * rowLength] = 0;
-    for (let x = 0; x < width; x += 1) {
-      const ratio = Math.min(1, y / horizon);
-      let r = Math.round(22 + 200 * ratio);
-      let g = Math.round(64 + 120 * ratio);
-      let b = Math.round(96 + 40 * ratio);
-      if (y >= horizon) {
-        r = 26;
-        g = 34;
-        b = 42;
-        const lane = Math.abs((((x / width) * 7) % 1) - 0.5);
-        if (lane < 0.04) {
-          r += 46;
-          g += 40;
-          b += 30;
-        }
-      }
-      const dx = x - width * 0.72;
-      const dy = y - height * 0.44;
-      if (dx * dx + dy * dy < 72 * 72) {
-        r = 232;
-        g = 196;
-        b = 143;
-      }
-      const offset = y * rowLength + 1 + x * 3;
-      raw[offset] = r;
-      raw[offset + 1] = g;
-      raw[offset + 2] = b;
-    }
-  }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = 8; // bit depth
-  header[9] = 2; // color type: truecolor
-  header[10] = 0;
-  header[11] = 0;
-  header[12] = 0;
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk('IHDR', header),
-    pngChunk('IDAT', zlib.deflateSync(raw)),
-    pngChunk('IEND', Buffer.alloc(0)),
+// The runner is on the right of the bundled 1080 × 1025 photo. Keep them
+// visible even in the 9:16 crop. Never write fixtures into the source tree.
+function runnerPhoto() {
+  const source = path.resolve('miniprogram/assets/poster/night-run.jpg');
+  const file = path.join(out, 'runner-fixture.png');
+  execFileSync('sips', [
+    '--cropToHeightWidth',
+    '1025',
+    '820',
+    '--cropOffset',
+    '0',
+    '260',
+    '--resampleHeightWidthMax',
+    '820',
+    '-s',
+    'format',
+    'png',
+    source,
+    '--out',
+    file,
   ]);
+  return fs.readFileSync(file, 'base64');
 }
 
 async function main() {
@@ -289,32 +232,32 @@ async function main() {
       [gearIds[1], gearIds[4], gearIds[2]],
     );
 
-    const photoPath = await page.callMethod(
-      'stagePhotoFixture',
-      buildPhotoPng().toString('base64'),
-    );
+    const photoPath = await page.callMethod('stagePhotoFixture', runnerPhoto());
     await tool.mockWxMethod('chooseMedia', { tempFiles: [{ tempFilePath: photoPath }] });
     await tool.mockWxMethod('cropImage', { tempFilePath: photoPath });
     await page.callMethod('chooseFromAlbum');
     await waitFor(async () => (await page.data('model')).photo, '照片落盘');
     const withPhoto = await storage.get(dayKey(importedDate));
     await page.callMethod('choosePanel', { currentTarget: { dataset: { panel: 'photo' } } });
-    const original = await save(page, 'filter-original');
+    await page.callMethod('chooseRatio', { currentTarget: { dataset: { ratio: '1:1' } } });
+    const original = await save(page, 'filter-original', 1080);
     const chooseFilter = (filter) =>
       page.callMethod('chooseFilter', { currentTarget: { dataset: { filter } } });
     for (const filter of ['dusk', 'pan', 'light', 'trail']) {
       await chooseFilter(filter);
-      const filtered = await save(page, 'filter-' + filter);
+      const filtered = await save(page, 'filter-' + filter, 1080);
+      assert.equal((await page.data('model')).layout.photoFilter, filter);
+      assert.equal(await page.data('photoNotice'), '');
       assert.ok(!filtered.equals(original), filter);
     }
     await tool.callWxMethod('hideToast');
     await shot('filter-controls');
     await page.callMethod('changeStrength', { detail: { value: 0 } });
     // Canvas rasterization can differ between redraws. Pixel identity is tested on raw RGBA.
-    await save(page, 'filter-zero');
+    await save(page, 'filter-zero', 1080);
     assert.equal((await page.data('model')).layout.strengths.trail, 0);
     await page.callMethod('changeStrength', { detail: { value: 75 } });
-    assert.ok(!(await save(page, 'filter-75')).equals(original));
+    assert.ok(!(await save(page, 'filter-75', 1080)).equals(original));
     for (const [ratio, height] of [
       ['1:1', 1080],
       ['4:5', 1350],
