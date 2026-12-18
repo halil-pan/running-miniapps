@@ -54,7 +54,7 @@
 
 ## PR #8：POC: FIT 导入可行性
 
-**原状态：未合并的草稿；不并入新的 main。**
+**迁移时为未合并草稿。** 后续收拢工作树时已将[研究原文](../../apps/running-of-the-day/docs/poc/fit-import.md)纳入本地 main，供历史查阅。
 
 - 为 FIT 导入做文档型概念验证，关联旧 Issue #6；只新增 `docs/poc/fit-import.md`，没有改产品或海报画布。
 - 当时验证记录：Garmin decoder 在模拟器可用，但开发者工具的 npm 构建不接受部分语法，预打包后可解析；真机的编码 API 与选文件过滤未证实。

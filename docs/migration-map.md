@@ -18,6 +18,6 @@
 | ROTD #19（已取消） | [历史归档](archive/)；不重开 |
 | ROTD #20（开放） | [新 Issue #1](https://github.com/halil-pan/running-miniapps/issues/1)，原有四张画板同时保有离线副本 |
 | 配速 #28（开放） | [新 Issue #2](https://github.com/halil-pan/running-miniapps/issues/2)，原始七组画板标题保留于附件索引 |
-| ROTD 草稿 PR #8 | [草稿 PR #3](https://github.com/halil-pan/running-miniapps/pull/3)，仅原 FIT 可行性文档；保留 Git 作者及日期，未合并 |
+| ROTD 草稿 PR #8 | [草稿 PR #3](https://github.com/halil-pan/running-miniapps/pull/3)，迁移时未合并。后续收拢工作树时已将 [FIT 可行性研究](../apps/running-of-the-day/docs/poc/fit-import.md)纳入本地 main，保留原提交 |
 
 不要把旧编号换成当前仓中的相同数字。原生转移虽有跳转，不作为切换后唯一定位方式。原始归档与附件可从私有备份恢复。详见[验收与未验边界](migration-verification.md)。
