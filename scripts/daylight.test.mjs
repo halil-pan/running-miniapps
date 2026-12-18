@@ -99,3 +99,26 @@ test('配速首页与 ROTD 使用同一波浪，独立原生包不跨应用读�
     read('running-of-the-day', 'assets/ui/contours.svg'),
   );
 });
+
+test('secondary pages share a mirrored back and brand home capsule', () => {
+  let shared;
+  for (const [app, tag] of [['running-of-the-day', 'rotd-nav'], ['marathon-pace', 'pace-nav']]) {
+    const base = 'components/' + tag + '/' + tag;
+    for (const page of JSON.parse(read(app, 'app.json')).pages.slice(1)) {
+      const config = JSON.parse(read(app, page + '.json'));
+      assert.equal(config.navigationStyle, 'custom');
+      assert.equal(config.usingComponents[tag], '/' + base);
+      assert.ok(read(app, page + '.wxml').includes('<' + tag + ' '));
+    }
+    const master = read(app, '../docs/branding/app-icon.svg');
+    const mark = read(app, 'components/' + tag + '/home-mark.svg');
+    const paths = svg => Array.from(svg.matchAll(/<path[^>]* d="([^"]+)"/g), match => match[1]);
+    assert.ok(paths(master).length > 0);
+    assert.deepEqual(paths(mark), paths(master));
+    const markup = read(app, base + '.wxml');
+    assert.match(markup, /bindtap="goBack"[\s\S]*bindtap="goHome"[\s\S]*home-mark.svg/);
+    const css = read(app, base + '.wxss');
+    assert.equal(css, shared ?? css);
+    shared = css;
+  }
+});

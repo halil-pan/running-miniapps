@@ -1,4 +1,5 @@
 <wxs module="fmt" src="../../utils/ui-pace.wxs"/>
+<pace-nav title="{{m.trainingTitle}}" />
 <view class="training">
   <view wx:if="{{baseline}}" class="baseline contour">
     <view class="baseline-content">

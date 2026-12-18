@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "训练配速"
+  "navigationBarTitleText": "训练配速",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "pace-nav": "/components/pace-nav/pace-nav"
+  }
 }

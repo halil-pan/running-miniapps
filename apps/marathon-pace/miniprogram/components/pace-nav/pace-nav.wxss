@@ -1,0 +1,108 @@
+.nav-space {
+  display: block;
+  flex: none;
+}
+
+.nav-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  background: var(--paper, #fcfdf6);
+}
+
+.nav-title {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  overflow: hidden;
+  color: var(--ink, #172218);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nav-capsule {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+button.nav-button {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  align-items: center;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+button.nav-button::after {
+  border: none;
+}
+
+button.nav-button--pressed {
+  background: rgba(128, 128, 128, 0.18);
+}
+
+button.nav-button[disabled] {
+  background: transparent;
+}
+
+button.nav-button[disabled] .nav-icon {
+  opacity: 0.36;
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) invert(0.06);
+}
+
+.nav-home .nav-icon {
+  filter: invert(1);
+}
+
+.nav-divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 17px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-bar {
+    background: var(--paper, #04111b);
+  }
+  .nav-title {
+    color: #fff;
+  }
+  .nav-capsule {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.4);
+  }
+  button.nav-button--pressed {
+    background: rgba(255, 255, 255, 0.11);
+  }
+  .nav-icon,
+  .nav-home .nav-icon {
+    filter: none;
+  }
+  .nav-divider {
+    background: rgba(255, 255, 255, 0.5);
+  }
+}

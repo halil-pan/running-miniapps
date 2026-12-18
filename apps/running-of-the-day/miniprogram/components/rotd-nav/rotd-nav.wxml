@@ -7,7 +7,7 @@
       </button>
       <view class="nav-divider" aria-hidden="true"></view>
       <button class="nav-button nav-home" aria-label="{{m.home}}" hover-class="nav-button--pressed" bindtap="goHome">
-        <image class="nav-icon" src="/assets/ui-icons/nav-home.svg" mode="aspectFit" aria-hidden="true" />
+        <image class="nav-icon" src="./home-mark.svg" mode="aspectFit" aria-hidden="true" />
       </button>
     </view>
   </view>

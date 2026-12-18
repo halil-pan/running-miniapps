@@ -1,4 +1,5 @@
 <wxs module="fmt" src="../../utils/ui-pace.wxs"/>
+<pace-nav title="{{baselineOnly ? m.myBaseline : m.forecastTitle}}" />
 <view class="forecast">
   <view class="field">
     <text class="label">{{m.sourceDistance}}</text>

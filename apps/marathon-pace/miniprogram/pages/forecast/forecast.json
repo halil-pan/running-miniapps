@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "成绩估算"
+  "navigationBarTitleText": "成绩估算",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "pace-nav": "/components/pace-nav/pace-nav"
+  }
 }

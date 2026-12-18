@@ -1,3 +1,7 @@
 {
-  "navigationBarTitleText": "单次训练示例"
+  "navigationBarTitleText": "单次训练示例",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "pace-nav": "/components/pace-nav/pace-nav"
+  }
 }

@@ -30,9 +30,9 @@
   box-sizing: border-box;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--control-line, #76834f);
+  border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 999px;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 button.nav-button {
@@ -55,7 +55,7 @@ button.nav-button::after {
 }
 
 button.nav-button--pressed {
-  background: var(--sun-subtle, #edf7ae);
+  background: rgba(128, 128, 128, 0.18);
 }
 
 button.nav-button[disabled] {
@@ -67,17 +67,21 @@ button.nav-button[disabled] .nav-icon {
 }
 
 .nav-icon {
-  width: 17px;
-  height: 17px;
-  filter: brightness(0) invert(0.16);
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) invert(0.06);
+}
+
+.nav-home .nav-icon {
+  filter: invert(1);
 }
 
 .nav-divider {
   flex: none;
   align-self: center;
   width: 1px;
-  height: 62%;
-  background: var(--control-line, #76834f);
+  height: 17px;
+  background: rgba(255, 255, 255, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -89,15 +93,16 @@ button.nav-button[disabled] .nav-icon {
   }
   .nav-capsule {
     border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(0, 0, 0, 0.38);
+    background: rgba(0, 0, 0, 0.4);
   }
   button.nav-button--pressed {
     background: rgba(255, 255, 255, 0.11);
   }
-  .nav-icon {
+  .nav-icon,
+  .nav-home .nav-icon {
     filter: none;
   }
   .nav-divider {
-    background: rgba(255, 255, 255, 0.43);
+    background: rgba(255, 255, 255, 0.5);
   }
 }
