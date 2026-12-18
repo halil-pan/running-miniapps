@@ -59,3 +59,10 @@ test('home shows only the italic PACE wordmark over decorative wave artwork', ()
   assert.match(header, /<text id="home-title" class="home-title athletic" aria-label="\{\{m\.appTitle\}\}"[^>]+>PACE<\/text>/);
   assert.doesNotMatch(header, /pace-mark|pace-hero|heroHeading|>\{\{m\.appTitle\}\}<|>P<\/text>/);
 });
+
+
+test('daylight utility icons use the same readable olive accent', () => {
+  for (const name of ['bookmark', 'copy', 'image', 'share']) {
+    assert.ok(read(`assets/actions/${name}-light.svg`).includes(`stroke="${lightRoles.accent}"`));
+  }
+});
