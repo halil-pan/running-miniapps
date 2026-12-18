@@ -293,6 +293,7 @@ test('画布或输出回调不返回时会退出等待：保留上一张，禁�
   await page.savePoster();
   assert.equal(page.data.exporting, false);
 
+  page.previewCanvasNeedsReset = false; // Exercise a separate export timeout, not recovery.
   page.getPosterCanvas = async () => canvasSpy();
   const second = page.renderPreview();
   await turn();
@@ -367,4 +368,97 @@ test('从子页回首页保留已有的首页，直达子页则重新打开首�
   assert.equal(homeDelta([HOME_ROUTE, 'pages/gear/gear', 'pages/gear-manage/gear-manage']), 2);
   assert.equal(homeDelta(['pages/poster/poster']), 0);
   assert.equal(homeDelta(['pages/poster/poster', HOME_ROUTE, 'pages/run-edit/run-edit']), 1);
+});
+
+test('返回后不用已失效的原生画布；首次导出失败时只用全新节点自动试一次', async () => {
+  const selectors = [];
+  const removed = [];
+  let returned = false;
+  let initialId;
+  let returnExports = 0;
+  const wx = {
+    createSelectorQuery: () => {
+      let id;
+      return {
+        select(selector) {
+          id = selector;
+          selectors.push(id);
+          initialId ??= id;
+          return this;
+        },
+        fields() {
+          return this;
+        },
+        exec(done) {
+          done([{ node: returned && id === initialId ? null : canvasSpy() }]);
+        },
+      };
+    },
+    canvasToTempFilePath({ success, fail }) {
+      if (!returned) success({ tempFilePath: 'before-return.png' });
+      else if (++returnExports === 1) fail({ errMsg: 'canvasToTempFilePath:fail' });
+      else success({ tempFilePath: 'after-return.png' });
+    },
+    getFileSystemManager: () => ({ unlink: ({ filePath }) => removed.push(filePath) }),
+  };
+  const { page } = previewPage(wx);
+  await page.renderPreview();
+  assert.equal(page.data.previewPath, 'before-return.png');
+
+  page.onHide();
+  returned = true;
+  let pending;
+  page.refresh = () => {
+    page.data.previewVersion += 1;
+    pending = page.renderPreview();
+  };
+  page.onShow();
+  await pending;
+
+  assert.equal(page.data.previewPath, 'after-return.png');
+  assert.equal(page.data.renderedVersion, page.data.previewVersion);
+  assert.equal(page.data.previewBusy, false);
+  assert.equal(page.data.previewError, '');
+  assert.equal(new Set(selectors).size, 3);
+  assert.deepEqual(removed, ['before-return.png']);
+});
+
+test('手动重试应重建原生画布，不能继续用永久失效的节点', async () => {
+  let initialId;
+  const wx = {
+    createSelectorQuery: () => {
+      let id;
+      return {
+        select(selector) {
+          id = selector;
+          initialId ??= id;
+          return this;
+        },
+        fields() {
+          return this;
+        },
+        exec(done) {
+          done([{ node: id === initialId ? null : canvasSpy() }]);
+        },
+      };
+    },
+    canvasToTempFilePath: ({ success }) => success({ tempFilePath: 'manual-retry.png' }),
+    getFileSystemManager: () => ({ unlink() {} }),
+  };
+  const { page } = previewPage(wx);
+  Object.assign(page.data, { previewVersion: 1, renderedVersion: 0, previewPath: 'old.png' });
+  await page.renderPreview();
+  assert.equal(page.data.previewPath, 'old.png');
+  assert.ok(page.data.previewError);
+  let pending;
+  page.refresh = () => {
+    page.data.previewVersion += 1;
+    pending = page.renderPreview();
+  };
+  page.retryPreview();
+  await pending;
+
+  assert.equal(page.data.previewPath, 'manual-retry.png');
+  assert.equal(page.data.previewError, '');
+  assert.equal(page.data.renderedVersion, 2);
 });

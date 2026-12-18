@@ -244,7 +244,8 @@ async function main() {
       assert.equal(await page.data('activePanel'), panel);
       await shot(`panel-${panel}`);
     }
-    await page.callMethod('goEdit');
+    const canvasBeforeEdit = (await page.data('canvasInstances'))[0].id;
+    await (await page.$('.poster-head button')).tap();
     page = await current('run-edit');
     assert.equal(await page.data('temperatureInput'), '-2.5');
     assert.equal(await page.data('distanceInput'), '10.24');
@@ -254,6 +255,7 @@ async function main() {
     page = await current('poster');
     await ready(page);
 
+    assert.notEqual((await page.data('canvasInstances'))[0].id, canvasBeforeEdit);
     const imported = await storage.get(dayKey(importedDate));
     await storage.set(gearKey, { schemaVersion: 2, items: fixtures });
     const gearIds = fixtures.map(({ id }) => id);
@@ -332,6 +334,23 @@ async function main() {
     });
     await page.callMethod('savePoster');
     await waitFor(async () => (await page.data('saveFailure')) === 'ALBUM_DENIED', '相册拒绝');
+    // iOS report: an already-rendered poster with a custom photo and gear must also recover
+    // when the gear page is dismissed without committing its draft.
+    await storage.set(dayKey(importedDate), withPhoto);
+    await page.callMethod('refresh');
+    await ready(page);
+    assert.ok((await page.data('model')).photo);
+    assert.ok((await page.data('model')).gear.length > 0);
+    await page.callMethod('choosePanel', { currentTarget: { dataset: { panel: 'gear' } } });
+    const instanceBeforeBack = (await page.data('canvasInstances'))[0].id;
+    await page.callMethod('openGear');
+    await current('gear');
+    await tool.navigateBack();
+    page = await current('poster');
+    await ready(page);
+    assert.notEqual((await page.data('canvasInstances'))[0].id, instanceBeforeBack);
+    assert.ok((await page.data('model')).photo);
+    assert.equal(await page.data('previewError'), '');
     const previousPreview = await page.data('previewPath');
     await tool.mockWxMethod('canvasToTempFilePath', {
       errMsg: 'canvasToTempFilePath:fail regression',
@@ -347,8 +366,10 @@ async function main() {
     await shot('07-preview-retry');
 
     await tool.restoreWxMethod('canvasToTempFilePath');
-    await page.callMethod('refresh');
+    const canvasBeforeRetry = (await page.data('canvasInstances'))[0].id;
+    await (await page.$('.poster-retry__action')).tap();
     await ready(page);
+    assert.notEqual((await page.data('canvasInstances'))[0].id, canvasBeforeRetry);
     assert.equal(await page.data('previewError'), '');
     await storage.set(dayKey(importedDate), withPhoto);
     await tool.reLaunch(pageUrl('poster', importedDate));
