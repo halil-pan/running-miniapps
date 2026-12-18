@@ -161,8 +161,13 @@ async function main() {
     let page = await current('index');
     assert.equal(await page.data('hasRun'), false);
     await shot('01-home-empty');
+    await page.callMethod('openFitGuide');
+    await shot('fit-help');
+    await page.callMethod('closeFitGuide');
+    assert.equal(await page.data('showFitGuide'), false);
     await (await page.$('.home-actions .btn--ghost')).tap();
     page = await current('run-edit');
+    await shot('manual-entry');
     const fit = buildActivityFit({ pointCount: 150, distanceMeters: 10240, durationSec: 3096 });
     const fitPath = await page.callMethod(
       'stageFitFixture',
@@ -179,11 +184,21 @@ async function main() {
     await shot('02-fit-confirmation');
     await page.callMethod('applyFit');
     assert.equal(await page.data('dateKey'), importedDate);
+    await page.callMethod('toggleMore');
     await page.callMethod('onFeelingTap', { currentTarget: { dataset: { value: 3 } } });
     await page.callMethod('onTemperatureInput', { detail: { value: '-2.5' } });
-    await page.callMethod('save');
+    await shot('fit-filled');
+    assert.equal(await page.data('creating'), true);
+    await (await page.$('.edit__save')).tap();
     page = await current('gear');
     await page.callMethod('toggleAddForm');
+    await shot('gear-form');
+    const picker = await page.$('brand-picker');
+    await picker.callMethod('toggle');
+    await shot('gear-brands');
+    await picker.callMethod('onQuery', { detail: { value: 'ASICS' } });
+    assert.ok((await picker.data('options')).length > 0);
+    await picker.callMethod('toggle');
     await page.callMethod('onNameInput', { detail: { value: 'Daily Trainer' } });
     await page.callMethod('onBrandChange', { detail: { value: 'Demo' } });
     await page.callMethod('submitAdd');
@@ -224,11 +239,18 @@ async function main() {
     await page.callMethod('refresh');
     await ready(page);
     await shot('05-poster-preview');
+    for (const panel of ['layout', 'photo', 'data', 'gear']) {
+      await page.callMethod('choosePanel', { currentTarget: { dataset: { panel } } });
+      assert.equal(await page.data('activePanel'), panel);
+      await shot(`panel-${panel}`);
+    }
     await page.callMethod('goEdit');
     page = await current('run-edit');
     assert.equal(await page.data('temperatureInput'), '-2.5');
     assert.equal(await page.data('distanceInput'), '10.24');
-    await page.callMethod('save');
+    await shot('edit-return');
+    assert.equal(await page.data('creating'), false);
+    await (await page.$('.edit__save')).tap();
     page = await current('poster');
     await ready(page);
 
@@ -339,13 +361,18 @@ async function main() {
     page = await current('run-edit');
     await page.callMethod('onDistanceInput', { detail: { value: '5' } });
     await page.callMethod('onMinutesInput', { detail: { value: '27' } });
-    await page.callMethod('save');
+    await shot('manual-filled');
+    assert.equal(await page.data('creating'), true);
+    await (await page.$('.edit__save')).tap();
     page = await current('gear');
     await page.callMethod('skipGear');
     page = await current('poster');
     await ready(page);
     assert.equal((await page.data('model')).track, undefined);
     await tool.mockWxMethod('saveImageToPhotosAlbum', { errMsg: 'saveImageToPhotosAlbum:ok' });
+    await save(page, 'manual-no-track');
+    await page.callMethod('toggleAttribution');
+    await save(page, 'manual-no-attribution');
     const referenceGear = [
       { ...fixtures[0], brand: 'ASICS', name: 'Novablast 5' },
       { ...fixtures[1], brand: 'Tracksmith', name: 'Van Cortlandt Singlet' },
@@ -444,6 +471,15 @@ async function main() {
     assert.equal((await page.data('model')).layout.brandMode, 'name');
     assert.equal((await page.data('model')).layout.showGearIcon, false);
     await save(page, 'layout-d-brand-text-model');
+    await tool.reLaunch(pageUrl('gear-manage'));
+    page = await current('gear-manage');
+    await shot('gear-library');
+    await tool.reLaunch(pageUrl('index'));
+    page = await current('index');
+    assert.equal(await page.data('hasRun'), true);
+    await shot('home-record');
+    await page.callMethod('loadDay', importedDate);
+    await shot('home-track');
     console.log(`DevTools 验收通过 → ${out}`);
   } finally {
     try {
