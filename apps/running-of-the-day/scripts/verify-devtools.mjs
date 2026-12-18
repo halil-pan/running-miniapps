@@ -544,9 +544,8 @@ async function main() {
     await shot('home-record');
     await page.callMethod('loadDay', importedDate);
     await shot('home-track');
-    const runtimeBase = await tool.callWxMethod('getAppBaseInfo');
     console.log(
-      `ROTD 微信模拟器：宿主外观 ${runtimeBase.theme ?? '未报告'}，语言 ${runtimeBase.language ?? '未报告'}`,
+      `ROTD 微信模拟器：宿主外观 ${system.theme ?? '未报告'}，语言 ${system.language ?? '未报告'}`,
     );
     await storage.set(qaLanguageKey, 'en_US');
     try {
