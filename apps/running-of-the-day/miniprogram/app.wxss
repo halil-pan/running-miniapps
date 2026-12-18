@@ -1,0 +1,256 @@
+page {
+  --ink: #f8fafc;
+  --secondary: #b5c2cf;
+  --ink-soft: #eaff43;
+  --sky: #eaff43;
+  --sun: #eaff43;
+  --sun-deep: #d4e82f;
+  --on-sun: #061018;
+  --sun-subtle: rgba(234, 255, 67, 0.1);
+  --paper: #04111b;
+  --surface-raised: #102535;
+  --surface: #0a1b29;
+  --muted: #8295a7;
+  --line: rgba(255, 255, 255, 0.16);
+  --control-line: rgba(255, 255, 255, 0.28);
+  --danger: #ff827a;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 30rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+view,
+text,
+input,
+textarea,
+button,
+picker {
+  box-sizing: border-box;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 16px var(--gutter, 20px) calc(28px + env(safe-area-inset-bottom));
+}
+
+.page--with-nav {
+  min-height: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  line-height: 1.4;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: 'DIN Alternate', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2rpx;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hairline {
+  height: 1rpx;
+  background: var(--line);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 28rpx;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* 覆盖小程序 button 默认的 184px 宽度 */
+button.btn {
+  width: 100%;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn--primary {
+  color: var(--on-sun);
+  background: var(--sun);
+}
+
+.btn--dark {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+}
+
+.btn--ghost {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--control-line);
+}
+
+.btn--small {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 0 28rpx;
+  border-radius: 18rpx;
+  font-size: 26rpx;
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--control-line);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 44rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.tag--sky {
+  color: #075985;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.tag--sun {
+  color: var(--sun);
+  background: rgba(224, 194, 143, 0.28);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding-bottom: 30rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.step {
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--muted);
+}
+
+.step--active {
+  color: var(--sun);
+}
+
+.input-placeholder {
+  color: #b3c0c8;
+}
+
+.btn--with-icon {
+  gap: 6px;
+}
+
+/* FIT 帮助链接：低视觉权重，保留足够触按面积。 */
+button.btn.fit-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.fit-guide-icon {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+}
+
+button.btn {
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+button.btn--primary:active:not([disabled]) {
+  background: var(--sun-deep);
+}
+
+button.btn--ghost:active:not([disabled]) {
+  background: var(--surface-raised);
+}
+
+.motion-number {
+  font-family: 'Arial Narrow', 'Avenir Next Condensed', 'DIN Alternate', Arial, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+}
+
+@media (max-width: 335px) {
+  page {
+    --gutter: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "分享图预览",
+  "navigationBarBackgroundColor": "#0D192B",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#0D192B",
+  "enablePullDownRefresh": false,
+  "disableScroll": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "rotd-nav": "/components/rotd-nav/rotd-nav"
+  }
+}

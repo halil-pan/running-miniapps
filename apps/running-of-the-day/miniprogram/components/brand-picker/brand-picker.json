@@ -1,0 +1,4 @@
+{
+  "component": true,
+  "usingComponents": { "brand-mark": "../brand-mark/brand-mark", "ui-icon": "../ui-icon/ui-icon" }
+}

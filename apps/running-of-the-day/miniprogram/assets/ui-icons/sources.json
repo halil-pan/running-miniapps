@@ -1,0 +1,174 @@
+{
+  "package": "kubai-icons-static",
+  "version": "0.21.1",
+  "style": "svg-line",
+  "license": "MIT; see LICENSE",
+  "source": "https://www.npmjs.com/package/kubai-icons-static/v/0.21.1",
+  "icons": [
+    {
+      "name": "chevron-down",
+      "upstream": "chevron-down",
+      "sha256": "385e5a6c28adfbc28d9b7c35e53d16cb978c72573b1258e8ac58c187cbac8032",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "chevron-up",
+      "upstream": "chevron-up",
+      "sha256": "6e4ee383ba1e83147a785ce78155844d5b46ec38022e9f9cc0fda14265a7fa74",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "chevron-right",
+      "upstream": "chevron-right",
+      "sha256": "af17cd23b4e56c6a8548767a9f994298177fe454f54daa57f13687d95dc5a5dd",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "plus",
+      "upstream": "plus",
+      "sha256": "cdc53b5fb67b9eff565dc25fe716894ef8d67327cd3e8c42b81bb38ce9e362b5",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "arrow-up",
+      "upstream": "arrow-up",
+      "sha256": "a1134e7a1468d9b9779c7f26463e4f63be8647faad1fb9db147b0b3b434bb70f",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "arrow-down",
+      "upstream": "arrow-down",
+      "sha256": "f0a7cec74ee24f32bb5e0cb69bd60fdb56fd1ed658c149f95c9e84f9745ede5b",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "x",
+      "upstream": "x",
+      "sha256": "723837fd11bf79f41f687de565f942e37c158931fe91dd966d520e675d2c0fdb",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "circle",
+      "upstream": "circle",
+      "sha256": "e3febc1a1ab65d57673b9acd2dc1f9ab69d13738a5eeaf65118dbdf17c7bbdeb",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "circle-check",
+      "upstream": "circle-check",
+      "sha256": "6d154dfdb63567fd387aa3c5f70ad49d29db41ab921b0338dc3184980c0bee4c",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "share",
+      "upstream": "share",
+      "sha256": "8a63faeb64649b6be20cbe6cc683445fdc2de71457dd78177e13254ef6e89167",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "download",
+      "upstream": "download",
+      "sha256": "bba56f786cd491258e8e004e38cd08395fd77a1c1282811b8d4cad7bf1197c04",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "image",
+      "upstream": "image",
+      "sha256": "f9f2df61f6e9000c596754f851acf7a7e2a2ac55a840a7681bcc2d07b4edd551",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "camera",
+      "upstream": "camera",
+      "sha256": "d80ac6f27b28211d11274a2506c3143a03d349f7ab20b896cf57265a22f30b91",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "pencil",
+      "upstream": "pencil",
+      "sha256": "8d986ae9375084826a46825e9383a62fe001dfb7d5ba1f31daa0bbf7074fdc1a",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "shirt",
+      "upstream": "shirt",
+      "sha256": "caac76d85fd4cc78730cc52e31d7f0d939cc1e6f5ff9e31a38133ce9d22e14a3",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "check",
+      "upstream": "check",
+      "sha256": "02898c8b40bf5b2624e0590a1379340a0e9306220c6ce2527876f7ac071c16a9",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "file-text",
+      "upstream": "file-text",
+      "sha256": "dca1acf7013d8900c7461a0d187e5452de35cea73c9258eeb7e6f9cf45486787",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "refresh-cw",
+      "upstream": "rotate-cw",
+      "sha256": "384050446409cb6954348f493d6577070aab85d7cc1e5fbeed1ca54acb59b8d9",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "layout",
+      "upstream": "layout-grid",
+      "sha256": "e11af7308132f919d10256c5afdc794e51d84806d3933caffa762d90046b4162",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "bar-chart",
+      "upstream": "chart-bar",
+      "sha256": "097bacda63b4200342bb4f85088626cd6f0f8424bc17aaffd714d230f1372726",
+      "changes": "set stroke color for local SVG image rendering; geometry unchanged"
+    },
+    {
+      "name": "corner-tl",
+      "upstream": null,
+      "changes": "ROTD original quadrant indicator; four possible semantic positions"
+    },
+    {
+      "name": "corner-tr",
+      "upstream": null,
+      "changes": "ROTD original quadrant indicator; four possible semantic positions"
+    },
+    {
+      "name": "corner-bl",
+      "upstream": null,
+      "changes": "ROTD original quadrant indicator; four possible semantic positions"
+    },
+    {
+      "name": "corner-br",
+      "upstream": null,
+      "changes": "ROTD original quadrant indicator; four possible semantic positions"
+    },
+    {
+      "name": "eye",
+      "upstream": null,
+      "changes": "ROTD original control icon"
+    },
+    {
+      "name": "eye-off",
+      "upstream": null,
+      "changes": "ROTD original control icon"
+    },
+    {
+      "name": "trash",
+      "upstream": null,
+      "changes": "ROTD original control icon"
+    },
+    {
+      "name": "nav-back",
+      "upstream": null,
+      "changes": "ROTD original custom navigation icon"
+    },
+    {
+      "name": "nav-home",
+      "upstream": null,
+      "changes": "ROTD original custom navigation icon"
+    }
+  ]
+}

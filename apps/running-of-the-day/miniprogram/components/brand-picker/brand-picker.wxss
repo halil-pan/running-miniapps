@@ -1,0 +1,146 @@
+.picker {
+  width: 100%;
+}
+
+.picker button {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.picker button::after {
+  border: 0;
+}
+
+.picker .picker__field,
+.picker .picker__option {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  width: 100%;
+  min-height: 44px;
+  padding: 12rpx 20rpx;
+  text-align: left;
+}
+
+.picker .picker__field {
+  border-radius: 14rpx;
+  background: var(--surface);
+}
+
+.picker__value,
+.picker__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker__value--empty,
+.picker__placeholder,
+.picker__alias,
+.picker__empty {
+  color: var(--muted);
+}
+
+.picker__selection {
+  display: flex;
+  flex: 0 0 16px;
+}
+
+.picker .picker__all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.picker__panel {
+  margin-top: 10rpx;
+  overflow: hidden;
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--paper);
+}
+
+.picker__search {
+  box-sizing: border-box;
+  height: 44px;
+  margin: 14rpx 14rpx 4rpx;
+  padding: 0 16rpx;
+  border-radius: 12rpx;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 25rpx;
+}
+
+.picker__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58rpx;
+  padding: 0 20rpx;
+  color: var(--muted);
+  font-size: 20rpx;
+}
+
+.picker .picker__link {
+  padding: 12rpx 0;
+  color: var(--sun);
+  font-size: 22rpx;
+}
+
+.picker .picker__option {
+  height: 44px;
+  border-top: 1rpx solid var(--line);
+}
+
+.picker__alias {
+  max-width: 155rpx;
+  overflow: hidden;
+  font-size: 20rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker__empty {
+  display: block;
+  padding: 12rpx 20rpx;
+  font-size: 23rpx;
+}
+
+.picker .picker__custom {
+  width: 100%;
+  min-height: 44px;
+  padding: 12rpx 20rpx;
+  border-top: 1rpx solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.picker .picker__field {
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+}
+
+.picker .picker__option--selected {
+  background: var(--sun-subtle);
+}
+
+.picker__search {
+  border: 1px solid var(--line);
+}
+
+.picker__search:focus {
+  border-color: var(--sun);
+}

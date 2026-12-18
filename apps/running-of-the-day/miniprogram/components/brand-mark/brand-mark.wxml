@@ -1,0 +1,4 @@
+<view class="mark">
+  <text wx:if="{{!src || loadedSrc !== src}}">{{initial}}</text>
+  <image wx:if="{{src && src !== failedSrc}}" class="mark__image {{loadedSrc === src ? 'mark__image--loaded' : ''}}" src="{{src}}" data-src="{{src}}" mode="aspectFit" bindload="onImageLoad" binderror="onImageError" />
+</view>

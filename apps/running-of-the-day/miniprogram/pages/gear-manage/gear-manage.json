@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "装备管理",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "brand-picker": "/components/brand-picker/brand-picker",
+    "brand-mark": "/components/brand-mark/brand-mark",
+    "gear-sheet": "/components/gear-sheet/gear-sheet",
+    "rotd-nav": "/components/rotd-nav/rotd-nav"
+  },
+  "navigationStyle": "custom"
+}

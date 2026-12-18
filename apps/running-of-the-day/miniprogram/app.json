@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/run-edit/run-edit",
+    "pages/gear/gear",
+    "pages/gear-manage/gear-manage",
+    "pages/poster/poster"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#04111B",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "ROTD",
+    "backgroundColor": "#04111B",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "glassEaselWebview": true,
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "ui-icon": "/components/ui-icon/ui-icon"
+  }
+}
