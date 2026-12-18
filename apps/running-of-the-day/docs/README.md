@@ -12,7 +12,7 @@
 
 用微信开发者工具导入 `apps/running-of-the-day`。基础库为 3.18.2，TypeScript 由开发者工具编译。可用 AppID 写到已忽略的 `project.private.config.json`。首次启动进入空态，已保存的示例仍可从首页清空。
 
-本地验证和待完成的真机项目见 [#15 验收记录](release/issue-15-validation.md)。
+验证范围见[仓库验收标准](../../../docs/verification.md)，页面行为见[界面与主题](features/midnight-athletic.md)。
 
 ## 开发
 
@@ -36,9 +36,6 @@ pnpm --filter @running/running-of-the-day verify:devtools   # 启动开发者工
 
 | 文件                                                                                             | 内容                                          |
 | ------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| [prototype/design-spec.md](prototype/design-spec.md)                                             | 早期原型的流程、模板与存储结构                |
-| [prototype/overview.png](prototype/overview.png)                                                 | 原型总览图                                    |
-| [prototype/screenshots/](prototype/screenshots/)                                                 | 页面截图与导出图                              |
 | [features/photo-storage.md](features/photo-storage.md)                                           | 配图槽位、本地存图与容量清理策略              |
 | [features/fit-import.md](features/fit-import.md)                                                 | FIT 最小 reader、轨迹抽稀与导入链路           |
 | [decisions/0001-wechat-miniprogram-stack.md](decisions/0001-wechat-miniprogram-stack.md)         | 技术选型记录                                  |

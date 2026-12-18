@@ -23,7 +23,7 @@ v0.1 原型验证了「录入数据 → 选择装备 → 预览分享图」的�
 | 分享方式     | 保存相册 + 小程序卡片分享                | 不直接分享海报图片，避免额外图片分享链路     |
 | 数据来源标注 | 海报不标注「手动录入」                   | 保持海报干净，来源说明放在产品文案里         |
 
-详细设计与字段定义见 [`docs/prototype/design-spec.md`](../prototype/design-spec.md)。
+初版设计和导出样例见[历史资料定位](../../../../docs/migration-map.md)。
 
 ## Canvas 导出实现
 
@@ -65,12 +65,6 @@ npm run check              # tsc + ESLint + Prettier
 npm run verify:devtools    # 页面截图 + 实际 1080×1440 导出 + 失败态
 SDK 3.18.2 · devtools iPhone 12/13 (Pro) · WeChat 8.0.5
 ```
-
-产物：
-
-- 实际导出：[日光](../prototype/screenshots/11-export-canvas-day.png) · [夜色](../prototype/screenshots/12-export-canvas-night.png) · [长文本](../prototype/screenshots/13-export-canvas-long-text.png)
-- 导出成功页：[10-poster-export-success.png](../prototype/screenshots/10-poster-export-success.png)
-- 导出失败态：[06-poster-export-error.png](../prototype/screenshots/06-poster-export-error.png)
 
 ## 后果
 

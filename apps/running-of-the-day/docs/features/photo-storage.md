@@ -1,7 +1,7 @@
 # 配图槽位与本地存储策略
 
 - 状态：已实现（[#5](https://github.com/halil-pan/running-of-the-day/issues/5)）
-- 关联：[design-spec](../prototype/design-spec.md) · [privacy-guide](../release/privacy-guide.md) · [privacy-authorize](../release/privacy-authorize.md)
+- 关联：[privacy-guide](../release/privacy-guide.md) · [privacy-authorize](../release/privacy-authorize.md)
 - 代码：`pages/poster/`、`services/photo-store.ts`、`services/poster-canvas.ts`
 
 ## 1. 范围
@@ -58,7 +58,7 @@ interface PhotoMeta {
 
 ## 5. 验证
 
-开发者工具验证选图、裁剪接口接入、移除、预览与导出。真机相册、相机权限和系统裁剪界面待验收。见 [#15 验收记录](../release/issue-15-validation.md)。
+开发者工具验证选图、裁剪接口接入、移除、预览与导出。真机相册、相机权限和系统裁剪界面待验收。见[真机清单](../release/device-checklist.md)。
 
 ## 6. 隐私
 

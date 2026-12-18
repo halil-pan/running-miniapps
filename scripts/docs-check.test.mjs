@@ -45,3 +45,8 @@ test('失效命令、Skill 入口缺失或未登记均可发现',t=>{
   rmSync(join(root,skill))
   assert.throws(verify,/sample\/SKILL.md.*入口不存在/)
 })
+test('迁移索引不能继续链接已移出仓库的验收报告',t=>{
+  const {put,verify}=fixture(t)
+  put('docs/migration-map.md','[旧报告](migration-verification.md)')
+  assert.throws(verify,/migration-map\.md.*本地链接无效.*migration-verification\.md/)
+})

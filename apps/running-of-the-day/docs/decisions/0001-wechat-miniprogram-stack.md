@@ -130,7 +130,7 @@ SDK 3.18.2 · devtools iPhone 12/13 (Pro) · WeChat 8.0.5
 5. 1080 × 1440 Canvas 实际导出（日光、夜色、长文本）
 6. 首页与预览页空状态
 
-截图归档在 [`docs/prototype/screenshots/`](../prototype/screenshots/)。
+原型截图见[历史资料定位](../../../../docs/migration-map.md)。
 
 ## 已知限制
 

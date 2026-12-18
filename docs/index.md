@@ -14,6 +14,8 @@
 | 新增应用 | [new-app](../.agents/skills/new-app/SKILL.md)、[应用接入清单](new-app.md) |
 | 查命令和最小验收 | [命令参考](commands.md)、[验证范围](verification.md) |
 | 确认验证、发布或回滚的边界 | [verify-miniapp](../.agents/skills/verify-miniapp/SKILL.md)、[release-miniapp](../.agents/skills/release-miniapp/SKILL.md)、[各应用独立发布和回滚](release.md) |
-| 查询迁移前的 Issue、PR、设计稿或证据 | [迁移索引](migration-map.md)、[历史索引](archive/README.md)，仅供溯源，不是现行规范 |
+| 查询迁移前的 Issue、PR、设计稿或证据 | [迁移索引](migration-map.md)，仅供溯源，不是现行规范 |
+
+文档维护和归档规则见[仓库规则](../AGENTS.md)。评估新会话能否独立完成任务时使用[无历史会话验收协议](agent-blind-protocol.md)。
 
 启动命令见[仓库 README](../README.md)。产品特有的细节就近维护，共用约束以对应上表的来源为准。

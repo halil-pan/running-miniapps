@@ -81,4 +81,4 @@ npm test                   # 装备库迁移 6 个用例
 SDK 3.18.2 · devtools iPhone 12/13 (Pro) · WeChat 8.0.5
 ```
 
-产物：[装备管理](../prototype/screenshots/14-gear-manage.png) · [新增表单](../prototype/screenshots/15-gear-manage-form.png) · [归档](../prototype/screenshots/17-gear-manage-archived.png) · [旧数据迁移](../prototype/screenshots/18-gear-manage-migrated.png) · [日光导出](../prototype/screenshots/11-export-canvas-day.png) · [夜色导出](../prototype/screenshots/12-export-canvas-night.png)
+初版装备界面样例见[历史资料定位](../../../../docs/migration-map.md)。

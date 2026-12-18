@@ -1,12 +1,12 @@
 # FIT 导入：自研最小 reader 与轨迹抽稀
 
 - 状态：已实现（[#6](https://github.com/halil-pan/running-of-the-day/issues/6)）
-- 关联：[POC：FIT 导入可行性（PR #8）](https://github.com/halil-pan/running-of-the-day/pull/8) · [design-spec](../prototype/design-spec.md) · [ADR 0001](../decisions/0001-wechat-miniprogram-stack.md) · [ADR 0002](../decisions/0002-mvp-scope-and-export.md)
+- 关联：[POC：FIT 导入可行性（PR #8）](https://github.com/halil-pan/running-of-the-day/pull/8) · [ADR 0001](../decisions/0001-wechat-miniprogram-stack.md) · [ADR 0002](../decisions/0002-mvp-scope-and-export.md)
 - 代码：`services/fit-reader.ts`、`services/fit-import.ts`、`services/track.ts`、`pages/run-edit/`
 
 ## 1. 决策：自研最小 reader，不引入 `@garmin/fitsdk`
 
-按 POC 结论（`docs/poc/fit-import.md`，在 PR #8 分支上）执行，没有把 fitsdk 作为运行时依赖：
+基于早期 POC 的包体与解析开销比较，运行时仅解析所需字段。下表为选型时的实验结果。
 
 | 项         | fitsdk（POC 实测）                                   | 本项目最小 reader（实测）                            |
 | ---------- | ---------------------------------------------------- | ---------------------------------------------------- |
@@ -86,7 +86,7 @@ POC 基准与本次实测：
 | 大端文件              | 大端定义 + 数据可解析                                     |
 | 轨迹抽稀              | 静止点/无效点过滤、直线压成 2 点、15k 点落在一二百点      |
 
-`pnpm --filter @running/running-of-the-day verify:devtools` 通过微信文件选择 API 的测试替身导入 FIT 夹具，并检查运动日期、轨迹落盘、返回编辑及导出 PNG。截图路径见 [#15 验收记录](../release/issue-15-validation.md)。
+`pnpm --filter @running/running-of-the-day verify:devtools` 通过微信文件选择 API 的测试替身导入 FIT 夹具，并检查运动日期、轨迹落盘、返回编辑及导出 PNG。截图输出目录可通过 `ROTD_SCREENSHOTS` 指定。
 
 ## 7. 已知限制
 

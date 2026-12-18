@@ -6,7 +6,7 @@ import { loadCatalog } from './catalog.mjs'
 
 const stat = path => lstatSync(path, {throwIfNoEntry:false})
 const normalized = path => path.split(sep).join('/')
-const historic = path => /^(?:docs\/(?:archive|evidence)(?:\/|$)|docs\/migration-(?:map|verification)\.md$|apps\/[^/]+\/docs\/(?:archive|evidence|prototype|decisions)(?:\/|$)|apps\/[^/]+\/docs\/(?:native-wechat-plan\.md|release\/issue-\d+-validation\.md)$)/.test(path)
+const historic = path => /^(?:docs\/(?:archive|evidence)(?:\/|$)|docs\/migration-verification\.md$|apps\/[^/]+\/docs\/(?:archive|evidence|prototype|decisions)(?:\/|$)|apps\/[^/]+\/docs\/(?:native-wechat-plan\.md|release\/issue-\d+-validation\.md)$)/.test(path)
 const headingId = heading => heading.normalize('NFC').toLowerCase()
   .replace(/[^\p{L}\p{N}\p{M} _-]/gu,'').trim().replaceAll(' ','-')
 const pnpmBuiltin = new Set(['install','exec','why','list','dlx','fetch','store'])

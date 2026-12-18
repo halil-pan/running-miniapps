@@ -2,3 +2,7 @@
 node_modules/
 .turbo/
 apps/*/dist/
+
+# Local verification output and Finder metadata
+/.artifacts/
+.DS_Store

@@ -21,7 +21,6 @@
 ## 状态
 
 - 首页计算、成绩估算、训练配速、图片导出均已实现，issue #1–#17 已关闭。
-- 本地验收覆盖根工程编译、计算测试、模拟器交互、320/390 窄屏与日夜主题；真机未验收。
 - 上线版本与审核状态以微信公众平台「版本管理」为准。
 
 ## 开发
@@ -44,10 +43,7 @@ python3 scripts/check-package.py --max-bytes 420000   # 源文件总量上限
 | --- | --- |
 | [features.md](features.md) | 输入范围、取整、分段与区间、分享参数、界面语言、微信 AI 与搜一搜 |
 | [development.md](development.md) | 工程结构、测试、模拟器自动化与汇总验证配置 |
-| [acceptance.md](acceptance.md) | 微信原生迁移的验收清单 |
-| [evidence/](evidence/README.md) | 运行证据与截图 |
+| [acceptance.md](acceptance.md) | 计算、界面、导出与真机验收清单 |
 | [daniels-vdot.md](daniels-vdot.md) | VDOT 与训练配速的推导依据 |
 | [marathon-race-knowledge.md](marathon-race-knowledge.md) | 马拉松配速与比赛的常识整理 |
 | [home-action-icons.md](home-action-icons.md) | 首页功能图标的来源与规范 |
-| [native-wechat-plan.md](native-wechat-plan.md) | 迁移到微信原生小程序的计划 |
-| [archive/](archive/) | 旧工程与旧运行说明，仅供追溯 |

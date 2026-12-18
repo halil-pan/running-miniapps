@@ -26,7 +26,7 @@ tests/                   Node 内置计算、缓存与出图测试
 automation/              可选的微信官方自动化 SDK（仅开发机使用）
 assets/logo/              小程序图标（1024 / 512 / 144 PNG 与 SVG 源文件），不打包进小程序
 assets/badges/            README 的 Halio 署名徽章（light / dark）
-docs/                     计划、待验收清单、运行证据和历史文档
+docs/                     功能规则、验收清单和开发说明
 ```
 
 ## 计算测试

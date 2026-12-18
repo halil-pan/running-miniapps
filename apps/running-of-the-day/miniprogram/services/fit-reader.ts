@@ -1,7 +1,7 @@
 /**
  * 最小 FIT reader：只解析首版需要的 message。
  *
- * 依据 `docs/poc/fit-import.md` 的结论，不做完整 FIT 协议实现：
+ * 依据 `docs/features/fit-import.md` 的结论，不做完整 FIT 协议实现：
  * - 只读 `file_id` / `record` / `session` / `lap` / `activity`，其余 message 按 size 跳过；
  * - 处理 definition message、normal header 与 compressed timestamp header、大小端、CRC；
  * - 字段缺失或类型不支持时跳过该字段（不抛错），整文件结构损坏才抛 `FitError`。

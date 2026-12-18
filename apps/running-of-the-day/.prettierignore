@@ -7,7 +7,6 @@ package-lock.json
 *.gif
 *.webp
 *.ico
-docs/prototype/screenshots/
 project.private.config.json
 assets/
 dist/

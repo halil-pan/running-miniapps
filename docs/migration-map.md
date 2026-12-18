@@ -15,9 +15,15 @@
 
 | 原事项 | 新位置 |
 | --- | --- |
-| ROTD #19（已取消） | [历史归档](archive/)；不重开 |
+| ROTD #19（已取消） | [原议题](https://github.com/halil-pan/running-of-the-day/issues/19)；不重开 |
 | ROTD #20（开放） | [新 Issue #1](https://github.com/halil-pan/running-miniapps/issues/1)，原有四张画板同时保有离线副本 |
 | 配速 #28（开放） | [新 Issue #2](https://github.com/halil-pan/running-miniapps/issues/2)，原始七组画板标题保留于附件索引 |
-| ROTD 草稿 PR #8 | [草稿 PR #3](https://github.com/halil-pan/running-miniapps/pull/3)，迁移时未合并。后续收拢工作树时已将 [FIT 可行性研究](../apps/running-of-the-day/docs/poc/fit-import.md)纳入本地 main，保留原提交 |
+| ROTD 草稿 PR #8 | [草稿 PR #3](https://github.com/halil-pan/running-miniapps/pull/3)，迁移时未合并。后续收拢工作树时已将 FIT 可行性研究纳入本地 main，保留原提交 |
 
-不要把旧编号换成当前仓中的相同数字。原生转移虽有跳转，不作为切换后唯一定位方式。原始归档与附件可从私有备份恢复。详见[验收与未验边界](migration-verification.md)。
+不要把旧编号换成当前仓中的相同数字。原生转移虽有跳转，不作为切换后唯一定位方式。原始归档与附件可从私有备份恢复。
+
+## 历史资料定位
+
+2026-12-18 整理前的文档快照编号为 `2026-12-18-d1bab04`。本机私有归档在用户文档目录的 `Project-Archives/running-miniapps/<快照编号>/` 下。按原路径查找 `snapshot/`，移出清单见 `removed.txt`，校验清单见 `SHA256SUMS`。快照只覆盖当时 Git 跟踪的文档，原始讨论及附件仍按迁移备份管理。
+
+未持有本机副本时，可从包含该提交的克隆按原路径只读查询，例如 `git show d1bab04:docs/archive/README.md`。旧原型、旧迁移报告和阶段性验收结果仅用于溯源。当前验收标准见[验证范围](verification.md)。
