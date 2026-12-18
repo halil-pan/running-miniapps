@@ -2,6 +2,7 @@ const { messagesFor, createTranslator, getLocale } = require('../../i18n/index')
 const { createRaceBaselineStorage } = require('../../utils/storage');
 const { trainingForBaseline, MIN_TRAINING_VDOT, MAX_TRAINING_VDOT } = require('../../utils/training-paces');
 const { workouts } = require('../../utils/workouts');
+const { timeline } = require('./timeline');
 
 Page({
   data: {
@@ -41,7 +42,10 @@ Page({
         const cycle = steps.slice(workIndex, workIndex + length);
         steps.splice(workIndex, length, { id: 'loop', title: t('workoutLoop', { count }), cycle });
       }
+      const phases = timeline(stages);
       plans[type] = {
+        phases,
+        phaseLabel: phases.map(phase => (stageTitles[phase.kind] || m[`training${type}`]) + ' ' + t('workoutMinutes', phase)).join(', '),
         title: m[`workoutTitle${type}`],
         purpose: m[`training${type}Use`],
         mainTime: t('workoutMinutes', { minutes: mainMinutes }),

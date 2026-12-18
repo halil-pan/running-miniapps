@@ -1,34 +1,36 @@
+<wxs module="fmt" src="../../utils/ui-pace.wxs"/>
 <view class="training">
-  <block wx:if="{{baseline}}">
-    <view class="heading">
-      <text>{{m.myTrainingPaces}}</text>
-      <text class="score">VDOT <text id="training-vdot" class="numeric">{{baseline.vdot}}</text></text>
+  <view wx:if="{{baseline}}" class="baseline contour">
+    <view class="baseline-content">
+      <text class="meta unit">{{m.myBaseline}}</text>
+      <text id="training-baseline"><text class="numeric">{{baseline.distanceKm}}</text> {{m.km}} · <text class="numeric">{{baseline.time}}</text></text>
+      <text class="score">VDOT <text id="training-vdot" class="athletic">{{baseline.vdot}}</text></text>
     </view>
-    <view wx:for="{{rows}}" wx:key="type" class="pace-row">
-      <view>{{item.title}} <text class="meta">{{item.type}}</text></view>
-      <view class="pace-value">
-        <text id="training-pace-{{item.type}}" class="numeric">{{item.pace}}</text>
-        <text class="meta unit">{{m.perKm}}</text>
-      </view>
-      <button wx:if="{{item.hasWorkout}}" id="workout-link-{{item.type}}" class="link" hover-class="control-hover" aria-label="{{item.title}} · {{m.workoutsTitle}}" data-type="{{item.type}}" bindtap="onOpenWorkouts">{{m.workoutLink}} <text aria-hidden="true">›</text></button>
-    </view>
-    <text wx:if="{{rangeNote}}" id="training-range" class="meta">{{rangeNote}}</text>
-    <view class="baseline">
-      <view>
-        <text class="meta unit">{{m.myBaseline}}</text>
-        <text id="training-baseline"><text class="numeric">{{baseline.distanceKm}}</text> {{m.km}} · <text class="numeric">{{baseline.time}}</text></text>
-      </view>
-      <button id="training-edit-baseline" class="link" hover-class="control-hover" bindtap="onEditBaseline">{{m.trainingEdit}}</button>
-    </view>
-  </block>
-  <view wx:if="{{!rows.length}}" class="{{baseline ? '' : 'empty'}}">
-    <block wx:if="{{!baseline}}">
-      <text class="heading">{{m.myTrainingPaces}}</text>
-      <text id="training-empty" class="meta unit">{{m.trainingEmpty}}</text>
-    </block>
-    <view class="empty-actions">
-      <button wx:if="{{!baseline}}" id="training-edit-baseline" class="link primary" hover-class="control-hover" bindtap="onEditBaseline">{{m.trainingAdd}}</button>
-      <button id="open-workouts" class="link preview" hover-class="control-hover" bindtap="onOpenWorkouts">{{m.previewWorkouts}}</button>
-    </view>
+    <button id="training-edit-baseline" class="link" hover-class="control-hover" bindtap="onEditBaseline">{{m.trainingEdit}}</button>
   </view>
+  <view wx:if="{{rows.length}}" class="pace-list">
+    <text class="heading">{{m.myTrainingPaces}}</text>
+    <block wx:for="{{rows}}" wx:key="type">
+      <button wx:if="{{item.hasWorkout}}" id="workout-link-{{item.type}}" class="pace-row pace-link" hover-class="control-hover" aria-label="{{item.title}} · {{m.workoutsTitle}}" data-type="{{item.type}}" bindtap="onOpenWorkouts">
+        <template is="paceRow" data="{{item, m, arrow: true}}"/>
+      </button>
+      <view wx:else class="pace-row"><template is="paceRow" data="{{item, m, arrow: false}}"/></view>
+    </block>
+  </view>
+  <view wx:else class="empty">
+    <text wx:if="{{!baseline}}" class="heading">{{m.myTrainingPaces}}</text>
+    <text wx:if="{{!baseline}}" id="training-empty" class="meta unit">{{m.trainingEmpty}}</text>
+    <text wx:else id="training-range" class="meta unit">{{rangeNote}}</text>
+    <button wx:if="{{!baseline}}" id="training-edit-baseline" class="link midnight-primary" hover-class="control-hover" bindtap="onEditBaseline">{{m.trainingAdd}}</button>
+  </view>
+  <button id="open-workouts" class="link preview" hover-class="control-hover" bindtap="onOpenWorkouts">{{m.previewWorkouts}} <text aria-hidden="true">›</text></button>
 </view>
+
+<template name="paceRow">
+  <view class="pace-name"><text class="pace-type">{{item.type}}</text><text>{{item.title}}</text></view>
+  <view class="pace-value">
+    <text id="training-pace-{{item.type}}" class="numeric">{{fmt.pace(item.pace)}}</text>
+    <text class="meta unit">{{m.perKm}}</text>
+  </view>
+  <text class="pace-chevron" aria-hidden="true">{{arrow ? '›' : ''}}</text>
+</template>

@@ -195,6 +195,7 @@ Page({
     replaceMode: false,
     needsAlbumPermission: false,
     exportOpen: false,
+    exporting: false,
     exportKind: 'card',
     exportNeedsAd: false,
     deltaRanges: [range(Math.floor(MAX_SPLIT_DELTA / 60) + 1), range(60)],
@@ -614,6 +615,7 @@ Page({
     const input = calculationInput(this.data);
     const entrancePath = sharePath(this.sharePlan().query);
     this._exporting = true;
+    this.setData({ exporting: true });
     this.onCloseExport();
     let failureMessage = m.exportError;
     try {
@@ -647,6 +649,7 @@ Page({
       if (!/cancel/i.test(error?.errMsg || '')) wx.showToast({ title: failureMessage, icon: 'none' });
     } finally {
       this._exporting = false;
+      this.setData({ exporting: false });
     }
   },
   exportPaceImage(image) {
@@ -793,6 +796,7 @@ Page({
       advancedSummary,
       deltaText: state.deltaValue.map(value => String(value).padStart(2, '0')).join(':'),
       strategyError: result.strategyError || '',
+      ...(result.strategyError && { advancedOpen: true }),
       error: result.error,
       errorField: errorEntry(state, result, distanceError),
       checkpointError: state.checkpointErrorKey ? t(state.checkpointErrorKey, { max: MAX_CHECKPOINTS }) : '',

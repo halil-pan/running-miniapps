@@ -33,3 +33,14 @@ test('shared pace display uses the saved baseline and leaves unsupported paces e
   assert.deepEqual(trainingForBaseline(null), { vdot: null, paces: null });
   assert.equal(trainingForBaseline({ distanceKm: 5, seconds: 2400 }).paces, null);
 });
+
+test('Midnight phase bar derives exact minutes in reading order from the workout recipes', () => {
+  const { timeline } = require('../miniprogram/pages/workouts/timeline');
+  const { workouts } = require('../miniprogram/utils/workouts');
+  const [easy, threshold, interval] = workouts.map(workout => timeline(workout.stages));
+  assert.deepEqual(easy.map(phase => phase.minutes), [30]);
+  assert.deepEqual(threshold.map(phase => phase.minutes), [10, 20, 10]);
+  assert.deepEqual(interval.map(phase => phase.minutes), [10, 3, 2, 3, 2, 3, 2, 3, 10]);
+  assert.equal(interval.at(-2).kind, 'work');
+  assert.equal(interval.at(-1).kind, 'cooldown');
+});

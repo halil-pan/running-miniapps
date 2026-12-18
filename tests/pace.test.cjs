@@ -767,10 +767,12 @@ test('one rewarded video unlocks the selected image and closing early cancels th
   assert.equal(destroyed, true);
 });
 
-test('the export entry always says the same thing and the ad condition stays inside the sheet', () => {
+test('the export entry has a local busy state and the ad condition stays inside the sheet', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
   const entry = wxml.slice(wxml.indexOf('<button id="export-image"'), wxml.indexOf('</button>', wxml.indexOf('<button id="export-image"')));
   assert.match(entry, /\{\{m\.exportImage\}\}/, 'the card button never mentions the ad');
+  assert.match(entry, /disabled="\{\{staleResult \|\| exporting\}\}"/);
+  assert.match(entry, /m\.generatingImage/);
   assert.doesNotMatch(entry, /exportNeedsAd/, 'the card button does not switch on the ad');
   assert.match(wxml, /id="export-ad-note"/, 'the sheet keeps its own reminder');
   assert.match(wxml, /id="generate-image"[^>]*>\{\{exportNeedsAd \? m\.watchExportAd : m\.exportImage\}\}/, 'the sheet still switches on the ad');
@@ -1050,7 +1052,7 @@ test('a first visit shows a hint instead of a plan the user never chose', () => 
   assert.equal(restored.data.emptyResult, false);
   assert.equal(restored.data.finishDuration, '03:30:00');
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
-  assert.match(wxml, /wx:elif="\{\{emptyResult\}\}"[^>]*>\{\{m\.firstRunHint\}\}/);
+  assert.match(wxml, /wx:elif="\{\{emptyResult\}\}"[^>]*>[\s\S]*?id="result-empty"[^>]*>\{\{m\.firstRunHint\}\}/);
 });
 
 test('a mistyped input keeps the last result and only adds an inline note', () => {
@@ -1111,7 +1113,7 @@ test('a mistyped input keeps the last result and only adds an inline note', () =
   assert.equal(page.data.rows.length, 0);
 
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
-  for (const id of ['copy-plan', 'share-plan', 'export-image', 'open-splits', 'sticky-copy-plan']) {
+  for (const id of ['copy-plan', 'share-plan', 'open-splits', 'sticky-copy-plan']) {
     assert.match(wxml, new RegExp(`id="${id}"[^>]*disabled="\\{\\{staleResult\\}\\}"`), id);
   }
   // The stale note labels the card; the message sits under the entry that produced it.
@@ -1139,23 +1141,22 @@ test('the favorites header lines up title, count and close as three columns', ()
   const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
   // The count is a plain flex item now: an auto margin used to push it against the close button.
   assert.doesNotMatch(wxss, /\.favorites-count \{[^}]*margin/, 'no auto margin glues the count to the close');
-  assert.match(wxss, /\.split-panel-head, \.favorites-panel-head \{[^}]*justify-content: space-between/,
+  assert.match(wxss, /\.split-panel-head,\s*\.favorites-panel-head \{[^}]*justify-content:\s*space-between/,
     'both sheet headers share one set of flex rules');
-  assert.match(wxss, /\.split-close \{ min-height: 44px; justify-content: flex-end;/);
+  assert.match(wxss, /\.split-close \{[^}]*width:\s*44px;[^}]*min-height:\s*44px;/);
 });
 
 test('the preset row is captioned with the entry it belongs to', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
   assert.match(wxml, /<text wx:if="\{\{timePresets.length\}\}" id="preset-label" class="meta preset-label">\{\{mode === 'target' \? m\.presetTargetLabel : m\.presetPaceLabel\}\}<\/text>/);
   const label = wxml.indexOf('id="preset-label"');
-  // The caption stays with the row below the card: #21's first-screen order is untouched.
-  assert.ok(label > wxml.indexOf('id="open-forecast"'), 'the caption is not above the forecast entry');
+  // The issue #28 flow places presets above the primary splits action, with forecast below.
+  assert.ok(label < wxml.indexOf('id="open-splits"'));
   assert.ok(label > wxml.indexOf('id="result-card"'), 'the caption is not back in the first screen');
   assert.ok(label < wxml.indexOf('class="options {{mode'), 'the caption sits directly above its row');
 
   const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
-  assert.match(wxss, /\.preset-label \{ display: block; margin-top: 24rpx; \}/);
-  assert.match(wxss, /\.target-presets, \.pace-presets \{ margin-top: 6rpx; \}/, 'the row closes up to its caption');
+  assert.match(wxss, /\.preset-label \{[^}]*display:\s*block;[^}]*margin:[^}]*6px/);
   assert.equal(messagesFor('zh-CN').presetTargetLabel, '常用目标用时');
   assert.equal(messagesFor('zh-CN').presetPaceLabel, '常用配速');
   assert.equal(messagesFor('en').presetTargetLabel, 'Common target times');
@@ -1180,9 +1181,9 @@ test('the first screen runs distance, mode, time and the main result, and nothin
     assert.equal(wxml.slice(0, card).includes(marker), false, `${marker} is not above the card`);
     assert.ok(wxml.indexOf(marker) > card, `${marker} sinks below the card`);
   }
-  // Inside the card the main number still comes before the range control and the actions row.
+  // The range no longer competes with the main readout or the four actions.
   assert.ok(wxml.indexOf('class="result-readout"') < wxml.indexOf('class="pace-range"'));
-  assert.ok(wxml.indexOf('class="pace-range"') < wxml.indexOf('class="result-actions"'));
+  assert.ok(wxml.indexOf('class="result-actions"') < wxml.indexOf('class="pace-range"'));
 });
 
 test('the main result carries a fixed prefix so a screenshot tells the two modes apart', () => {

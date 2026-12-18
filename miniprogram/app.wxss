@@ -1,73 +1,37 @@
+/* Midnight Athletic, with the existing WeChat light/dark preference. */
 page {
-  --page: #fcfdfe;
-  --ink: #161e27;
-  --muted: #53616f;
-  --accent: #0369a1;
-  --control: #edf2f6;
-  --rule: rgba(24, 48, 72, .15);
-  --edge: rgba(26, 53, 79, .20);
-  --selected: #e2f0fa;
-  --selected-ink: #075480;
-  --selected-edge: rgba(3, 105, 161, .33);
-  --route: #f0f5f9;
-  --axis: rgba(3, 105, 161, .46);
-  --node-ring: rgba(3, 105, 161, .12);
-  --finish: #edf4f8;
-  --card: #f2f7fb;
-  --card-ink: #152c3c;
-  --card-muted: #495e6c;
-  --card-edge: rgba(46, 103, 139, .24);
-  --card-rule: rgba(46, 103, 139, .22);
-  --card-glow: rgba(3, 105, 161, .13);
-  --card-sheen: rgba(210, 237, 254, .44);
-  --card-rim: rgba(255, 255, 255, .90);
-  --card-shadow: rgba(21, 63, 91, .20);
-  --card-number-shadow: none;
-  --card-button: #e5f0f7;
-  --card-button-ink: #075480;
-  --error-ink: #991b1b;
-  --error-edge: #ecd0d0;
-  --error-bg: #fef2f2;
-  --font-sans: "Hampe Mini Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "Hampe Mini Mono", "Hampe Mini Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background: var(--page);
-  color: var(--ink);
-  font: 400 26rpx/1.45 var(--font-sans);
-}
+  --page:#fcfdfe; --ink:#161e27; --muted:#53616f; --hint:#526778;
+  --accent:#0369a1; --on-accent:#fff; --pressed:#075480; --control:#edf2f6;
+  --rule:rgba(24,48,72,.15); --edge:rgba(26,53,79,.25);
+  --selected:#e2f0fa; --selected-ink:#075480; --selected-edge:#447d9f;
+  --axis:#4f829e; --finish:#edf4f8;
 
-@media (prefers-color-scheme: dark) {
+  --sheet:#f2f7fb; --error-ink:#991b1b; --gutter:20px;
+  --font-sans:"Hampe Mini Sans",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-mono:"Hampe Mini Mono","Hampe Mini Sans",ui-monospace,Menlo,Consolas,monospace;
+  background:var(--page); color:var(--ink); font:400 14px/1.45 var(--font-sans);
+}
+@media (prefers-color-scheme:dark) {
   page {
-    --page: #0e141c;
-    --ink: #edf3f8;
-    --muted: #a3b0bc;
-    --accent: #38bdf8;
-    --control: #161f2a;
-    --rule: rgba(172, 202, 229, .21);
-    --edge: rgba(161, 195, 220, .25);
-    --selected: #1c3548;
-    --selected-ink: #d4effd;
-    --selected-edge: rgba(107, 201, 249, .32);
-    --route: #111c27;
-    --axis: rgba(80, 176, 231, .55);
-    --node-ring: rgba(56, 189, 248, .14);
-    --finish: #162531;
-    --card: #101c29;
-    --card-ink: #f2f7fa;
-    --card-muted: #aabbc9;
-    --card-edge: rgba(154, 197, 225, .27);
-    --card-rule: rgba(146, 190, 219, .20);
-    --card-glow: rgba(56, 189, 248, .28);
-    --card-sheen: rgba(194, 232, 255, .10);
-    --card-rim: rgba(232, 248, 255, .105);
-    --card-shadow: #000;
-    --card-number-shadow: 0 0 48rpx rgba(81, 187, 246, .15);
-    --card-button: #1c2d3c;
-    --card-button-ink: #f2f7fa;
-    --error-ink: #fda4af;
-    --error-edge: #664251;
-    --error-bg: #3a2028;
+    --page:#04111b; --ink:#f8fafc; --muted:#b5c2cf; --hint:#8295a7;
+    --accent:#eaff43; --on-accent:#061018; --pressed:#d4e82f; --control:#0a1b29;
+    --rule:rgba(255,255,255,.16); --edge:rgba(255,255,255,.28);
+    --selected:rgba(234,255,67,.10); --selected-ink:#eaff43; --selected-edge:#b0be38;
+    --axis:#eaff43; --finish:#172f40;
+
+    --sheet:#102535; --error-ink:#ff827a;
   }
 }
+@media (max-width:340px) { page { --gutter:16px; } }
+.athletic { font-family:"Arial Narrow",var(--font-sans); font-style:italic; font-weight:900; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+.midnight-primary { background:var(--accent)!important; color:var(--on-accent)!important; border-color:transparent!important; min-height:54px!important; border-radius:14px!important; font-size:17px!important; font-weight:700!important; }
+.midnight-primary.control-hover { background:var(--pressed)!important; opacity:1; }
+.contour { position:relative; overflow:hidden; }
+.contour::after {
+  content:""; position:absolute; top:-24px; right:-18px; width:240px; height:176px; pointer-events:none;
+  background:url('/assets/contour.svg') center/100% no-repeat; opacity:.48;
+}
+@media (prefers-reduced-motion:reduce) { button,view { transition:none!important; animation:none!important; } }
 
 view, input, text, picker, button { box-sizing: border-box; }
 button, input { font-family: var(--font-sans); }
@@ -79,14 +43,14 @@ button, input { font-family: var(--font-sans); }
 .duration-entry {
   display: flex;
   align-items: center;
-  border: 1px solid var(--edge);
-  border-radius: 16rpx;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 10px 10px 0 0;
   background: var(--control);
 }
 .duration-input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 48px;
   padding-inline: 18rpx;
   font-size: 32rpx;
   font-weight: 700;
@@ -99,7 +63,7 @@ button, input { font-family: var(--font-sans); }
 }
 .duration-picker {
   width: 44px;
-  height: 44px;
+  height: 48px;
   border-inline-start: 1px solid var(--rule);
   color: var(--accent);
 }

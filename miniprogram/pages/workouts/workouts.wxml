@@ -1,3 +1,4 @@
+<wxs module="fmt" src="../../utils/ui-pace.wxs"/>
 <template name="workoutStage">
   <view id="stage-{{item.id}}" class="workout-stage">
     <view class="stage-heading">
@@ -6,8 +7,8 @@
     </view>
     <view class="stage-intensity">
       <text class="stage-type">{{item.type}}</text>
-      <block wx:if="{{item.pace}}">
-        <text class="stage-pace numeric">{{item.pace}}</text>
+      <block wx:if="{{fmt.pace(item.pace)}}">
+        <text class="stage-pace numeric">{{fmt.pace(item.pace)}}</text>
         <text class="workout-meta">{{m.perKm}}</text>
       </block>
     </view>
@@ -18,7 +19,7 @@
 <view class="workouts">
   <view class="workout-tabs">
     <button wx:for="{{types}}" wx:key="*this" id="workout-{{item}}" data-type="{{item}}"
-      class="workout-tab {{selected === item ? 'selected' : ''}}" bindtap="onSelectWorkout" hover-class="control-hover">{{m['training' + item]}}</button>
+      class="workout-tab {{selected === item ? 'selected' : ''}}" aria-pressed="{{selected === item}}" bindtap="onSelectWorkout" hover-class="control-hover">{{m['training' + item]}}</button>
   </view>
 
   <block wx:if="{{plans[selected]}}">
@@ -28,14 +29,20 @@
       <text wx:if="{{selected !== 'E'}}" class="workout-meta">{{m.workoutExperienced}}</text>
     </view>
 
-    <view class="workout-summary">
+    <view class="workout-summary contour">
+      <view>
+        <text class="workout-meta">{{m.workoutTotalTime}}</text>
+        <text id="workout-total-time" class="workout-value athletic">{{plans[selected].totalTime}}</text>
+      </view>
       <view>
         <text class="workout-meta">{{m.workoutMainTime}}</text>
         <text id="workout-main-time" class="workout-value">{{plans[selected].mainTime}}</text>
       </view>
-      <view>
-        <text class="workout-meta">{{m.workoutTotalTime}}</text>
-        <text id="workout-total-time" class="workout-value">{{plans[selected].totalTime}}</text>
+    </view>
+    <view class="phase-section">
+      <text class="workout-meta">{{m.workoutPhases}}</text>
+      <view class="phase-track" id="workout-phase-track" aria-role="img" aria-label="{{plans[selected].phaseLabel}}">
+        <view wx:for="{{plans[selected].phases}}" wx:key="id" class="phase phase-{{item.kind}}" style="flex-grow:{{item.minutes}}" aria-hidden="true"></view>
       </view>
     </view>
 
@@ -48,10 +55,10 @@
     </block>
 
     <view class="workout-baseline">
-      <text wx:if="{{vdot}}" id="workout-vdot" class="workout-meta">{{m.myBaseline}} · VDOT <text class="numeric">{{vdot}}</text></text>
+      <text wx:if="{{vdot}}" id="workout-vdot" class="workout-meta">{{m.myBaselineVDOT}} <text class="numeric">{{vdot}}</text></text>
       <block wx:else>
-        <text id="workout-pace-note" class="workout-meta">{{needsBaseline ? m.trainingEmpty : rangeNote}}</text>
-        <button id="workout-edit-baseline" class="workout-tab selected" bindtap="onEditBaseline" hover-class="control-hover">{{needsBaseline ? m.trainingAdd : m.trainingEdit}}</button>
+        <text id="workout-pace-note" class="workout-meta">{{needsBaseline ? m.workoutBaselinePrompt : rangeNote}}</text>
+        <button id="workout-edit-baseline" class="workout-tab midnight-primary" bindtap="onEditBaseline" hover-class="control-hover">{{needsBaseline ? m.workoutBaselineAdd : m.trainingEdit}}</button>
       </block>
     </view>
   </block>

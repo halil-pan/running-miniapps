@@ -1,3 +1,4 @@
+<wxs module="fmt" src="../../utils/ui-pace.wxs"/>
 <view class="forecast">
   <view class="field">
     <text class="label">{{m.sourceDistance}}</text>
@@ -22,22 +23,24 @@
 
   <block wx:if="{{vdot && !baselineOnly}}">
     <view class="field forecast-result">
-      <view class="line"><text>VDOT</text><text id="vdot" class="score numeric">{{vdot}}</text></view>
+      <view class="forecast-hero contour">
+      <view class="line"><text>VDOT</text><text id="vdot" class="score athletic">{{vdot}}</text></view>
       <text class="label hint">{{m.targetDistance}} <text class="numeric">{{targetDistance}}</text> {{m.km}}</text>
       <block wx:if="{{target.time}}">
-        <text id="forecast-time" class="forecast-time numeric">{{target.time}}</text>
-        <text id="forecast-pace">{{m.averagePace}} <text class="numeric">{{target.pace}}</text> {{m.perKm}}</text>
+        <text id="forecast-time" class="forecast-time athletic">{{target.time}}</text>
+        <text id="forecast-pace">{{m.averagePace}} <text class="numeric">{{fmt.pace(target.pace)}}</text> {{m.perKm}}</text>
         <text wx:if="{{target.extrapolated}}" id="target-extrapolated" class="meta hint">{{m.extrapolated}}</text>
       </block>
       <text wx:else id="target-error" class="error" aria-role="alert">{{target.error}}</text>
+      </view>
       <text class="label hint equivalent-heading">{{m.equivalentTimes}}</text>
       <button wx:for="{{equivalents}}" wx:key="distanceKm" id="equivalent-{{index}}" class="choice equivalent {{item.selected ? 'selected' : ''}}" disabled="{{!item.seconds}}" aria-pressed="{{item.selected}}" hover-class="control-hover" data-index="{{index}}" bindtap="onSelectTarget">
         <text>{{item.label}}</text>
-        <text class="numeric">{{item.time || '–'}}<text wx:if="{{item.extrapolated}}"> *</text></text>
+        <text class="numeric"><text wx:if="{{item.selected}}" class="target-check" aria-hidden="true">✓ </text>{{item.time || '–'}}<text wx:if="{{item.extrapolated}}"> *</text></text>
       </button>
       <text wx:if="{{hasExtrapolation}}" class="meta hint">{{m.extrapolationNote}}</text>
       <text class="meta hint">{{m.forecastNote}}</text>
-      <button id="apply-forecast" class="choice selected apply" disabled="{{!target.seconds}}" hover-class="control-hover" bindtap="onUseTarget">{{m.useTarget}}</button>
+      <button id="apply-forecast" class="choice apply midnight-primary" disabled="{{!target.seconds}}" hover-class="control-hover" bindtap="onUseTarget">{{m.useTarget}}</button>
     </view>
   </block>
 
@@ -53,7 +56,7 @@
         <button id="clear-baseline" class="choice compact clear-baseline" aria-label="{{m.removeBaseline}}" hover-class="control-hover" bindtap="onClearBaseline">{{m.remove}}</button>
       </view>
     </block>
-    <button wx:if="{{baselineOnly || (vdot && !baselineIsCurrent)}}" id="save-baseline" class="choice apply {{baselineOnly ? 'selected' : ''}}" disabled="{{!vdot}}" hover-class="control-hover" bindtap="onSaveBaseline">{{baselineOnly ? (fromWorkout ? m.saveAndReturnWorkout : m.saveAndViewPaces) : (baseline ? m.replaceBaseline : m.saveBaseline)}}</button>
+    <button wx:if="{{baselineOnly || (vdot && !baselineIsCurrent)}}" id="save-baseline" class="choice apply {{baselineOnly ? 'midnight-primary' : ''}}" disabled="{{!vdot}}" hover-class="control-hover" bindtap="onSaveBaseline">{{baselineOnly ? (fromWorkout ? m.saveAndReturnWorkout : m.saveAndViewPaces) : (baseline ? m.replaceBaseline : m.saveBaseline)}}</button>
     <button wx:if="{{baselineOnly && baseline}}" id="clear-baseline" class="choice apply clear-baseline" hover-class="control-hover" bindtap="onClearBaseline">{{m.removeBaseline}}</button>
   </view>
 </view>
