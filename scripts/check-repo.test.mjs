@@ -86,7 +86,7 @@ test('模板约束：缺页面、私有配置、过期命令均拦截', (t) => {
   assert.throws(() => validateRepo(root), /coverage-fixture\/package\.json#build.*不一致.*pnpm check:repo/)
 })
 
-test('共享规则：漂移不写回、合法浅色例外通过、模板使用默认且跨应用引用失败', (t) => {
+test('共享规则：漂移不写回、双端浅色生效、模板使用默认且跨应用引用失败', (t) => {
   const root = fixture(t)
   mkdirSync(join(root, sourcePath, '..'), { recursive: true })
   cpSync(join(repoRoot, sourcePath), join(root, sourcePath))
@@ -98,9 +98,10 @@ test('共享规则：漂移不写回、合法浅色例外通过、模板使用�
     assert.equal(runTokens({ root, app: app.slug, check: true }), false)
   }
   const out = (slug) => join(root, 'apps', slug, 'miniprogram/styles/generated/design-tokens.wxss')
-  assert.match(readFileSync(out('marathon-pace'), 'utf8'), /--ink: #161e27;[^]*prefers-color-scheme: dark/)
-  assert.doesNotMatch(readFileSync(out('running-of-the-day'), 'utf8'), /prefers-color-scheme/)
-  assert.doesNotMatch(readFileSync(out('coverage-fixture'), 'utf8'), /#161e27|prefers-color-scheme/)
+  for (const slug of ['running-of-the-day', 'marathon-pace']) {
+    assert.match(readFileSync(out(slug), 'utf8'), /--ink: #14283a;[^]*prefers-color-scheme: dark[^]*--ink: #f8fafc;/)
+  }
+  assert.doesNotMatch(readFileSync(out('coverage-fixture'), 'utf8'), /#14283a|prefers-color-scheme/)
   const file = out('coverage-fixture')
   const correct = readFileSync(file)
   writeFileSync(file, 'hand edit')

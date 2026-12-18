@@ -9,6 +9,7 @@ import { renderTokens, rootDir, runTokens, sourcePath } from './generator.mjs';
 
 const rotd = 'running-of-the-day';
 const pace = 'marathon-pace';
+const themes = { [rotd]: ['dark'], [pace]: ['light', 'dark'] };
 const inputs = {
   values: { ink: '#f8fafc' },
   overrides: { [pace]: { light: { ink: '#161e27' } } },
@@ -32,16 +33,19 @@ function fixture(t) {
   return { root, sources, mini, css, seed };
 }
 
-test('生成排序确定，原有固定深色和日夜变量等价，非法输入被拒', () => {
-  const one = { values: { shadow: '#123456', ink: '#f8fafc' }, overrides: inputs.overrides };
+test('生成排序确定；共享浅色只作用于声明日间的应用，应用覆盖优先', () => {
+  const shared = { light: { ink: '#14283a' } };
+  const one = { values: { shadow: '#123456', ink: '#f8fafc' }, themeValues: shared, overrides: inputs.overrides };
   const two = { ...one, values: { ink: '#f8fafc', shadow: '#123456' } };
-  assert.equal(renderTokens(one, rotd), renderTokens(two, rotd));
-  assert.match(renderTokens(inputs, rotd), /page \{\n  --ink: #f8fafc;\n\}/);
-  assert.doesNotMatch(renderTokens(inputs, rotd), /@media|#161e27/);
-  assert.match(renderTokens(inputs, pace), /--ink: #161e27;[\s\S]+@media \(prefers-color-scheme: dark\)[\s\S]+--ink: #f8fafc;/);
-  assert.throws(() => renderTokens(inputs, '../other'), /未知小程序/);
-  assert.throws(() => renderTokens({ values: { ink: 'x; page {display:none}' } }, pace), /非法设计变量/);
-  assert.throws(() => renderTokens({ ...inputs, overrides: { [rotd]: { light: {} } } }, rotd), /非法应用主题/);
+  assert.equal(renderTokens(one, rotd, themes), renderTokens(two, rotd, themes));
+  assert.doesNotMatch(renderTokens(one, rotd, themes), /@media|#161e27|#14283a/);
+  assert.match(renderTokens(one, pace, themes), /--ink: #161e27;[\s\S]+@media \(prefers-color-scheme: dark\)[\s\S]+--ink: #f8fafc;/);
+  assert.match(renderTokens({ ...one, overrides: {} }, pace, themes), /--ink: #14283a;/);
+  assert.throws(() => renderTokens(inputs, '../other', themes), /未知小程序/);
+  assert.throws(() => renderTokens({ values: { ink: 'x; page {display:none}' } }, pace, themes), /非法设计变量/);
+  assert.throws(() => renderTokens({ ...inputs, overrides: { [rotd]: { light: {} } } }, rotd, themes), /非法应用主题/);
+  assert.throws(() => renderTokens({ ...inputs, themeValues: { dusk: {} } }, rotd, themes), /非法共享主题/);
+  assert.throws(() => renderTokens({ ...inputs, themeValues: { light: { typo: '#ffffff' } } }, pace, themes), /非法覆盖值/);
 });
 
 test('只读检查捕获缺失、额外文件与双端漂移，写入仅限选中产品', (t) => {

@@ -38,6 +38,7 @@
     "label": "ROTD",
     "storageNamespace": "rotd:",
     "designThemes": [
+      "light",
       "dark"
     ],
     "python": false,
