@@ -28,13 +28,12 @@
   </view>
   <view class="home-actions">
     <button wx:if="{{hasRun}}" class="btn btn--primary home-actions__primary" bindtap="openPoster"><text>{{m.createPoster}}</text><text aria-hidden="true"> →</text></button>
-    <button wx:else class="btn btn--primary home-actions__primary" bindtap="importFit">{{m.importFit}}</button>
-    <view class="home-actions__secondary {{hasRun ? 'home-actions__secondary--pair' : ''}}">
-      <button wx:if="{{hasRun}}" class="btn btn--ghost btn--with-icon home-actions__import" bindtap="importFit"><ui-icon name="file-text" /><text>{{m.importFit}}</text></button>
-      <button class="btn btn--ghost btn--with-icon home-actions__manual" bindtap="openEdit"><ui-icon name="pencil" /><text>{{hasRun ? m.editRun : m.manualEntry}}</text><ui-icon wx:if="{{!hasRun}}" class="home-row-arrow" name="chevron-right" size="16" /></button>
+    <view class="home-actions__entry">
+      <button class="btn {{hasRun ? 'btn--ghost' : 'btn--primary'}} btn--with-icon home-actions__import" bindtap="importFit"><ui-icon name="file-text" tone="{{hasRun ? 'light' : 'dark'}}" /><text>{{m.importFit}}</text></button>
+      <button class="btn btn--ghost btn--with-icon home-actions__manual" bindtap="openEdit"><ui-icon name="pencil" /><text>{{hasRun ? m.editRun : m.manualEntry}}</text></button>
     </view>
   </view>
-  <view class="home-links {{hasRun ? 'home-links--pair' : ''}}">
+  <view class="home-links">
     <button class="btn btn--ghost btn--with-icon home-actions__locker" bindtap="openGearManage"><ui-icon name="shirt" /><text>{{m.locker}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
     <button class="btn btn--ghost btn--with-icon home-fit-guide" bindtap="openFitGuide" aria-expanded="{{showFitGuide}}"><ui-icon name="circle-help" /><text>{{m.fitGuide}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
     <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small home-clear-demo" bindtap="clearDemo">{{m.clearDemo}}</button>

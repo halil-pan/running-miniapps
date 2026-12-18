@@ -251,10 +251,7 @@ button.more-toggle {
 
 .fit-import {
   margin: 8px 0 12px;
-  padding: 12px 14px 4px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
+  padding: 8px 0;
 }
 
 .fit-import__head {
@@ -326,11 +323,10 @@ button.btn.fit-track__clear {
 
 .fit-result__file {
   min-width: 0;
-  max-width: 53%;
-  overflow: hidden;
+  flex: 0 0 100%;
+  overflow-wrap: anywhere;
+  word-break: break-all;
   color: var(--muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 12px;
 }
 

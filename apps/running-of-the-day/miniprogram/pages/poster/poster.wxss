@@ -123,8 +123,7 @@
   min-width: 0;
 }
 
-.panel-tabs,
-.corner-options {
+.panel-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8rpx;
@@ -154,6 +153,7 @@
   margin-bottom: 7rpx;
 }
 
+.corner-options,
 .poster-choices,
 .photo-actions {
   display: grid;
@@ -161,8 +161,10 @@
   gap: 8px;
 }
 
-.poster-choices--brands,
-.photo-actions--with-photo {
+.poster-choices--brands {
+  gap: 0;
+  background: var(--surface);
+  border-radius: 10px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -172,20 +174,31 @@
 }
 
 .poster-panel .poster-choice {
-  padding-inline: 8px;
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  text-align: left;
+  padding-inline: 4px;
   font-size: 13px;
 }
 
-.poster-choices--brands .poster-choice {
+.poster-panel .poster-choices--brands .poster-choice {
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
   padding-inline: 4px;
   gap: 3px;
+}
+
+.poster-choices--brands .poster-choice.poster-option--selected {
+  background: var(--sun-subtle);
+  color: var(--sun);
 }
 
 .poster-page .poster-panel .poster-choice--unavailable[disabled] {
   opacity: 1;
   color: var(--muted);
-  background: var(--surface);
-  border: 1px dashed var(--line);
+  background: transparent;
 }
 
 .poster-choice__hint {
@@ -206,7 +219,10 @@
 .poster-page .photo-action--remove {
   color: var(--danger);
   background: transparent;
-  border-color: var(--control-line);
+  border: 0;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  min-height: 44px;
 }
 
 .poster-panel .muted {
@@ -292,7 +308,7 @@ button.poster-retry__action::after {
 .poster-panel .corner-options .btn {
   width: 100%;
   padding-inline: 0;
-  font-size: 23rpx;
+  font-size: 13px;
 }
 
 .poster-error {
@@ -345,8 +361,16 @@ button.poster-retry__action::after {
 }
 
 .choice-mark {
-  width: 16px;
-  height: 16px;
+  order: -1;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+}
+
+.poster-option--selected .choice-mark {
+  background: var(--sun-subtle);
+  border-color: var(--sun);
 }
 
 .action-spinner {

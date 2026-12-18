@@ -16,16 +16,14 @@
       <text class="group__count">{{group.count}}</text>
     </view>
     <view class="gear-row" wx:for="{{group.items}}" wx:key="id" wx:for-item="gear">
-      <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
-      <view class="gear-row__body">
-        <text class="gear-row__brand">{{gear.brand}}</text>
-        <text class="gear-row__name">{{gear.name}}</text>
-      </view>
-      <view class="gear-row__ops">
-        <button class="gear-op" data-id="{{gear.id}}" bindtap="openEdit" aria-label="{{m.editPrefix}} {{gear.name}}">{{m.editPrefix}}</button>
-        <button class="gear-op gear-op--archive" data-id="{{gear.id}}" bindtap="confirmArchive" aria-label="{{m.archivePrefix}} {{gear.name}}">{{m.archivePrefix}}</button>
-        <button class="gear-op gear-op--delete" data-id="{{gear.id}}" bindtap="confirmDelete" aria-label="{{m.deletePrefix}} {{gear.name}}">{{m.deletePrefix}}</button>
-      </view>
+      <button class="gear-edit" data-id="{{gear.id}}" bindtap="openEdit" aria-label="{{m.editPrefix}} {{gear.brand}} {{gear.name}}">
+        <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
+        <view class="gear-row__body">
+          <text class="gear-row__brand">{{gear.brand}}</text>
+          <text class="gear-row__name">{{gear.name}}</text>
+        </view>
+      </button>
+      <button class="gear-op gear-more" data-id="{{gear.id}}" bindtap="openMore" aria-label="{{m.moreActions}} {{gear.brand}} {{gear.name}}">⋯</button>
     </view>
   </view>
 
@@ -49,7 +47,7 @@
         </view>
         <view class="gear-row__ops">
           <button class="gear-op" data-id="{{gear.id}}" bindtap="restoreItem" aria-label="{{m.restorePrefix}} {{gear.name}}">{{m.restorePrefix}}</button>
-          <button class="gear-op gear-op--delete" data-id="{{gear.id}}" bindtap="confirmDelete" aria-label="{{m.deletePrefix}} {{gear.name}}">{{m.deletePrefix}}</button>
+          <button class="gear-op gear-more" data-id="{{gear.id}}" data-archived="{{true}}" bindtap="openMore" aria-label="{{m.moreActions}} {{gear.brand}} {{gear.name}}">⋯</button>
         </view>
       </view>
     </block>

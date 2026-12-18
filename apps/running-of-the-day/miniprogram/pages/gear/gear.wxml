@@ -26,11 +26,11 @@
       <view class="selected-item {{item.name.length > 12 ? 'selected-item--long' : ''}}" wx:for="{{selected}}" wx:key="id">
         <text class="selected-item__index display">0{{index + 1}}</text>
         <view class="selected-item__body">
-          <view class="row">
-
+          <brand-mark src="{{item.logo}}" initial="{{item.initial}}" />
+          <view class="selected-item__identity">
+            <text class="selected-item__brand">{{item.brand}} · {{m.categoryNames[item.category]}}</text>
             <text class="selected-item__name">{{item.name}}</text>
           </view>
-          <text class="selected-item__brand">{{item.brand}} · {{m.categoryNames[item.category]}}</text>
         </view>
         <view class="selected-item__ops">
           <view wx:if="{{selectedCount > 1}}" class="selected-item__sort">

@@ -22,7 +22,7 @@
 .phase-warmup,.phase-cooldown { background:var(--axis); opacity:.44; }
 .phase-recovery { background:var(--hint); opacity:.72; }
 .workout-stage { padding:8px 1px; border-bottom:1px solid var(--rule); }
-.workout-loop { margin:8px 0; padding:7px 9px 0; border:1px solid var(--rule); border-left:2px solid var(--accent); border-radius:8px; }
+.workout-loop { margin:12px 0; padding-left:12px; border-left:2px solid var(--accent); }
 .loop-title,.stage-type { color:var(--accent); font-size:13px; font-weight:700; }
 .workout-loop .workout-stage:last-child { border-bottom:0; }
 .stage-heading,.stage-intensity { display:flex; align-items:baseline; gap:8px; }

@@ -1190,9 +1190,12 @@ test('the first screen runs distance, mode, time and the main result, and nothin
 
 test('the main result carries a fixed prefix so a screenshot tells the two modes apart', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
-  assert.match(wxml, /class="result-prefix">\{\{mode === 'target' \? m\.averagePace : m\.estimatedFinish\}\}</);
-  // The prefix replaces the small label instead of repeating it.
-  assert.doesNotMatch(wxml, /result-label">\{\{mode === 'target' \? m\.averagePace : m\.finishTime\}\}/);
+  assert.match(wxml, /class="result-prefix">\{\{mode === 'target' \? m\.byTarget : m\.byPace\}\}</);
+  const sticky = wxml.slice(wxml.indexOf('id="sticky-result"'), wxml.indexOf('id="sticky-copy-plan"'));
+  assert.match(sticky, /m\.averagePacePerKm.*\{\{paceText\}\}.*m\.finishTime.*\{\{finishDuration\}\}/s);
+  assert.doesNotMatch(sticky, /finishArrival/);
+  const card = wxml.slice(wxml.indexOf('id="result-card"'), wxml.indexOf('id="result-empty"'));
+  assert.match(card, /m\.averagePacePerKm.*m\.finishTime.*fmt\.pace\(paceText\).*\{\{finishDuration\}\}.*result-arrival.*\{\{finishArrival\}\}/s);
   assert.equal(messagesFor('zh-CN').averagePace, '平均配速');
   assert.equal(messagesFor('zh-CN').estimatedFinish, '预计完赛');
   assert.equal(messagesFor('en').averagePace, 'Avg pace');

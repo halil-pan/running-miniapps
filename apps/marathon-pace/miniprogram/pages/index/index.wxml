@@ -29,12 +29,12 @@
   <view wx:if="{{finishDuration && showStickyResult}}" id="sticky-result" class="sticky-result">
     <view class="sticky-result-content">
       <view class="sticky-metric">
-        <text class="sticky-label">{{mode === 'target' ? m.averagePacePerKm : m.finishTime}}</text>
-        <text id="sticky-primary" class="sticky-value numeric">{{mode === 'target' ? paceText : finishDuration}}</text>
+        <text class="sticky-label">{{m.averagePacePerKm}}</text>
+        <text id="sticky-primary" class="sticky-value numeric {{mode === 'target' ? 'computed' : ''}}">{{paceText}}</text>
       </view>
       <view class="sticky-metric">
-        <text class="sticky-label">{{finishArrival ? m.estimatedArrival : mode === 'target' ? m.finishTime : m.averagePacePerKm}}</text>
-        <text id="sticky-secondary" class="sticky-value numeric">{{finishArrival || (mode === 'target' ? finishDuration : paceText)}}</text>
+        <text class="sticky-label">{{m.finishTime}}</text>
+        <text id="sticky-secondary" class="sticky-value numeric {{mode === 'pace' ? 'computed' : ''}}">{{finishDuration}}</text>
       </view>
       <button id="sticky-copy-plan" class="choice sticky-action" disabled="{{staleResult}}" hover-class="control-hover" aria-label="{{m.copyPlan}}" bindtap="onCopyPlan">
         <template is="action-icon" data="{{name: 'copy'}}" />
@@ -81,20 +81,16 @@
   <view wx:if="{{finishDuration}}" id="result-card" class="result contour">
     <view class="result-content">
       <text wx:if="{{staleResult}}" id="stale-result" class="result-stale" aria-role="status">{{m.showingLastResult}}</text>
-      <text class="result-prefix">{{mode === 'target' ? m.averagePace : m.estimatedFinish}}</text>
-      <view class="result-readout">
-        <block wx:if="{{mode === 'target'}}">
-          <text id="pace" class="result-primary athletic {{paceText.length > 5 ? 'result-primary-long' : ''}}">{{fmt.pace(paceText)}}</text>
-          <text class="result-unit result-pace-unit">{{m.perKm}}</text>
-        </block>
-        <text wx:else id="finish-duration" class="result-primary result-duration athletic">{{finishDuration}}</text>
+      <text class="result-prefix">{{mode === 'target' ? m.byTarget : m.byPace}}</text>
+      <view class="result-grid">
+        <text class="result-label">{{m.averagePacePerKm}}</text>
+        <text class="result-label">{{m.finishTime}}</text>
+        <text id="pace" class="numeric result-value {{mode === 'target' ? 'computed' : ''}}">{{fmt.pace(paceText)}}</text>
+        <text id="finish-duration" class="numeric result-value {{mode === 'pace' ? 'computed' : ''}}">{{finishDuration}}</text>
       </view>
-      <view class="result-metrics">
-        <view class="result-metric">
-          <text class="result-label">{{mode === 'target' ? m.finishTime : m.averagePace}}</text>
-          <text wx:if="{{mode === 'target'}}" id="finish-duration" class="result-secondary numeric">{{finishDuration}}</text>
-          <view wx:else class="result-secondary"><text id="pace" class="numeric">{{fmt.pace(paceText)}}</text><text class="result-unit"> {{m.perKm}}</text></view>
-        </view>
+      <view wx:if="{{finishArrival}}" class="result-arrival">
+        <text class="result-label">{{m.estimatedArrival}}</text>
+        <text class="numeric">{{finishArrival}}</text>
       </view>
     </view>
   </view>

@@ -31,6 +31,7 @@ function runtime() {
     },
     removeStorageSync: (key) => storage.delete(key),
     getStorageInfoSync: () => ({ keys: [...storage.keys()] }),
+    showActionSheet: (options) => modals.push(options),
     showModal: (options) => modals.push(options),
     showToast() {},
     navigateTo: ({ url }) => nav.push(url),
@@ -402,7 +403,8 @@ test('取消永久删除不写入；确认只写装备库一次并过滤历史�
   manage.onShow();
   const tap = { currentTarget: { dataset: { id: deleted.id } } };
   const priorWrites = writes.length;
-  manage.confirmDelete(tap);
+  manage.openMore(tap);
+  modals.shift().success({ tapIndex: 2 });
   assert.equal(modals[0].title, '永久删除这件装备？');
   assert.match(modals[0].content, /重新导出.*已保存的图片不变/);
   modals.shift().success({ confirm: false });
@@ -567,7 +569,10 @@ test('归档取消、确认及重启后恢复不改变历史记录与海报布�
   const manage = first.open('gear-manage');
   manage.onShow();
   const tap = { currentTarget: { dataset: { id: item.id } } };
-  manage.confirmArchive(tap);
+  manage.openMore(tap);
+  const menu = first.modals.shift();
+  assert.deepEqual(Array.from(menu.itemList), ['编辑', '归档', '删除']);
+  menu.success({ tapIndex: 1 });
   first.modals.shift().success({ confirm: false });
   assert.equal(manage.data.archivedCount, 0);
   manage.confirmArchive(tap);

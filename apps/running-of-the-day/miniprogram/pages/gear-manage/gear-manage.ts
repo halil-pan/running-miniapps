@@ -138,6 +138,20 @@ Page({
     });
   },
 
+  openMore(event: TapEvent) {
+    const actions = event.currentTarget.dataset.archived
+      ? [{ label: t('deletePrefix'), run: () => this.confirmDelete(event) }]
+      : [
+          { label: t('editPrefix'), run: () => this.openEdit(event) },
+          { label: t('archivePrefix'), run: () => this.confirmArchive(event) },
+          { label: t('deletePrefix'), run: () => this.confirmDelete(event) },
+        ];
+    wx.showActionSheet({
+      itemList: actions.map((action) => action.label),
+      success: ({ tapIndex }) => actions[tapIndex]?.run(),
+    });
+  },
+
   openEdit(event: TapEvent) {
     const id = String(event.currentTarget.dataset.id || '');
     const item = getGearLibrary().find((entry) => entry.id === id);

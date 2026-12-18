@@ -84,35 +84,27 @@ button.gear-card::after {
 }
 
 .selected-item__body {
-  flex: 1 1 108px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 132px;
   min-width: 0;
 }
 
-.selected-item__dot {
-  flex: none;
-  width: 12rpx;
-  height: 12rpx;
-  margin-right: 12rpx;
-  border-radius: 50%;
+.selected-item__identity {
+  min-width: 0;
 }
 
 .selected-item__name {
-  overflow: hidden;
-  font-size: 27rpx;
-  font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .selected-item__brand {
   display: block;
-  margin-top: 4rpx;
-  padding-left: 24rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.48);
+  overflow-wrap: anywhere;
+  font-size: 12px;
 }
 
 .selected-item__sort {
@@ -320,8 +312,6 @@ button.op--remove {
 .library__empty {
   margin-top: 24rpx;
   padding: 40rpx 28rpx;
-  border: 1rpx dashed var(--line);
-  border-radius: 20rpx;
   font-size: 24rpx;
   text-align: center;
   color: var(--muted);
@@ -468,7 +458,6 @@ button.btn.library__empty-add {
 }
 
 .selected-item__brand {
-  padding-left: 0;
   color: var(--muted);
 }
 
@@ -532,7 +521,10 @@ button.library__action {
 }
 
 .gear-card__name {
-  flex: 1 1 108px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 132px;
   min-width: 0;
   display: block;
   margin: 0;

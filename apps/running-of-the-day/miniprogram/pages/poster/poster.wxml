@@ -1,5 +1,5 @@
 <template name="selection-mark">
-  <view wx:if="{{selected}}" class="choice-mark" aria-hidden="true"><ui-icon name="check" size="{{16}}" /></view>
+  <view class="choice-mark" aria-hidden="true"><ui-icon wx:if="{{selected}}" name="check" size="{{16}}" /></view>
 </template>
 <template name="action-icon">
   <view class="action-icon" aria-hidden="true">
@@ -43,12 +43,12 @@
           <view id="poster-layout-panel">
             <text class="layout-label">{{m.distanceTrack}}</text>
             <view class="corner-options">
-              <button wx:for="{{corners}}" wx:key="value" class="btn btn--small poster-option {{model.layout.runCorner === item.value ? 'poster-option--selected' : ''}}" data-block="runCorner" data-corner="{{item.value}}" bindtap="chooseCorner" aria-pressed="{{model.layout.runCorner === item.value}}" disabled="{{exporting || sharing || photoBusy}}"><ui-icon name="{{cornerIcons[item.value]}}" size="{{16}}" /><text>{{m.corner[item.value]}}</text></button>
+              <button wx:for="{{corners}}" wx:key="value" class="btn btn--small poster-option {{model.layout.runCorner === item.value ? 'poster-option--selected' : ''}}" data-block="runCorner" data-corner="{{item.value}}" bindtap="chooseCorner" aria-pressed="{{model.layout.runCorner === item.value}}" disabled="{{exporting || sharing || photoBusy}}"><ui-icon name="{{cornerIcons[item.value]}}" size="{{16}}" /><text>{{m.corner[item.value]}}</text><ui-icon wx:if="{{model.layout.runCorner === item.value}}" name="check" size="{{16}}" /></button>
             </view>
             <view wx:if="{{model.gear.length}}" class="layout-setting">
               <text class="layout-label">{{m.gearPosition}}</text>
               <view class="corner-options">
-                <button wx:for="{{corners}}" wx:key="value" class="btn btn--small poster-option {{model.layout.gearCorner === item.value ? 'poster-option--selected' : ''}}" data-block="gearCorner" data-corner="{{item.value}}" bindtap="chooseCorner" aria-pressed="{{model.layout.gearCorner === item.value}}" disabled="{{exporting || sharing || photoBusy}}"><ui-icon name="{{cornerIcons[item.value]}}" size="{{16}}" /><text>{{m.corner[item.value]}}</text></button>
+                <button wx:for="{{corners}}" wx:key="value" class="btn btn--small poster-option {{model.layout.gearCorner === item.value ? 'poster-option--selected' : ''}}" data-block="gearCorner" data-corner="{{item.value}}" bindtap="chooseCorner" aria-pressed="{{model.layout.gearCorner === item.value}}" disabled="{{exporting || sharing || photoBusy}}"><ui-icon name="{{cornerIcons[item.value]}}" size="{{16}}" /><text>{{m.corner[item.value]}}</text><ui-icon wx:if="{{model.layout.gearCorner === item.value}}" name="check" size="{{16}}" /></button>
               </view>
             </view>
             <view class="layout-setting between attribution-option">
@@ -61,7 +61,7 @@
           </view>
         </view>
         <view wx:elif="{{activePanel === 'photo'}}" id="poster-panel-photo" class="poster-panel">
-          <view class="photo-actions {{model.photo ? 'photo-actions--with-photo' : ''}}">
+          <view class="photo-actions">
             <button class="btn photo-action" bindtap="chooseFromAlbum" disabled="{{photoBusy || exporting || sharing}}"><ui-icon name="image" size="{{22}}" /><text>{{model.photo ? m.replacePhoto : m.pickAlbum}}</text></button>
             <button class="btn photo-action" bindtap="takePhoto" disabled="{{photoBusy || exporting || sharing}}"><ui-icon name="camera" size="{{22}}" /><text>{{m.takePhoto}}</text></button>
             <button wx:if="{{model.photo}}" class="btn photo-action photo-action--remove" bindtap="removePhoto" aria-label="{{m.removePosterPhoto}}" disabled="{{photoBusy || exporting || sharing}}"><ui-icon name="trash" size="{{22}}" /><text>{{m.remove}}</text></button>
@@ -91,7 +91,7 @@
             <view class="layout-setting">
               <text class="layout-label">{{m.brandStyle}}</text>
               <view class="poster-choices poster-choices--brands">
-                <button wx:for="{{brandModes}}" wx:key="value" class="btn btn--small poster-option poster-choice {{model.layout.brandMode === item.value ? 'poster-option--selected' : ''}}" data-mode="{{item.value}}" bindtap="chooseBrandMode" aria-pressed="{{model.layout.brandMode === item.value}}" disabled="{{exporting || sharing || photoBusy}}"><text>{{m.brandMode[item.value]}}</text><template is="selection-mark" data="{{selected: model.layout.brandMode === item.value}}" /></button>
+                <button wx:for="{{brandModes}}" wx:key="value" class="btn btn--small poster-option poster-choice {{model.layout.brandMode === item.value ? 'poster-option--selected' : ''}}" data-mode="{{item.value}}" bindtap="chooseBrandMode" aria-pressed="{{model.layout.brandMode === item.value}}" disabled="{{exporting || sharing || photoBusy}}"><text>{{m.brandMode[item.value]}}</text><ui-icon wx:if="{{model.layout.brandMode === item.value}}" name="check" size="{{16}}" /></button>
               </view>
               <text wx:if="{{!model.showGear}}" class="muted">{{m.gearHidden}}</text>
               <text wx:elif="{{model.layout.brandMode === 'logo'}}" class="muted">{{m.brandFallback}}</text>
