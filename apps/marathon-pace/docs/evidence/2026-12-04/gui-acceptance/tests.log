@@ -1,0 +1,17 @@
+✔ 5/10 km: exact whole-minute pace, final duration and arrival (0.737708ms)
+✔ half/full marathon preserve 4-place distance and fractional last segment (0.689167ms)
+✔ cumulative rounding is independent and cannot accumulate drift (0.323958ms)
+✔ custom decimal and leading zeros: valid distance, exact final total (0.065375ms)
+✔ midnight and rounded midnight are explicitly next day (0.059625ms)
+✔ invalid and incomplete distance clears results; no coercion or huge lists (0.080458ms)
+✔ distance boundaries: minimum one row and maximum 1000 rows (0.65275ms)
+✔ reject zero/invalid target and invalid start, accept midnight start (0.088125ms)
+✔ preset duration follows exact last valid pace and handles range overflow (0.100917ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.925583

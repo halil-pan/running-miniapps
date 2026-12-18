@@ -1,0 +1,35 @@
+✔ AI independent package contains the same pace engine as the calculator (1.004667ms)
+✔ AI plan returns full-marathon timing and a link with the original parameters (0.639166ms)
+✔ AI pace mode accepts custom distances, explicit splits and a midnight start (0.674375ms)
+✔ AI response bounds long split lists while retaining the finish and total count (1.172458ms)
+✔ AI returns actionable errors without a handoff for malformed or ambiguous inputs (0.41275ms)
+✔ zero delta preserves the baseline pace, duration and split counts (2.1155ms)
+✔ 5/10 km: exact whole-minute pace, final duration and arrival (0.540417ms)
+✔ half/full marathon preserve 4-place distance and fractional last segment (0.323416ms)
+✔ cumulative rounding is independent and cannot accumulate drift (0.126584ms)
+✔ custom decimal and leading zeros: valid distance, exact final total (0.087333ms)
+✔ midnight and rounded midnight are explicitly next day (0.077291ms)
+✔ invalid and incomplete distance clears results; no coercion or huge lists (0.103791ms)
+✔ distance boundaries: minimum one row and maximum 1000 rows (0.717292ms)
+✔ reject zero/invalid target and invalid start, accept midnight start (0.144834ms)
+✔ pace input determines finish time and exact whole-kilometer splits (0.261ms)
+✔ key splits include the full marathon halfway mark and fractional finish (0.19575ms)
+✔ full marathon halfway preview is stable across split views and midnight (0.115667ms)
+✔ signed splits change halfway time and keep the finish exact in both split views (0.366334ms)
+✔ split delta accepts whole seconds up to the goal-relative and absolute limits (0.302792ms)
+✔ copy includes selected strategy and both half times, including odd totals (0.21075ms)
+✔ segment pace uses unrounded times and reports the actual key split distances (0.140958ms)
+✔ pace tolerance uses inclusive unrounded bounds, recalculates, and can be cleared (0.648334ms)
+✔ copy includes the selected pace range and supports opt-in segment pace text (0.119667ms)
+✔ copied marathon plan uses key splits and includes overnight arrivals when set (0.096375ms)
+✔ copied short custom plan uses the selected pace and preserves the fractional finish (0.066583ms)
+✔ long distance input debounces and falls back to existing key rows in batches (3.15775ms)
+✔ switching distances, invalid input, and unload discard obsolete input and render callbacks (1.582208ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.011917

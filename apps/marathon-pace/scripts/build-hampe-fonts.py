@@ -1,0 +1,127 @@
+"""Build offline WOFF subsets from Hachure's verified Hampe release directory."""
+import argparse
+import base64
+import hashlib
+import json
+import re
+from io import BytesIO
+from pathlib import Path
+
+from fontTools import subset
+from fontTools.ttLib import TTFont, sfnt
+
+ROOT = Path(__file__).resolve().parents[1] / "miniprogram"
+FACES = {
+    "Sans": {"Regular": "400", "Medium": "500", "Bold": "700"},
+    "Mono": {"Regular": "400", "Bold": "700"},
+}
+REGULAR_ONLY_MESSAGES = {
+    "workoutsTitle", "workoutExperienced", "workoutMainTime", "workoutTotalTime", "workoutRecoveryHint",
+    "durationInputError", "exportAdPrompt", "paceCard", "paceBand",
+}
+BOLD_ONLY_MESSAGES = {
+    "workoutTitleE", "workoutTitleT", "workoutTitleI", "workoutMinutes", "workoutLoop",
+    "workoutWarmup", "workoutRecovery", "workoutCooldown", "watchExportAd",
+}
+ACCESSIBILITY_LABELS = {"backToTop", "saveCurrent", "timePicker", "checkpointAria"}
+
+
+def verified_bytes(file, entry):
+    data = file.read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError(f"Asset hash differs from the release manifest: {file}")
+    return data
+
+
+def make_face(asset_directory, entry, family, style, text):
+    font = TTFont(BytesIO(verified_bytes(asset_directory / "exports" / entry["file"], entry)), recalcTimestamp=False)
+    options = subset.Options()
+    # Keep the multilingual Sans subset within the package budget.
+    options.hinting = family == "Mono"
+    engine = subset.Subsetter(options=options)
+    engine.populate(text=text)
+    engine.subset(font)
+    name = f"Hampe Mini {family}"
+    records = {
+        1: name, 2: style, 3: f"{name} {style}", 4: f"{name} {style}",
+        6: f"HampeMini{family}-{style}", 16: name, 17: style,
+    }
+    for field, value in records.items():
+        font["name"].setName(value, field, 3, 1, 0x409)
+        font["name"].setName(value, field, 1, 0, 0)
+    font.flavor = "woff"
+    output = BytesIO()
+    font.save(output)
+    return [name, FACES[family][style], base64.b85encode(output.getvalue()).decode("ascii")]
+
+
+def homepage_medium_text():
+    # The export panel uses regular text and a bold title and primary action.
+    home = (ROOT / "pages/index/index.wxml").read_text().split("<page-container", 1)[0]
+    controls = ''.join(re.findall(r'<button\b.*?</button>|<view class="text-button">.*?</view>', home, re.S))
+    i18n_helpers = (ROOT / "i18n/index.js").read_text()
+    keys = set(re.findall(r"\b(?:m|messages)\.(\w+)", controls + i18n_helpers))
+    keys.update(("evenPace", "negativeSplit", "positiveSplit"))
+    return controls + i18n_helpers + "0123456789:" + ''.join(
+        line for catalog in ("en.js", "zh-CN.js")
+        for line in (ROOT / "i18n" / catalog).read_text().splitlines()
+        if line.strip().split(":", 1)[0] in keys - ACCESSIBILITY_LABELS
+    )
+
+
+def printable_glyphs(text):
+    return ''.join(sorted({char for char in text if char.isprintable()}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("asset_directory", type=Path, help="Hachure assets/fonts/hampe directory")
+    assets = parser.parse_args().asset_directory
+    sfnt.USE_ZOPFLI = True
+    manifest = json.loads((assets / "manifest.json").read_text())
+    entries = {entry["file"]: entry for entry in manifest["fonts"]}
+    ui = '\n'.join(
+        file.read_text()
+        for folder in ("pages", "utils")
+        for file in (ROOT / folder).rglob("*")
+        if file.suffix in (".wxml", ".js")
+    )
+    i18n = '\n'.join(file.read_text() for file in (ROOT / "i18n").glob("*.js")).splitlines()
+
+    def sans_glyphs(omit):
+        # Skip messages rendered in other weights or by native controls.
+        return printable_glyphs(ui + '\n'.join(
+            line for line in i18n if line.strip().split(":", 1)[0] not in omit | ACCESSIBILITY_LABELS
+        ))
+
+    mono = " 0123456789.:km"
+    glyphs = {
+        "Sans": {
+            "Regular": sans_glyphs(BOLD_ONLY_MESSAGES),
+            "Medium": printable_glyphs(homepage_medium_text()),
+            "Bold": sans_glyphs(REGULAR_ONLY_MESSAGES),
+        },
+        "Mono": {"Regular": mono, "Bold": mono},
+    }
+    faces = [
+        make_face(assets, entries[f"ttf/Hampe{family}-{style}.ttf"], family, style, glyphs[family][style])
+        for family, styles in FACES.items() for style in styles
+    ]
+    location = ROOT / "assets" / "hampe"
+    location.mkdir(parents=True, exist_ok=True)
+    for entry in manifest["notices"]:
+        destination = location / entry["file"]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(verified_bytes(assets / entry["file"], entry))
+    code = (
+        f'// Hampe {manifest["version"]} WOFF subsets. SIL OFL 1.1; see the adjacent notices.\n'
+        f'// Source: {manifest["source"]["release"]}\n'
+        '// Base85 data generated by scripts/build-hampe-fonts.py.\nmodule.exports = [\n'
+        + '\n'.join(f'  {json.dumps(face)},' for face in faces)
+        + '\n];\n'
+    )
+    (location / "font-faces.js").write_text(code)
+
+
+if __name__ == "__main__":
+    main()

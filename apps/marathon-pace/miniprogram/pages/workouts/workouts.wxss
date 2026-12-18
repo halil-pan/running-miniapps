@@ -1,0 +1,35 @@
+.workouts { padding:12px var(--gutter) calc(20px + env(safe-area-inset-bottom)); }
+.workout-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.workout-tab {
+  margin:0; padding:5px 4px; min-height:44px; border:1px solid var(--rule); border-radius:10px;
+  background:var(--control); color:var(--ink); font-size:14px; line-height:1.23; white-space:normal;
+  display:flex; align-items:center; justify-content:center;
+}
+.workout-tab::after { border:0; }
+.workout-tab.selected { border-color:var(--selected-edge); background:var(--selected); color:var(--selected-ink); font-weight:700; }
+.workout-heading { margin:14px 0 8px; }
+.workout-title { display:block; font-size:20px; font-weight:800; }
+.workout-purpose { display:block; margin:4px 0; font-size:15px; }
+.workout-meta { display:block; font-size:13px; color:var(--muted); }
+.workout-summary { display:grid; grid-template-columns:3fr 2fr; align-items:end; gap:8px; padding:8px 0; border-bottom:1px solid var(--rule); }
+.workout-summary > view { position:relative; z-index:1; }
+.workout-value { display:block; font-size:19px; line-height:1.15; font-weight:800; }
+.workout-value.athletic { font-size:clamp(29px,10vw,43px); font-style:normal; }
+.phase-section { margin:9px 0; }
+.phase-track { display:flex; height:10px; border-radius:4px; overflow:hidden; margin-top:6px; }
+.phase { flex-basis:0; box-shadow:inset -1px 0 var(--page); }
+.phase-work { background:var(--accent); }
+.phase-warmup,.phase-cooldown { background:var(--axis); opacity:.44; }
+.phase-recovery { background:var(--hint); opacity:.72; }
+.workout-stage { padding:8px 1px; border-bottom:1px solid var(--rule); }
+.workout-loop { margin:8px 0; padding:7px 9px 0; border:1px solid var(--rule); border-left:2px solid var(--accent); border-radius:8px; }
+.loop-title,.stage-type { color:var(--accent); font-size:13px; font-weight:700; }
+.workout-loop .workout-stage:last-child { border-bottom:0; }
+.stage-heading,.stage-intensity { display:flex; align-items:baseline; gap:8px; }
+.stage-heading { justify-content:space-between; }
+.stage-title,.stage-duration,.stage-pace { font-weight:700; font-size:15px; }
+.stage-duration { white-space:nowrap; }
+.stage-intensity { margin-top:3px; flex-wrap:wrap; }
+.workout-baseline { margin-top:14px; padding-top:9px; border-top:1px solid var(--rule); }
+.workout-baseline .numeric { color:var(--accent); font-size:20px; }
+.workout-baseline button { margin-top:8px; width:100%; }

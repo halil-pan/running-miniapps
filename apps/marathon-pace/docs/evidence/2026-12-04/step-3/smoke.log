@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "environment": {
+    "toolVersion": "2.02.2611301",
+    "baseLibrary": "3.18.2",
+    "platform": "devtools",
+    "model": "iPhone 12/13 (Pro)",
+    "width": 390,
+    "height": 753,
+    "physicalDevice": false
+  },
+  "steps": [
+    {
+      "name": "initial-state",
+      "target": "04:13:10",
+      "start": "08:00:00"
+    },
+    {
+      "name": "10km-preset-recalculates",
+      "target": "01:00:00",
+      "pace": "06:00"
+    },
+    {
+      "name": "SDK-input-persists-500ms",
+      "value": "12.345",
+      "scope": "official SDK input; not manual keyboard"
+    },
+    {
+      "name": "custom-immediate-recalculation",
+      "distance": "12.345",
+      "target": "01:23:45",
+      "pace": "06:47",
+      "lastArrival": "次日 01:23:43"
+    },
+    {
+      "name": "event-confirm-and-cancel",
+      "committed": [
+        1,
+        23,
+        45
+      ],
+      "cancelledDraft": [
+        9,
+        23,
+        45
+      ],
+      "scope": "events; not actual popup"
+    },
+    {
+      "name": "invalid-inputs-clear-results",
+      "checked": [
+        "empty custom",
+        "12.",
+        "zero target",
+        "zero distance"
+      ]
+    },
+    {
+      "name": "page-scroll",
+      "scrollTop": 1581,
+      "documentSize": {
+        "width": 390,
+        "height": 753
+      }
+    }
+  ],
+  "exceptions": [],
+  "pending": [
+    "manual keyboard input",
+    "actual picker popup confirm/cancel/reopen",
+    "iPhone",
+    "Android",
+    "phone keyboard and lifecycle",
+    "packaged size"
+  ]
+}

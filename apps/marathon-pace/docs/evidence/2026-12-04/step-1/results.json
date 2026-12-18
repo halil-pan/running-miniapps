@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "environment": {
+    "toolVersion": "2.02.2611301",
+    "baseLibrary": "3.18.2",
+    "platform": "devtools",
+    "model": "iPhone 12/13 (Pro)",
+    "width": 390,
+    "height": 753,
+    "physicalDevice": false
+  },
+  "steps": [
+    {
+      "name": "initial-state",
+      "target": "04:13:10",
+      "start": "08:00:00"
+    },
+    {
+      "name": "SDK-input-persists-500ms",
+      "value": "12.345",
+      "scope": "official SDK input; not manual keyboard"
+    },
+    {
+      "name": "event-confirm-and-cancel",
+      "committed": [
+        1,
+        23,
+        45
+      ],
+      "cancelledDraft": [
+        9,
+        23,
+        45
+      ],
+      "scope": "events; not actual popup"
+    },
+    {
+      "name": "page-scroll",
+      "scrollTop": 1599,
+      "documentSize": {
+        "width": 390,
+        "height": 753
+      }
+    }
+  ],
+  "exceptions": [],
+  "pending": [
+    "manual keyboard input",
+    "actual picker popup confirm/cancel/reopen",
+    "iPhone",
+    "Android",
+    "phone keyboard and lifecycle",
+    "packaged size"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "marathon-native-wechat-automation",
+  "private": true,
+  "description": "Optional local simulator testing with the official WeChat SDK; never packaged",
+  "devDependencies": { "miniprogram-automator": "0.13.0" }
+}

@@ -1,0 +1,41 @@
+{
+  "node": "v26.13.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "warmupRuns": 50,
+  "measuredRuns": 250,
+  "results": [
+    {
+      "distanceKm": 42.195,
+      "split": "kilometers",
+      "rows": 43,
+      "finishDuration": "04:00:00",
+      "medianMs": 0.013,
+      "p95Ms": 0.041
+    },
+    {
+      "distanceKm": 300,
+      "split": "kilometers",
+      "rows": 300,
+      "finishDuration": "04:00:00",
+      "medianMs": 0.066,
+      "p95Ms": 0.126
+    },
+    {
+      "distanceKm": 1000,
+      "split": "kilometers",
+      "rows": 1000,
+      "finishDuration": "04:00:00",
+      "medianMs": 0.212,
+      "p95Ms": 0.403
+    },
+    {
+      "distanceKm": 1000,
+      "split": "key",
+      "rows": 200,
+      "finishDuration": "04:00:00",
+      "medianMs": 0.043,
+      "p95Ms": 0.049
+    }
+  ]
+}

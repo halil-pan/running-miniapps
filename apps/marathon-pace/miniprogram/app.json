@@ -1,0 +1,31 @@
+{
+  "pages": ["pages/index/index", "pages/forecast/forecast", "pages/training/training", "pages/workouts/workouts"],
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": [
+    {
+      "root": "skills/pace-plan",
+      "independent": true,
+      "pages": []
+    }
+  ],
+  "agent": {
+    "skills": [
+      {
+        "name": "pacePlan",
+        "description": "按目标用时或每公里配速计算全马、半马及自定义距离的完赛用时、分段与到达时刻。",
+        "path": "/skills/pace-plan"
+      }
+    ]
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "window": {
+    "navigationBarTitleText": "马拉松配速计算器",
+    "navigationBarTextStyle": "@navText",
+    "navigationBarBackgroundColor": "@pageColor",
+    "backgroundColor": "@pageColor",
+    "backgroundColorTop": "@pageColor",
+    "backgroundColorBottom": "@pageColor"
+  },
+  "sitemapLocation": "sitemap.json"
+}

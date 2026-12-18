@@ -1,0 +1,50 @@
+{
+  "phase": "after",
+  "finalRows": 200,
+  "elapsedMs": 323,
+  "inputTimes": [
+    {
+      "value": "1",
+      "sdkAckMs": 3
+    },
+    {
+      "value": "10",
+      "sdkAckMs": 3
+    },
+    {
+      "value": "100",
+      "sdkAckMs": 2
+    },
+    {
+      "value": "1000",
+      "sdkAckMs": 2
+    }
+  ],
+  "updates": [
+    {
+      "startedAt": 1796702945961,
+      "rows": 50,
+      "bytes": 7632,
+      "renderMs": 25
+    },
+    {
+      "startedAt": 1796702945986,
+      "rows": 50,
+      "bytes": 7751,
+      "renderMs": 20
+    },
+    {
+      "startedAt": 1796702946006,
+      "rows": 50,
+      "bytes": 7813,
+      "renderMs": 15
+    },
+    {
+      "startedAt": 1796702946021,
+      "rows": 50,
+      "bytes": 7852,
+      "renderMs": 17
+    }
+  ],
+  "hasNotice": true
+}

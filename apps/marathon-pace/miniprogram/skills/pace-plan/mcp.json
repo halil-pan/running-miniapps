@@ -1,0 +1,75 @@
+{
+  "apis": [
+    {
+      "name": "calculatePacePlan",
+      "description": "计算跑步的均匀配速和完赛用时。填写距离及目标完赛用时或每公里配速中的一项，按需提供起跑时刻和分段类型。返回配速、累计分段用时和可选的到达时刻。",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/index/index"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "distanceKm": {
+            "type": "number",
+            "description": "公里数，最多四位小数。全马传 42.195，半马传 21.0975。",
+            "minimum": 0.0001,
+            "maximum": 1000
+          },
+          "targetSeconds": {
+            "type": "integer",
+            "description": "指定目标完赛总用时时填写。将小时、分钟和秒换算成总秒数，paceSeconds 留空。",
+            "minimum": 1,
+            "maximum": 86399
+          },
+          "paceSeconds": {
+            "type": "integer",
+            "description": "指定每公里配速时填写。将每公里用时换算成秒，例如 5 分 30 秒传 330，targetSeconds 留空。",
+            "minimum": 1,
+            "maximum": 86399
+          },
+          "startSeconds": {
+            "type": "integer",
+            "description": "已知的起跑时刻，换算为距离当天 00:00:00 的秒数。午夜传 0。用户没有提供起跑时刻时省略此字段。",
+            "minimum": 0,
+            "maximum": 86399
+          },
+          "split": {
+            "type": "string",
+            "description": "指定关键分段时传 key，指定逐公里时传 kilometers。用户未指定时留空。",
+            "enum": ["key", "kilometers"]
+          }
+        },
+        "required": ["distanceKm"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "distanceKm": { "type": "number" },
+          "pace": { "type": "string", "description": "每公里用时" },
+          "finishDuration": { "type": "string" },
+          "startTime": { "type": "string" },
+          "finishArrival": { "type": "string" },
+          "splitType": { "type": "string", "enum": ["key", "kilometers"] },
+          "splitCount": { "type": "integer", "description": "小程序中完整的分段数量" },
+          "splits": {
+            "type": "array",
+            "description": "按距离排列的分段，超过 50 条时保留前 49 条与终点",
+            "items": {
+              "type": "object",
+              "properties": {
+                "distanceKm": { "type": "number" },
+                "elapsed": { "type": "string", "description": "累计用时" },
+                "arrival": { "type": "string", "description": "时钟上的到达时刻" }
+              },
+              "required": ["distanceKm", "elapsed"]
+            }
+          }
+        },
+        "required": ["distanceKm", "pace", "finishDuration", "splitType", "splitCount", "splits"]
+      }
+    }
+  ]
+}

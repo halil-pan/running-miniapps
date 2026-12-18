@@ -1,0 +1,15 @@
+- initialize
+
+(node:36459) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `Electron --trace-deprecation ...` to show where the warning was created)
+✖ IDE may already started at port 17148, trying to connect
+
+✔ IDE server started successfully, listening on http://127.0.0.1:17148
+- preparing
+- Fetching AppID () permissions
+✔ Using AppID: wx6c64a5c2999ff1c9
+✔ auto
+{
+  "autoPort": 9422,
+  "requestedAutoPort": 9422
+}

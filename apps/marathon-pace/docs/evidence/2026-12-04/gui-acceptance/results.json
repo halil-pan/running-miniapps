@@ -1,0 +1,364 @@
+{
+  "environment": {
+    "toolVersion": "2.02.2611301",
+    "baseLibrary": "3.18.2",
+    "platform": "devtools",
+    "model": "iPhone 12/13 (Pro)",
+    "width": 390,
+    "height": 753,
+    "physicalDevice": false
+  },
+  "interactionMethod": "Actual WeChat DevTools simulator UI, using CDP mouse clicks, wheel movements and individual key events. No Page state or component change/cancel event injection for these steps.",
+  "launch": {
+    "originalLaunch": "Orca launch-app reported app_launch_failed: exited right after it launched",
+    "directExecutable": "Project window opened with the installed Electron executable",
+    "normalMacLaunch": "/usr/bin/open -g /Applications/wechatwebdevtools.app returned zero and normal project window showed 06:00 / 公里",
+    "launcherFailureCauseConfirmed": false,
+    "temporaryDebugPortsClosed": [
+      19342,
+      9422
+    ]
+  },
+  "typing": {
+    "before": [
+      {
+        "typed": "12.345",
+        "actual": "1235"
+      },
+      {
+        "typed": "12.345",
+        "actual": "1.35",
+        "lastDistance": "1.35"
+      },
+      {
+        "typed": "12.345",
+        "actual": "1235"
+      },
+      {
+        "typed": "12.345",
+        "actual": "1.35",
+        "lastDistance": "1.35"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.35",
+        "lastDistance": "12.35"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      }
+    ],
+    "after": [
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      },
+      {
+        "typed": "12.345",
+        "actual": "12.345",
+        "lastDistance": "12.345"
+      }
+    ]
+  },
+  "uiSteps": [
+    {
+      "step": "distance-confirm",
+      "distance": "10 公里",
+      "target": "01:00:00",
+      "start": "08:00:00",
+      "pace": "06:00",
+      "rows": 10,
+      "last": [
+        "10",
+        "01:00:00",
+        "09:00:00"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 927,
+      "height": 753
+    },
+    {
+      "step": "distance-cancel",
+      "distance": "10 公里",
+      "target": "01:00:00",
+      "start": "08:00:00",
+      "pace": "06:00",
+      "rows": 10,
+      "last": [
+        "10",
+        "01:00:00",
+        "09:00:00"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 927,
+      "height": 753
+    },
+    {
+      "step": "empty",
+      "distance": "自定义",
+      "target": "01:00:00",
+      "start": "08:00:00",
+      "error": "请输入有效距离，最多保留 4 位小数",
+      "rows": 0,
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "height": 753
+    },
+    {
+      "step": "incomplete",
+      "distance": "自定义",
+      "target": "01:00:00",
+      "start": "08:00:00",
+      "error": "请输入有效距离，最多保留 4 位小数",
+      "rows": 0,
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "height": 753
+    },
+    {
+      "step": "decimal-input",
+      "distance": "自定义",
+      "target": "01:00:00",
+      "start": "08:00:00",
+      "pace": "04:52",
+      "rows": 13,
+      "last": [
+        "12.345",
+        "01:00:00",
+        "09:00:00"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 1185.3984375,
+      "height": 753
+    },
+    {
+      "step": "enter-dismisses",
+      "active": {
+        "tag": "BODY"
+      },
+      "actual": "12.345"
+    },
+    {
+      "step": "button-dismisses",
+      "active": {
+        "tag": "BODY"
+      },
+      "actual": "12.345"
+    },
+    {
+      "step": "custom-value-restored",
+      "value": "12.345"
+    },
+    {
+      "step": "target-picker-initial",
+      "selected": [
+        "00",
+        "48",
+        "36"
+      ]
+    },
+    {
+      "step": "target-confirm",
+      "distance": "自定义",
+      "target": "01:23:45",
+      "start": "08:00:00",
+      "pace": "06:47",
+      "rows": 13,
+      "last": [
+        "12.345",
+        "01:23:45",
+        "09:23:45"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 1185.3984375,
+      "height": 753
+    },
+    {
+      "step": "target-cancel",
+      "distance": "自定义",
+      "target": "01:23:45",
+      "start": "08:00:00",
+      "pace": "06:47",
+      "rows": 13,
+      "last": [
+        "12.345",
+        "01:23:45",
+        "09:23:45"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 1185.3984375,
+      "height": 753
+    },
+    {
+      "step": "start-confirm",
+      "distance": "自定义",
+      "target": "01:23:45",
+      "start": "23:59:58",
+      "pace": "06:47",
+      "rows": 13,
+      "last": [
+        "12.345",
+        "01:23:45",
+        "次日 01:23:43"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 1185.3984375,
+      "height": 753
+    },
+    {
+      "step": "start-cancel",
+      "distance": "自定义",
+      "target": "01:23:45",
+      "start": "23:59:58",
+      "pace": "06:47",
+      "rows": 13,
+      "last": [
+        "12.345",
+        "01:23:45",
+        "次日 01:23:43"
+      ],
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 0,
+      "lastBottom": 1185.3984375,
+      "height": 753
+    }
+  ],
+  "targetCancelReopenProbe": [
+    {
+      "reopenDelayMs": 0,
+      "initial": [
+        "05",
+        "13",
+        "10"
+      ],
+      "after550Ms": [
+        "04",
+        "13",
+        "10"
+      ],
+      "confirmedPage": "04:13:10"
+    },
+    {
+      "reopenDelayMs": 100,
+      "initial": [
+        "04",
+        "13",
+        "10"
+      ],
+      "after550Ms": [
+        "04",
+        "13",
+        "10"
+      ],
+      "confirmedPage": "04:13:10"
+    },
+    {
+      "reopenDelayMs": 350,
+      "initial": [
+        "04",
+        "13",
+        "10"
+      ],
+      "after550Ms": [
+        "04",
+        "13",
+        "10"
+      ],
+      "confirmedPage": "04:13:10"
+    }
+  ],
+  "layout": [
+    {
+      "case": "custom cross-midnight bottom",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 486.5,
+      "last": [
+        "12.345",
+        "01:23:45",
+        "次日 01:23:43"
+      ]
+    },
+    {
+      "case": "custom cross-midnight at emulated webview viewport",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "scrollTop": 671.5,
+      "last": [
+        "12.345",
+        "01:23:45",
+        "次日 01:23:43"
+      ]
+    },
+    {
+      "case": "full-distance label and headers at emulated webview viewport",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320
+    },
+    {
+      "case": "full-distance bottom",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollTop": 1581,
+      "last": [
+        "42.195",
+        "04:13:10",
+        "12:13:10"
+      ]
+    }
+  ],
+  "localCodeAnalysis": {
+    "reportedTotal": "12KB",
+    "mainPackage": "12KB",
+    "files": 9,
+    "unusedFiles": 0,
+    "sourceBytes": 11323,
+    "serverPackageBytes": null
+  },
+  "pending": [
+    "physical iPhone and Android devices",
+    "mobile soft keyboard visibility and avoidance",
+    "mobile foreground/background recovery",
+    "server package size"
+  ]
+}

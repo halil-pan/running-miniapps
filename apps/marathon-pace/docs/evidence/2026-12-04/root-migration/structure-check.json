@@ -1,0 +1,23 @@
+{
+  "projectRoot": ".",
+  "miniprogramRoot": "miniprogram/",
+  "nativeSourceFilesUnchanged": 9,
+  "legacyPathsRemoved": [
+    "native-wechat",
+    "nsgo-wechat",
+    "src",
+    "config",
+    "types",
+    "cloudfunctions",
+    "dist",
+    "node_modules",
+    ".swc",
+    "package.json",
+    "pnpm-lock.yaml",
+    "babel.config.js",
+    ".eslintrc.js",
+    "tsconfig.json",
+    "project.tt.json"
+  ],
+  "originalReadmePreserved": true
+}

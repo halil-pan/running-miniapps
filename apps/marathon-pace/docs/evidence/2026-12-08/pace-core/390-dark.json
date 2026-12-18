@@ -1,0 +1,59 @@
+{
+  "colorMode": "dark",
+  "width": 390,
+  "height": 753,
+  "screenHeight": 844,
+  "model": "iPhone 12/13 (Pro)",
+  "headerBoxes": [
+    {
+      "x": 23,
+      "width": 92.953125
+    },
+    {
+      "x": 119.953125,
+      "width": 68.890625
+    },
+    {
+      "x": 192.84375,
+      "width": 74.703125
+    },
+    {
+      "x": 271.546875,
+      "width": 95.4453125
+    }
+  ],
+  "rows": 10,
+  "colors": [
+    {
+      "name": "segment pace",
+      "foreground": "rgb(237, 243, 248)",
+      "background": "rgb(22, 37, 49)",
+      "ratio": 13.98
+    },
+    {
+      "name": "segment length",
+      "foreground": "rgb(163, 176, 188)",
+      "background": "rgb(22, 37, 49)",
+      "ratio": 7.07
+    },
+    {
+      "name": "overflow marker",
+      "foreground": "rgb(56, 189, 248)",
+      "background": "rgb(22, 37, 49)",
+      "ratio": 7.3
+    },
+    {
+      "name": "pace heading",
+      "foreground": "rgb(163, 176, 188)",
+      "background": "rgb(14, 20, 28)",
+      "ratio": 8.36
+    },
+    {
+      "name": "finish arrival",
+      "foreground": "rgb(237, 243, 248)",
+      "background": "rgb(22, 37, 49)",
+      "ratio": 13.98
+    }
+  ],
+  "exceptions": []
+}

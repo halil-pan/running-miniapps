@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "name": "unit-tests",
+      "command": [
+        "node",
+        "--test",
+        "tests/"
+      ],
+      "cwd": ".",
+      "timeoutMs": 180000
+    },
+    {
+      "name": "source-inventory",
+      "command": [
+        "python3",
+        "scripts/check-package.py",
+        "--max-bytes",
+        "420000"
+      ],
+      "cwd": ".",
+      "timeoutMs": 60000
+    }
+  ],
+  "manualChecks": [
+    "开发者工具编译通过（根目录工程；注意模拟器实际基础库为 2.27.3，project.config.json 声明 3.18.2）",
+    "模拟器交互回归（距离/目标/配速/高级设置折叠/分段 sheet/收藏 sheet）",
+    "窄屏与暗色已用 simulator_set_device / simulator_set_darkmode 在 320×568 验收机型确认",
+    "真机验收：键盘输入、生命周期、体验版扫码"
+  ]
+}

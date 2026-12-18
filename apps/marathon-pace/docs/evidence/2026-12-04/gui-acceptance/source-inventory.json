@@ -1,0 +1,53 @@
+{
+  "sourceRoot": "miniprogram",
+  "sourceBytes": 11323,
+  "packagedBytes": null,
+  "scope": "source inventory only; no compiled/server/device size evidence",
+  "files": [
+    {
+      "path": "app.js",
+      "bytes": 9,
+      "sha256": "1ab645c73bcea61604f9cc4805a752ab9ba8fb66813d8c57cad34328c0ce4109"
+    },
+    {
+      "path": "app.json",
+      "bytes": 270,
+      "sha256": "67c59b5c89263504f0f46e3a1afccc084e0eb942b56874227d334283031860a2"
+    },
+    {
+      "path": "app.wxss",
+      "bytes": 120,
+      "sha256": "6b3599a7be3ab9d5cabe27de6a7af0783adc859ba72b235bc5775128423a99ef"
+    },
+    {
+      "path": "pages/index/index.js",
+      "bytes": 3074,
+      "sha256": "0d63f1fefcc9d904e324ab5ad3715651489034848a7752a106745a64d1879fd1"
+    },
+    {
+      "path": "pages/index/index.json",
+      "bytes": 26,
+      "sha256": "00cb4d8011b5f2a4e21e3dcda65a3a5205fc95784be202f7bfd5171b6d834003"
+    },
+    {
+      "path": "pages/index/index.wxml",
+      "bytes": 2516,
+      "sha256": "18a393e4d19c70a2f44c826e688d56aa2d3f2ab6615d95e23c84a0fa900053ff"
+    },
+    {
+      "path": "pages/index/index.wxss",
+      "bytes": 1456,
+      "sha256": "785a146513b19fdf3136c0da90585e2e6d93af74a1abd81503875e0b15a40561"
+    },
+    {
+      "path": "sitemap.json",
+      "bytes": 53,
+      "sha256": "5af2e5f0b9f956776ee88705692efc9d83aaee070fd7a4cfa1326a70b846667b"
+    },
+    {
+      "path": "utils/pace.js",
+      "bytes": 3799,
+      "sha256": "9535d5851482a6b75d9d7e878fea2eeae67c649d9814fdd43201a5524463d707"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+function pace(value) {
+  var bits = (value || '').split(':');
+  return bits.length === 2 ? (+bits[0]) + '′' + bits[1] + '″' : value;
+}
+module.exports.pace = pace;

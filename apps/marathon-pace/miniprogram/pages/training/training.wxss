@@ -1,0 +1,29 @@
+.training { padding:14px var(--gutter) calc(20px + env(safe-area-inset-bottom)); }
+.baseline,.pace-name { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.baseline { padding:12px 0 14px; border-bottom:1px solid var(--rule); }
+.baseline-content,.baseline .link { position:relative; z-index:1; }
+.heading { display:block; margin:12px 0 8px; font-size:18px; font-weight:800; }
+.score { display:block; margin-top:5px; color:var(--accent); font-weight:700; }
+.score .athletic { margin-left:4px; font-size:42px; line-height:1.1; }
+.meta { font-size:13px; color:var(--muted); }
+.unit { display:block; }
+.pace-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto 14px; align-items:center; gap:8px; min-height:57px;
+  width:100%; margin:0; padding:8px 2px; color:var(--ink); background:none; border:0;
+  border-top:1px solid var(--rule); border-radius:0; font-size:15px; line-height:1.25; text-align:left; white-space:normal;
+}
+.pace-name { justify-content:flex-start; }
+.pace-type { min-width:18px; font-weight:800; color:var(--hint); }
+.pace-link .pace-type,.pace-chevron { color:var(--accent); }
+.pace-value { text-align:right; white-space:nowrap; }
+.pace-value .numeric { font-size:17px; font-weight:700; }
+.pace-chevron { text-align:right; font-size:20px; }
+.link {
+  display:flex; align-items:center; justify-content:center; gap:4px; width:auto; min-height:44px;
+  margin:0; padding:0 8px; color:var(--accent); background:none; font-size:14px; line-height:1.25; text-align:center;
+}
+.link::after,.pace-link::after { border:0; }
+.control-hover { background:var(--selected); }
+.empty { padding:8px 0 0; }
+.empty .link,.preview { width:100%; margin-top:12px; }
+.preview { border:1px solid var(--edge); border-radius:12px; min-height:50px; font-weight:700; }
