@@ -27,6 +27,11 @@ function fixture(t) {
     for (const file of ['project.config.json','miniprogram/app.json']) cpSync(join(repoRoot,dir,file),join(root,dir,file))
   }
   cpSync(join(repoRoot, 'tooling/templates'), join(root, 'tooling/templates'), { recursive: true })
+  for (const path of ['AGENTS.md', 'README.md', 'LICENSE', '.node-version', 'docs', '.agents', 'scripts/apps.mjs', 'packages/design-tokens/tokens.json']) cpSync(join(repoRoot,path), join(root,path), {recursive:true})
+  for (const {dir} of discoverApps()) {
+    for (const path of ['AGENTS.md', 'README.md', 'LICENSE', 'docs']) cpSync(join(repoRoot,dir,path),join(root,dir,path),{recursive:true})
+    cpSync(join(repoRoot,dir,'miniprogram'),join(root,dir,'miniprogram'),{recursive:true})
+  }
   return root
 }
 
@@ -39,7 +44,7 @@ test('pnpm 实际覆盖两个应用，失去 glob 则拒绝', (t) => {
 
 test('缺应用注册、缺脚本和过期命令目录均非零，提供复验', (t) => {
   const root = fixture(t)
-  const cli = ['scripts/apps.mjs','scripts/catalog.mjs','scripts/check-repo.mjs','scripts/check-repo-cli.mjs','scripts/scaffold.mjs']
+  const cli = ['scripts/apps.mjs','scripts/catalog.mjs','scripts/check-repo.mjs','scripts/check-repo-cli.mjs','scripts/docs-check.mjs','scripts/scaffold.mjs']
   for (const f of cli) cpSync(join(repoRoot,f), join(root,f))
   const go = (expected) => {
     const r = spawnSync(process.execPath, [join(root,'scripts/check-repo-cli.mjs')], {cwd:root,encoding:'utf8'})

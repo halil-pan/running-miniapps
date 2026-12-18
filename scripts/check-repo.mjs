@@ -3,6 +3,7 @@ import { lstatSync, realpathSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { designDeps, designTasks, discoverApps, fail, nativeTasks, readJson, repoRoot } from './apps.mjs'
 import { loadCatalog, verifyCatalog, verifyManifest } from './catalog.mjs'
+import { verifyDocs } from './docs-check.mjs'
 import { planTemplate, templateDir } from './scaffold.mjs'
 
 const fileIsPlain = (path) => lstatSync(path, { throwIfNoEntry: false })?.isFile()
@@ -86,5 +87,6 @@ export function validateRepo(root = repoRoot, listProjects = pnpmProjects) {
   const catalog = loadCatalog(root)
   verifyCatalog(root, manifests, catalog)
   validateTemplate(root, catalog)
+  verifyDocs(root, apps)
   return { apps, miniapps }
 }
