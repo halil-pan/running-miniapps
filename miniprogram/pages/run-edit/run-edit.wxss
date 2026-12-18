@@ -75,6 +75,8 @@
   height: 48px;
   min-width: 0;
   font-size: 36px;
+  font-style: normal;
+  letter-spacing: normal;
   line-height: 1.05;
   text-align: right;
   padding: 0 12px 0 3px;
