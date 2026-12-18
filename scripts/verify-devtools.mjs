@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { stageDevtoolsProject } from './devtools-isolation.mjs';
 import zlib from 'node:zlib';
 import automator from 'miniprogram-automator';
 import { buildActivityFit } from './fit-fixture.mjs';
 
-const projectPath = process.cwd();
+const stage = stageDevtoolsProject(process.cwd(), process.env.ROTD_DEVTOOLS_CONFIG);
 const cliPath =
   process.env.WECHAT_DEVTOOLS_CLI || '/Applications/wechatwebdevtools.app/Contents/MacOS/cli';
 const out = path.resolve(process.env.ROTD_SCREENSHOTS || '.tmp/issue-15-devtools');
-const gearKey = 'rotd:v1:gear:v2';
+const gearKey = `${stage.prefix}gear:v2`;
 const today = new Date();
 const todayDate = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
   .map((part) => String(part).padStart(2, '0'))
   .join('-');
 const importedDate = '2026-12-09';
-const dayKey = (date) => `rotd:v1:day:${date}`;
+const dayKey = (date) => `${stage.prefix}day:${date}`;
 const pageUrl = (name, date) => `/pages/${name}/${name}${date ? `?date=${date}` : ''}`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -111,7 +112,11 @@ function buildPhotoPng(width = 1200, height = 675) {
 
 async function main() {
   fs.mkdirSync(out, { recursive: true });
-  const tool = await automator.launch({ cliPath, projectPath, trustProject: true });
+  const tool = await automator.launch({
+    cliPath,
+    projectPath: stage.projectPath,
+    trustProject: true,
+  });
   const shot = (name) => tool.screenshot({ path: path.join(out, `${name}.png`) });
   const current = (name) =>
     waitFor(async () => {
@@ -441,15 +446,20 @@ async function main() {
     await save(page, 'layout-d-brand-text-model');
     console.log(`DevTools 验收通过 → ${out}`);
   } finally {
-    for (const [key, value] of original) {
-      if (value === '') await storage.remove(key);
-      else await storage.set(key, value);
+    try {
+      for (const [key, value] of original) {
+        if (value === '') await storage.remove(key);
+        else await storage.set(key, value);
+      }
+    } finally {
+      await tool.close();
     }
-    await tool.close();
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(stage.dispose);
