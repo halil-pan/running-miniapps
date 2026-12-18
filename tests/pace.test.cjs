@@ -1354,3 +1354,12 @@ test('the sheet renders the position line as a status and marks the row from dat
     assert.ok(blocks.some(block => /var\(--/.test(block)), `${name} reuses page tokens`);
   }
 });
+
+test('Midnight recovery notice has an accessible message next to the existing settings action', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
+  assert.match(wxml, /wx:if="\{\{needsAlbumPermission\}\}" class="album-recovery"><text aria-role="alert">\{\{m\.allowAlbumFirst\}\}<\/text><button id="album-settings"[^>]*bindtap="onOpenAlbumSetting"/);
+  for (const locale of ['zh-CN', 'en']) {
+    assert.ok(messagesFor(locale).allowAlbumFirst);
+    assert.ok(messagesFor(locale).enableAlbum);
+  }
+});

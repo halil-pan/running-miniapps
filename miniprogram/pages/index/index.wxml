@@ -24,7 +24,7 @@
         <text id="sticky-primary" class="sticky-value numeric">{{mode === 'target' ? paceText : finishDuration}}</text>
       </view>
       <view class="sticky-metric">
-        <text class="sticky-label">{{finishArrival ? m.estimatedFinish : mode === 'target' ? m.finishTime : m.averagePacePerKm}}</text>
+        <text class="sticky-label">{{finishArrival ? m.estimatedArrival : mode === 'target' ? m.finishTime : m.averagePacePerKm}}</text>
         <text id="sticky-secondary" class="sticky-value numeric">{{finishArrival || (mode === 'target' ? finishDuration : paceText)}}</text>
       </view>
       <button id="sticky-copy-plan" class="choice sticky-action" disabled="{{staleResult}}" hover-class="control-hover" aria-label="{{m.copyPlan}}" bindtap="onCopyPlan">
@@ -143,7 +143,7 @@
     <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share"><view class="thin-icon share-icon" aria-hidden="true"></view><text>{{m.sharePlan}}</text></button>
     <button id="export-image" class="choice result-action" disabled="{{staleResult || exporting}}" hover-class="control-hover" bindtap="onExportImage"><view class="thin-icon image-icon" aria-hidden="true"></view><text wx:if="{{exporting}}">{{m.generatingImage}}</text><text wx:else>{{m.exportImage}}</text></button>
     <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites"><view class="thin-icon bookmark-icon" aria-hidden="true"></view><text>{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</text></button>
-    <button wx:if="{{needsAlbumPermission}}" id="album-settings" class="choice result-action" hover-class="control-hover" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button>
+    <view wx:if="{{needsAlbumPermission}}" class="album-recovery"><text aria-role="alert">{{m.allowAlbumFirst}}</text><button id="album-settings" class="text-button" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button></view>
   </view>
 
   <view wx:if="{{finishDuration}}" class="home-range">

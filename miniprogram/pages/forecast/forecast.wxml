@@ -3,7 +3,7 @@
   <view class="field">
     <text class="label">{{m.sourceDistance}}</text>
     <view class="options">
-      <button wx:for="{{sourceOptions}}" wx:key="*this" id="source-distance-{{index}}" class="choice {{sourceDistanceIndex === index ? 'selected' : ''}}" hover-class="control-hover" data-index="{{index}}" bindtap="onSourceDistanceChange">{{item}}</button>
+      <button wx:for="{{sourceOptions}}" wx:key="*this" id="source-distance-{{index}}" class="choice {{sourceDistanceIndex === index ? 'selected' : ''}}" aria-pressed="{{sourceDistanceIndex === index}}" hover-class="control-hover" data-index="{{index}}" bindtap="onSourceDistanceChange">{{item}}</button>
     </view>
     <input wx:if="{{sourceDistanceIndex === customIndex}}" id="source-distance-custom" class="input" type="digit" value="{{sourceDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="meta" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
   </view>
