@@ -1,10 +1,26 @@
-# 接入第三个应用
+# 接入微信小程序
 
-- [ ] 在 `apps/` 建真实消费者目录，唯一包名 `@running/<slug>`，包设为 private。
-- [ ] 微信 AppID、本地配置、域名、缓存和数据命名空间均独立。真实非公开配置不提交。
-- [ ] 声明全部直接依赖；仅在确实消费时声明设计源和生成器的工作区开发依赖。
-- [ ] 对齐字号层级、间距、图标、单位、对比度、错误态、触控与键盘行为。记录产品覆盖。
-- [ ] 声明独立校验、生成、构建和源码预算；校验生成物只读，离线构建包只从 `miniprogram/` 读取。
-- [ ] 让根检查的必选应用与路径校验覆盖本应用。冷安装、重复生成、缓存失效及独立检查均验证。
-- [ ] 配置适用隐私说明，安排至少一台 iOS 和一台 Android 的真机检查。
-- [ ] 定义独立发布提交、版本标签、体验角色及回滚路径。不要让添加产品触发其它产品的发布。
+开发 Agent 从 [new-app Skill](../.agents/skills/new-app/SKILL.md) 进入。此处只记录接入流程；[仓库架构](architecture.md)、[设计规范](design-system.md)、[产品原则](product-principles.md)和[发布与回滚](release.md)各自是对应领域的权威来源。
+
+## 先定产品决策
+
+- [ ] 记录产品用途、负责人和独立运行边界。选唯一 kebab-case 目录名、独立微信身份、发布标签前缀和体验人员；真实 AppID、本机配置不提交。
+- [ ] 明确数据范围、缓存和存储命名空间。列出设备权限、域名、数据留存/删除、拒绝权限时的行为；不从既有应用继承用户数据，不借用 AppID 或运行时依赖。
+- [ ] 决定是否消费共享设计变量、用何种主题、允许哪些产品覆盖；说明理由和验证方式。按设计规范核对字号、单位、图标、对比度、错误态、触控、键盘和安全区域。
+- [ ] 定应用自己的**源码预算**和微信实际编译包目标，分别验收；约定首发回滚到哪个已验证提交或版本，确认 AppID 相同、旧版本与本地存储兼容。不能预设回滚会清空数据或影响另一应用。
+
+## 工程步骤
+
+1. 从已确认的 Git 基线建立隔离工作区。正式接入把独立项目放到 `apps/<slug>/`；演练只在临时副本模拟，不能留下占位产品。
+2. 准备 `AGENTS.md`、应用说明、原生 `miniprogram/`（入口和页面）、公开 `project.config.json`。公开模板使用 `touristappid`、`compileType: miniprogram`、`miniprogramRoot: miniprogram/`。私有配置及调试数据不进 Git 或构建包。
+3. 在应用 `package.json` 声明 `name: @running/<slug>`、`private: true`、`runningApp.kind: wechat`、`label`、`capabilities` 和独立 `storageNamespace`。按产品选择 `designThemes: []`、`["dark"]` 或 `["light","dark"]`；只在确实需要时声明两项设计 `workspace:*` 开发依赖，运行时从应用内部导入本地生成物。其他直接依赖按应用声明；不要从同级工程引用。用 `python` 标注额外的 Python 检查前提。
+4. 提供 `lint`、`typecheck`、`test`、`check:package`、`check`、`build`；设计消费者另提供 `generate`、`check:generated`、`dev`。复用[原生工程脚本](../scripts/native-project.mjs)处理边界和本地构建，给 `check:package` 增加可失败的预算校验。独立构建只打包自己的运行时文件与公开项目配置。同步[命令参考](commands.md)中的说明。
+5. 经审核确认依赖变化后，用 `pnpm install --lockfile-only` 更新根锁文件；在新的干净副本验证 `pnpm install --frozen-lockfile`。不要增加重复注册清单。
+6. 从根用 `pnpm apps`、`pnpm check:repo` 确认实际被发现；设计消费者先运行 `pnpm check:generated <slug>`，确认初次缺失或漂移失败且不写，再运行 `pnpm generate <slug>`。重复生成应无字节差异。验证缺少必要配置或脚本时非零退出，在可丢弃副本中演练。
+7. 执行 `pnpm check <slug>`、`pnpm build <slug>`，确认没有写到其他应用，再执行 `pnpm check`、`pnpm build`。检查冷、暖缓存与适用输入变化；记录两边产物和 Git 差异，保证旧产品源码和行为无意外改动。
+
+## 上线前验收计划
+
+用合成数据在开发者工具记录编译、实际包大小和功能证据。至少安排一台 iOS 与一台 Android 真机：冷启动与后台恢复、小屏和实际触控、适用明暗主题、键盘、授权同意/拒绝、存储隔离和适用的分享或导出。记录设备、系统、基础库和结果；没有真机时标待验。分别锁定授权、目标 AppID、发布提交和回滚基线；按发布流程执行本产品的体验、提审和发布，不触发其他产品。
+
+[既有命令的第三应用演练](evidence/agent-10.md)是工程接入证据，不是微信发布证据。
