@@ -6,8 +6,9 @@ page {
   --selected:#e2f0fa; --selected-ink:#075480; --selected-edge:#447d9f;
   --axis:#4f829e; --finish:#edf4f8;
   --sheet:#f2f7fb; --error-ink:#991b1b; --gutter:20px;
-  --font-sans:"Hampe Mini Sans",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-  --font-mono:"Hampe Mini Mono","Hampe Mini Sans",ui-monospace,Menlo,Consolas,monospace;
+  --font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
+  --font-reading:"DIN Alternate","Helvetica Neue",Arial,sans-serif;
+  --font-motion:"Arial Narrow","Avenir Next Condensed","DIN Alternate",Arial,sans-serif;
   background:var(--page); color:var(--ink); font:400 14px/1.45 var(--font-sans);
 }
 @media (prefers-color-scheme:dark) {
@@ -21,7 +22,7 @@ page {
   }
 }
 @media (max-width:340px) { page { --gutter:16px; } }
-.athletic { font-family:"Arial Narrow",var(--font-sans); font-style:italic; font-weight:900; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+.athletic { font-family:var(--font-motion); font-style:italic; font-weight:900; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
 .midnight-primary { background:var(--accent)!important; color:var(--on-accent)!important; border-color:transparent!important; min-height:54px!important; border-radius:14px!important; font-size:17px!important; font-weight:700!important; }
 .midnight-primary.control-hover { background:var(--pressed)!important; opacity:1; }
 .contour { position:relative; overflow:hidden; }
@@ -35,7 +36,7 @@ page {
 view, input, text, picker, button { box-sizing: border-box; }
 button, input { font-family: var(--font-sans); }
 .numeric {
-  font-family: var(--font-mono);
+  font-family: var(--font-reading);
   font-variant-numeric: tabular-nums lining-nums;
 }
 

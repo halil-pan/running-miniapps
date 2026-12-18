@@ -94,14 +94,18 @@
 .locale-en .result-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .album-recovery { grid-column:1/-1; display:flex; align-items:center; color:var(--error-ink); }
 #album-settings { margin-left:auto; }
-.copy-icon,.thin-icon { position:relative; width:14px; height:14px; flex:none; color:var(--accent); }
-.copy-icon::before,.copy-icon::after,.thin-icon::after { content:""; position:absolute; width:9px; height:10px; border:1px solid currentColor; border-radius:2px; }
-.copy-icon::before { top:0; right:0; }
-.copy-icon::after { bottom:0; left:0; background:var(--page); }
-.image-icon { border:1px solid currentColor; border-radius:2px; }
-.image-icon::after { width:6px; height:6px; left:3px; top:4px; border-width:1px 1px 0 0; border-radius:0; transform:rotate(-45deg); }
-.share-icon::after { width:8px; height:8px; top:2px; left:1px; border-width:1px 1px 0 0; border-radius:0; transform:rotate(45deg); }
-.bookmark-icon::after { width:8px; height:11px; left:2px; top:1px; }
+.action-icon { width:19px; height:19px; flex:none; background:center/contain no-repeat; }
+.result-action { gap:3px; }
+.action-copy { background-image:url("/assets/actions/copy-light.svg"); }
+.action-share { background-image:url("/assets/actions/share-light.svg"); }
+.action-image { background-image:url("/assets/actions/image-light.svg"); }
+.action-bookmark { background-image:url("/assets/actions/bookmark-light.svg"); }
+@media(prefers-color-scheme:dark) {
+  .action-copy { background-image:url("/assets/actions/copy-dark.svg"); }
+  .action-share { background-image:url("/assets/actions/share-dark.svg"); }
+  .action-image { background-image:url("/assets/actions/image-dark.svg"); }
+  .action-bookmark { background-image:url("/assets/actions/bookmark-dark.svg"); }
+}
 .home-range { padding:0 0 12px; }
 .pace-range-options { margin-top:5px; }
 .pace-range-options .choice { min-width:44px; }

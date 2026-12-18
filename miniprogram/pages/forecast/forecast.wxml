@@ -35,8 +35,12 @@
       </view>
       <text class="label hint equivalent-heading">{{m.equivalentTimes}}</text>
       <button wx:for="{{equivalents}}" wx:key="distanceKm" id="equivalent-{{index}}" class="choice equivalent {{item.selected ? 'selected' : ''}}" disabled="{{!item.seconds}}" aria-pressed="{{item.selected}}" hover-class="control-hover" data-index="{{index}}" bindtap="onSelectTarget">
-        <text>{{item.label}}</text>
-        <text class="numeric"><text wx:if="{{item.selected}}" class="target-check" aria-hidden="true">✓ </text>{{item.time || '–'}}<text wx:if="{{item.extrapolated}}"> *</text></text>
+        <view class="equivalent-name">
+          <text class="target-check" aria-hidden="true">{{item.selected ? '✓' : ''}}</text>
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.extrapolated}}" class="extrapolation-tag">{{m.extrapolationTag}}</text>
+        </view>
+        <text class="numeric">{{item.time || '–'}}</text>
       </button>
       <text wx:if="{{hasExtrapolation}}" class="meta hint">{{m.extrapolationNote}}</text>
       <text class="meta hint">{{m.forecastNote}}</text>

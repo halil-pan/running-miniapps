@@ -33,3 +33,7 @@
 .forecast-result .equivalent-heading { margin:10px 0 4px; }
 .equivalent { width:100%; margin-top:4px; padding:6px 10px; justify-content:space-between; background:transparent; }
 @media(max-width:340px) { .options .choice { flex:0 0 calc((100% - 12px)/3); } }
+.equivalent-name { display:flex; align-items:center; min-width:0; gap:6px; text-align:left; flex-wrap:wrap; }
+.target-check { width:14px; flex:none; }
+.extrapolation-tag { color:var(--hint); border:1px solid var(--edge); border-radius:4px; padding:1px 4px; font-size:10px; font-weight:500; }
+.equivalent .numeric { flex:none; }

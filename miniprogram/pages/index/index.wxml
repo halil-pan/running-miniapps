@@ -28,7 +28,7 @@
         <text id="sticky-secondary" class="sticky-value numeric">{{finishArrival || (mode === 'target' ? finishDuration : paceText)}}</text>
       </view>
       <button id="sticky-copy-plan" class="choice sticky-action" disabled="{{staleResult}}" hover-class="control-hover" aria-label="{{m.copyPlan}}" bindtap="onCopyPlan">
-        <view class="copy-icon" aria-hidden="true"></view>
+        <view class="action-icon action-copy" aria-hidden="true"></view>
       </button>
       <button id="back-to-top" class="choice sticky-action" hover-class="control-hover" aria-label="{{m.backToTop}}" bindtap="onBackToTop">
         <image class="action-icon action-icon-light" src="/assets/kubai-line/arrow-up-light.svg" aria-hidden="true" />
@@ -137,12 +137,12 @@
 
   <view wx:if="{{finishDuration}}" class="result-actions">
     <button id="copy-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onCopyPlan">
-      <view class="copy-icon" aria-hidden="true"></view>
+      <view class="action-icon action-copy" aria-hidden="true"></view>
       <text>{{m.copyPlan}}</text>
     </button>
-    <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share"><view class="thin-icon share-icon" aria-hidden="true"></view><text>{{m.sharePlan}}</text></button>
-    <button id="export-image" class="choice result-action" disabled="{{staleResult || exporting}}" hover-class="control-hover" bindtap="onExportImage"><view class="thin-icon image-icon" aria-hidden="true"></view><text wx:if="{{exporting}}">{{m.generatingImage}}</text><text wx:else>{{m.exportImage}}</text></button>
-    <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites"><view class="thin-icon bookmark-icon" aria-hidden="true"></view><text>{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</text></button>
+    <button id="share-plan" class="choice result-action" disabled="{{staleResult}}" hover-class="control-hover" open-type="share"><view class="action-icon action-share" aria-hidden="true"></view><text>{{m.sharePlan}}</text></button>
+    <button id="export-image" class="choice result-action" disabled="{{staleResult || exporting}}" hover-class="control-hover" bindtap="onExportImage"><view class="action-icon action-image" aria-hidden="true"></view><text wx:if="{{exporting}}">{{m.generatingImage}}</text><text wx:else>{{m.exportImage}}</text></button>
+    <button id="open-favorites" class="choice result-action result-action-saved" hover-class="control-hover" aria-label="{{m.savedPlans}}" bindtap="onOpenFavorites"><view class="action-icon action-bookmark" aria-hidden="true"></view><text>{{favorites.length ? m.saved + ' · ' + favorites.length : m.saved}}</text></button>
     <view wx:if="{{needsAlbumPermission}}" class="album-recovery"><text aria-role="alert">{{m.allowAlbumFirst}}</text><button id="album-settings" class="text-button" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button></view>
   </view>
 
