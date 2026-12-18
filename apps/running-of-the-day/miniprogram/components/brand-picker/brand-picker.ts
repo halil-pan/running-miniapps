@@ -1,3 +1,4 @@
+import { initialLocale, localeUi } from '../../i18n/index';
 import { BRANDS, brandInitial, brandLogoPath, findBrand, searchBrands } from '../../data/brands';
 import type { BrandEntry } from '../../models/index';
 
@@ -15,8 +16,20 @@ function toOption(entry: BrandEntry) {
 }
 
 Component({
+  pageLifetimes: {
+    show() {
+      const ui = localeUi();
+      if (ui.locale !== this.data.locale) this.setData(ui);
+    },
+  },
+  lifetimes: {
+    attached() {
+      this.setData(localeUi());
+    },
+  },
   properties: { value: String },
   data: {
+    ...initialLocale,
     open: false,
     all: false,
     query: '',

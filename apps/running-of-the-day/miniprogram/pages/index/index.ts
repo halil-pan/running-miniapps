@@ -1,5 +1,6 @@
+import { initialLocale, localeUi, dateUi, t } from '../../i18n/index';
 import { clearDemoData, getDayEntry, listDayDates } from '../../services/storage';
-import { formatDateCn, todayKey, weekdayCn } from '../../utils/date';
+import { todayKey } from '../../utils/date';
 import { calculatePace, formatDistance, formatDurationClock, formatPace } from '../../utils/format';
 
 import type { TrackShape } from '../../models/index';
@@ -7,6 +8,7 @@ import { navGeometry } from '../../utils/nav-geometry';
 
 Page({
   data: {
+    ...initialLocale,
     dateKey: '',
     currentToday: '',
     route: null as TrackShape | null,
@@ -22,6 +24,8 @@ Page({
   },
 
   onShow() {
+    const ui = localeUi();
+    if (ui.locale !== this.data.locale) this.setData(ui);
     this.measureHeader();
     const today = todayKey();
     const dates = listDayDates()
@@ -52,9 +56,10 @@ Page({
 
   loadDay(dateKey: string) {
     const { run } = getDayEntry(dateKey);
+    const { dateLabel, weekday } = dateUi(dateKey, this.data.locale);
     this.setData({
       dateKey,
-      dateCn: formatDateCn(dateKey) + ' ' + weekdayCn(dateKey),
+      dateCn: dateLabel + ' ' + weekday,
       route: run?.track ?? null,
       hasRun: Boolean(run),
       hasDemo: Boolean(run?.isDemo),
@@ -100,8 +105,8 @@ Page({
 
   clearDemo() {
     wx.showModal({
-      title: '清空示例数据？',
-      content: '会移除示例跑步和示例装备。你添加的装备会保留。',
+      title: t('clearDemoTitle'),
+      content: t('clearDemoBody'),
       success: ({ confirm }) => {
         if (!confirm) return;
         clearDemoData(this.data.dateKey);

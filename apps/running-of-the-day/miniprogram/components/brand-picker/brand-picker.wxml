@@ -1,25 +1,25 @@
 <view class="picker">
-  <button class="picker__field" bindtap="toggle" aria-expanded="{{open}}" aria-label="{{(open ? '收起品牌列表' : '展开品牌列表') + (value ? '，当前品牌 ' + value : '，选择品牌')}}">
+  <button class="picker__field" bindtap="toggle" aria-expanded="{{open}}" aria-label="{{(open ? m.collapseBrands : m.expandBrands) + (value ? m.currentBrand + value : m.chooseBrandSuffix)}}">
     <brand-mark wx:if="{{value}}" src="{{selectedLogo}}" initial="{{selectedInitial}}" />
-    <text class="picker__value {{value ? '' : 'picker__value--empty'}}">{{value || '选择品牌'}}</text>
+    <text class="picker__value {{value ? '' : 'picker__value--empty'}}">{{value || m.chooseBrand}}</text>
     <ui-icon name="{{open ? 'chevron-up' : 'chevron-down'}}" size="16" />
   </button>
   <view wx:if="{{open}}" class="picker__panel">
-    <input class="picker__search" value="{{query}}" placeholder="搜索中文或英文品牌" placeholder-class="picker__placeholder" maxlength="36" cursor-spacing="80" aria-label="搜索品牌" confirm-type="search" bindinput="onQuery" />
+    <input class="picker__search" value="{{query}}" placeholder="{{m.searchBrandsHint}}" placeholder-class="picker__placeholder" maxlength="36" cursor-spacing="80" aria-label="{{m.searchBrands}}" confirm-type="search" bindinput="onQuery" />
     <view class="picker__heading">
-      <text>{{query ? '搜索结果' : (all ? '全部品牌' : '常用品牌')}}</text>
-      <button wx:if="{{!all && !query}}" class="picker__link picker__all" bindtap="showAll"><text>全部 {{brandCount}} 个</text><ui-icon name="chevron-down" size="16" /></button>
+      <text>{{query ? m.searchResults : (all ? m.allBrands : m.popularBrands)}}</text>
+      <button wx:if="{{!all && !query}}" class="picker__link picker__all" bindtap="showAll"><text>{{m.allCountPrefix}}{{brandCount}}{{m.brandCountSuffix}}</text><ui-icon name="chevron-down" size="16" /></button>
     </view>
     <scroll-view wx:if="{{options.length}}" class="picker__list" scroll-y style="height: {{options.length < 4 ? options.length * 44 : 176}}px" scroll-top="{{scrollTop}}" enhanced show-scrollbar="{{false}}">
-      <button wx:for="{{options}}" wx:key="id" class="picker__option {{activeId === item.id ? 'picker__option--selected' : ''}}" aria-pressed="{{activeId === item.id}}" data-name="{{item.name}}" bindtap="pick" aria-label="{{item.name + (activeId === item.id ? '，已选' : '')}}">
+      <button wx:for="{{options}}" wx:key="id" class="picker__option {{activeId === item.id ? 'picker__option--selected' : ''}}" aria-pressed="{{activeId === item.id}}" data-name="{{item.name}}" bindtap="pick" aria-label="{{item.name + (activeId === item.id ? m.selectedSuffix : '')}}">
         <brand-mark src="{{item.logo}}" initial="{{item.initial}}" />
         <text class="picker__name">{{item.name}}</text>
         <text wx:if="{{item.alias}}" class="picker__alias">{{item.alias}}</text>
         <view class="picker__selection"><ui-icon wx:if="{{activeId === item.id}}" name="circle-check" size="16" /></view>
       </button>
     </scroll-view>
-    <text wx:else class="picker__empty">没有匹配的内置品牌</text>
-    <button wx:if="{{custom}}" class="picker__link picker__custom" data-name="{{custom}}" bindtap="pick">使用自定义品牌「{{custom}}」</button>
-    <button wx:if="{{value}}" class="picker__link picker__custom" bindtap="clear">清除品牌</button>
+    <text wx:else class="picker__empty">{{m.noBrands}}</text>
+    <button wx:if="{{custom}}" class="picker__link picker__custom" data-name="{{custom}}" bindtap="pick">{{m.customBrandStart}}{{custom}}{{m.customBrandEnd}}</button>
+    <button wx:if="{{value}}" class="picker__link picker__custom" bindtap="clear">{{m.clearBrand}}</button>
   </view>
 </view>

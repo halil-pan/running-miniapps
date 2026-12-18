@@ -1,3 +1,4 @@
+import { t } from '../i18n/index';
 import type { PhotoMeta } from '../models/index';
 import { getDayEntry, listDayDates, saveDayPhoto } from './storage';
 
@@ -81,7 +82,7 @@ function moveFile(tempFilePath: string, date: string): Promise<string> {
           srcPath: tempFilePath,
           destPath: target,
           success: () => resolve(target),
-          fail: () => reject(new Error('配图保存失败，请重试。')),
+          fail: () => reject(new Error(t('photoSaveFailed'))),
         });
       },
     });
@@ -123,7 +124,7 @@ export async function commitDayPhoto(date: string, tempFilePath: string): Promis
   const meta = await storePhotoFile(tempFilePath, date);
   if (!saveDayPhoto(date, meta)) {
     removePhotoFile(meta.path);
-    throw new Error('配图保存失败，请重试。');
+    throw new Error(t('photoSaveFailed'));
   }
   if (previous && previous.path !== meta.path) {
     removePhotoFile(previous.path);

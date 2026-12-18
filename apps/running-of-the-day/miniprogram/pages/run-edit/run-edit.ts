@@ -1,3 +1,13 @@
+import type { MessageKey } from '../../i18n/messages';
+import {
+  initialLocale,
+  localeUi,
+  currentLocale,
+  dateUi,
+  t,
+  translateNotice,
+  type LocaleUi,
+} from '../../i18n/index';
 import type { RunFeeling, RunMetrics, RunRecord, TrackShape } from '../../models/index';
 import { getDayEntry, saveRun } from '../../services/storage';
 import {
@@ -7,11 +17,10 @@ import {
   type FitImportSummary,
 } from '../../services/fit-import';
 import { showFitGuide } from '../../utils/fit-guide';
-import { FitError, parseFit } from '../../services/fit-reader';
+import { FitError, parseFit, type FitErrorCode } from '../../services/fit-reader';
 import { buildTrackShape } from '../../services/track';
-import { formatDateCn, todayKey, weekdayCn } from '../../utils/date';
+import { todayKey } from '../../utils/date';
 import {
-  FEELING_LABELS,
   calculatePace,
   formatDurationClock,
   formatPace,
@@ -23,7 +32,6 @@ type TapEvent = WechatMiniprogram.BaseEvent;
 
 interface FeelingOption {
   value: RunFeeling;
-  label: string;
 }
 
 interface FitCell {
@@ -35,7 +43,7 @@ interface FitResult extends FitImportSummary {
   track: TrackShape | null;
 }
 
-interface EditData {
+interface EditData extends LocaleUi {
   dateKey: string;
   dateLabel: string;
   weekday: string;
@@ -75,7 +83,6 @@ interface EditData {
 
 const FEELINGS: FeelingOption[] = [1, 2, 3, 4, 5].map((value) => ({
   value: value as RunFeeling,
-  label: FEELING_LABELS[value as RunFeeling],
 }));
 
 function totalDuration(minutes: string, seconds: string): number {
@@ -87,36 +94,51 @@ function computePaceLabel(distance: string, minutes: string, seconds: string): s
   return formatPace(calculatePace(km, totalDuration(minutes, seconds)));
 }
 
-function fitCells(summary: FitResult): FitCell[] {
+function fitView(summary: FitResult, locale = currentLocale()) {
+  const { m } = localeUi(locale);
   const cells: FitCell[] = [
-    { label: '运动日期', value: summary.dateKey ?? '未包含，保留当前日期' },
+    { label: m.activityDate, value: summary.dateKey ?? m.keepDate },
     {
-      label: '距离',
+      label: m.distance,
       value: summary.distanceKm === null ? '—' : `${summary.distanceKm.toFixed(2)} km`,
     },
     {
-      label: '时长',
+      label: m.duration,
       value: summary.durationSec === null ? '—' : formatDurationClock(summary.durationSec),
     },
-    { label: '配速', value: formatPace(summary.paceSecPerKm ?? 0) },
+    { label: m.pace, value: formatPace(summary.paceSecPerKm ?? 0) },
     {
-      label: '平均心率',
-      value: summary.avgHeartRate === null ? '未记录' : `${summary.avgHeartRate} bpm`,
+      label: m.heartRate,
+      value: summary.avgHeartRate === null ? m.notRecorded : `${summary.avgHeartRate} bpm`,
     },
     {
-      label: '累计爬升',
-      value: summary.totalAscentMeters === null ? '未记录' : `${summary.totalAscentMeters} m`,
+      label: m.ascent,
+      value: summary.totalAscentMeters === null ? m.notRecorded : `${summary.totalAscentMeters} m`,
     },
     {
-      label: '轨迹',
-      value: summary.track ? `${summary.track.points.length} 点` : '无',
+      label: m.route,
+      value: summary.track ? `${summary.track.points.length}${m.fitPointSuffix}` : m.noTrack,
     },
   ];
-  return cells;
+  const missing = appendTrackMissing(
+    summary.missingFields.filter((field) => field !== '开始时间'),
+    summary.track,
+  ).map(
+    (field) =>
+      ({ 运动日期: m.activityDate, 距离: m.distance, 时长: m.duration, 轨迹: m.route })[field] ??
+      field,
+  );
+  return {
+    fitCells: cells,
+    fitMissing: missing.length
+      ? t('missingFitData', { fields: missing.join(locale === 'en' ? ', ' : '、') }, locale)
+      : '',
+  };
 }
 
 Page({
   data: {
+    ...initialLocale,
     dateKey: '',
     dateLabel: '',
     weekday: '',
@@ -170,8 +192,7 @@ Page({
 
     this.setData({
       dateKey,
-      dateLabel: formatDateCn(dateKey),
-      weekday: weekdayCn(dateKey),
+      ...dateUi(dateKey),
       distanceInput: run ? String(run.distanceKm) : '',
       minutesInput: run ? String(minutes) : '',
       secondsInput: run ? String(seconds) : '',
@@ -190,9 +211,29 @@ Page({
       isDemo: Boolean(run?.isDemo),
       track,
       metrics: run?.metrics ?? null,
-      trackLabel: track ? `真实轨迹 ${track.points.length} 点` : '',
+      trackLabel: track ? t('realTrack', { count: track.points.length }) : '',
     });
     if (options.mode === 'import') this.importFit();
+  },
+
+  onShow() {
+    const ui = localeUi();
+    if (ui.locale !== this.data.locale) {
+      const { dateKey, track, fitSummary, locale: previous, errors, fitError } = this.data;
+      this.setData({
+        ...ui,
+        errors: {
+          distance: translateNotice(errors.distance, previous, ui.locale),
+          duration: translateNotice(errors.duration, previous, ui.locale),
+          temperature: translateNotice(errors.temperature, previous, ui.locale),
+        },
+        fitError: translateNotice(fitError, previous, ui.locale),
+        ...(dateKey ? dateUi(dateKey, ui.locale) : {}),
+        ...(track ? { trackLabel: t('realTrack', { count: track.points.length }, ui.locale) } : {}),
+        ...(fitSummary ? fitView(fitSummary, ui.locale) : {}),
+      });
+    }
+    wx.setNavigationBarTitle?.({ title: ui.m.runRecord });
   },
 
   onDistanceInput(event: InputEvent) {
@@ -224,7 +265,7 @@ Page({
 
   onDateChange(event: InputEvent) {
     const dateKey = event.detail.value;
-    this.setData({ dateKey, dateLabel: formatDateCn(dateKey), weekday: weekdayCn(dateKey) });
+    this.setData({ dateKey, ...dateUi(dateKey) });
   },
 
   onTemperatureInput(event: InputEvent) {
@@ -265,10 +306,10 @@ Page({
       const file = await this.chooseFitFile();
       tempFilePath = file.path;
       if (!file.name.toLowerCase().endsWith('.fit')) {
-        throw new Error('请选择 .fit 文件。');
+        throw new Error(t('fitSelectFile'));
       }
       if (file.size > FIT_MAX_BYTES) {
-        throw new Error('文件超过 5MB，请在运动 App 里导出精简版本后再试。');
+        throw new Error(t('fitTooBig'));
       }
 
       const buffer = await this.readFitFile(file.path);
@@ -278,33 +319,34 @@ Page({
       const result: FitResult = { ...summary, track };
 
       if (summary.distanceKm === null && summary.durationSec === null) {
-        throw new Error('文件里没有距离和时长，请换一个包含运动数据的 FIT 文件。');
+        throw new Error(t('fitNoRunData'));
       }
 
-      const missing = appendTrackMissing(
-        summary.missingFields.filter((field) => field !== '开始时间'),
-        track,
-      );
       this.setData({
         fitBusy: false,
         fitFileName: file.name,
         fitSummary: result,
-        fitCells: fitCells(result),
-        fitMissing: missing.length
-          ? `文件未包含${missing.join('、')}。距离或时长缺失时可手动补齐。`
-          : '',
+        ...fitView(result),
       });
     } catch (error) {
       if (error instanceof Error && error.message === 'FIT_CANCEL') {
         this.setData({ fitBusy: false });
         return;
       }
+      const fitErrors: Record<FitErrorCode, MessageKey> = {
+        NOT_FIT: 'notFit',
+        TRUNCATED: 'truncatedFit',
+        BAD_CRC: 'corruptFit',
+        BAD_DEFINITION: 'badFitDefinition',
+      };
       const message =
         error instanceof FitError
-          ? error.message
+          ? currentLocale() === 'zh'
+            ? error.message
+            : t(fitErrors[error.code])
           : error instanceof Error
             ? error.message
-            : '解析失败，请换一个 FIT 文件。';
+            : t('fitInvalid');
       this.setData({ fitBusy: false, fitError: message });
     } finally {
       // 文件只读一次：解析完立即删除临时文件（隐私要求，见 issue #6）
@@ -328,7 +370,7 @@ Page({
         success: (res) => {
           const file = res.tempFiles && res.tempFiles[0];
           if (!file || !file.path) {
-            reject(new Error('没有拿到文件，请重试。'));
+            reject(new Error(t('fitMissingFile')));
             return;
           }
           resolve({ name: file.name || '', path: file.path, size: file.size || 0 });
@@ -339,7 +381,7 @@ Page({
             reject(new Error('FIT_CANCEL'));
             return;
           }
-          reject(new Error('无法打开微信文件选择器，请重试或查看「FIT 从哪来？」。'));
+          reject(new Error(t('fitPickerFailed')));
         },
       });
     });
@@ -357,9 +399,9 @@ Page({
             resolve(data as ArrayBuffer);
             return;
           }
-          reject(new Error('读取文件失败，请重新选择。'));
+          reject(new Error(t('fitReadFailed')));
         },
-        fail: () => reject(new Error('读取文件失败，请重新选择。')),
+        fail: () => reject(new Error(t('fitReadFailed'))),
       });
     });
   },
@@ -395,8 +437,7 @@ Page({
 
     this.setData({
       dateKey,
-      dateLabel: formatDateCn(dateKey),
-      weekday: weekdayCn(dateKey),
+      ...dateUi(dateKey),
       distanceInput,
       minutesInput,
       secondsInput,
@@ -405,7 +446,7 @@ Page({
       isDemo: false,
       track: track ?? null,
       metrics: Object.keys(metrics).length > 0 ? metrics : null,
-      trackLabel: track ? `真实轨迹 ${track.points.length} 点` : '',
+      trackLabel: track ? t('realTrack', { count: track.points.length }) : '',
       fitSummary: null,
       fitCells: [],
       fitMissing: '',
@@ -453,17 +494,17 @@ Page({
     const temperatureC = temp ? Number(temp) : undefined;
 
     if (distance < 0.01 || distance > 100) {
-      errors.distance = '请输入 0.01 - 100 之间的距离';
+      errors.distance = t('distanceError');
     }
     if (durationSec <= 0) {
-      errors.duration = '请输入跑步时长';
+      errors.duration = t('durationError');
     } else if (seconds >= 60) {
-      errors.duration = '秒数需在 0 - 59 之间';
+      errors.duration = t('secondsError');
     } else if (durationSec > 86400) {
-      errors.duration = '时长看起来不太对，请检查';
+      errors.duration = t('durationLongError');
     }
     if (temp && (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(temp) || !Number.isFinite(temperatureC))) {
-      errors.temperature = '请输入有效的摄氏温度';
+      errors.temperature = t('tempError');
     }
 
     if (errors.distance || errors.duration || errors.temperature) {
@@ -488,8 +529,8 @@ Page({
     if (this.data.editingDate !== run.date && getDayEntry(run.date).run) {
       this.setData({ saving: true });
       wx.showModal({
-        title: '替换这一天的跑步？',
-        content: `${run.date} 已有记录。装备和照片会保留。`,
+        title: t('replaceRun'),
+        content: t('replaceRunBody', { date: run.date }),
         success: ({ confirm }) => {
           if (confirm) this.commitRun(run);
         },

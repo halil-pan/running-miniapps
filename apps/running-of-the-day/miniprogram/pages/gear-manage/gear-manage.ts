@@ -1,3 +1,4 @@
+import { initialLocale, localeUi, t, translateNotice, type LocaleUi } from '../../i18n/index';
 import type { GearCategory, GearItem } from '../../models/index';
 import { brandInitial, brandLogoPath, findBrand } from '../../data/brands';
 import {
@@ -44,7 +45,7 @@ interface CategoryOption {
   label: string;
 }
 
-interface ManageData {
+interface ManageData extends LocaleUi {
   groups: GearGroup[];
   archivedItems: GearRow[];
   archivedCount: number;
@@ -52,7 +53,7 @@ interface ManageData {
   showForm: boolean;
   total: number;
   form: FormState;
-  formTitle: string;
+
   formError: string;
   categories: CategoryOption[];
 }
@@ -77,6 +78,7 @@ function toRow(item: GearItem): GearRow {
 
 Page({
   data: {
+    ...initialLocale,
     groups: [],
     archivedItems: [],
     archivedCount: 0,
@@ -84,7 +86,7 @@ Page({
     showForm: false,
     total: 0,
     form: { ...EMPTY_FORM },
-    formTitle: '新增装备',
+
     formError: '',
     categories: GEAR_CATEGORY_ORDER.map((value) => ({
       value,
@@ -93,6 +95,15 @@ Page({
   } as ManageData,
 
   onShow() {
+    const ui = localeUi();
+    const previous = this.data.locale;
+    if (ui.locale !== previous) {
+      this.setData({
+        ...ui,
+        formError: translateNotice(this.data.formError, previous, ui.locale),
+      });
+    }
+    wx.setNavigationBarTitle?.({ title: ui.m.gearManagement });
     this.refresh();
   },
 
@@ -122,7 +133,7 @@ Page({
     this.setData({
       showForm: true,
       form: { ...EMPTY_FORM },
-      formTitle: '新增装备',
+
       formError: '',
     });
   },
@@ -142,7 +153,7 @@ Page({
         brand: item.brand,
         category: item.category,
       },
-      formTitle: '编辑装备',
+
       formError: '',
     });
   },
@@ -151,7 +162,7 @@ Page({
     this.setData({
       showForm: false,
       form: { ...EMPTY_FORM },
-      formTitle: '新增装备',
+
       formError: '',
     });
   },
@@ -172,7 +183,7 @@ Page({
   submitForm() {
     const name = this.data.form.name.trim();
     if (!name) {
-      this.setData({ formError: '给装备起个型号名，例如 Vaporfly 3' });
+      this.setData({ formError: t('nameExampleError') });
       return;
     }
     const brand = this.data.form.brand.trim() || '自有装备';
@@ -188,10 +199,10 @@ Page({
         accent: GEAR_CATEGORY_ACCENT[category],
       });
       if (!saved) {
-        this.setData({ formError: '没有保存，请刷新后重试' });
+        this.setData({ formError: t('gearUpdateError') });
         return;
       }
-      wx.showToast({ title: '已保存', icon: 'none' });
+      wx.showToast({ title: t('saved'), icon: 'none' });
     } else {
       const saved = addGear({
         name,
@@ -201,10 +212,10 @@ Page({
         accent: GEAR_CATEGORY_ACCENT[category],
       });
       if (!getGearLibrary().some((item) => item.id === saved.id)) {
-        this.setData({ formError: '装备没有保存，请重试' });
+        this.setData({ formError: t('gearSaveError') });
         return;
       }
-      wx.showToast({ title: '已加入装备库', icon: 'none' });
+      wx.showToast({ title: t('addedGear'), icon: 'none' });
     }
 
     this.closeForm();
@@ -219,9 +230,9 @@ Page({
       return;
     }
     wx.showModal({
-      title: '归档这件装备？',
-      content: `${item.brand} ${item.name} 会从装备库列表里隐藏，已经用它生成的海报不受影响，之后也可以恢复。`,
-      confirmText: '归档',
+      title: t('archiveTitle'),
+      content: t('archiveBody', { item: item.brand + ' ' + item.name }),
+      confirmText: t('archiveButton'),
       confirmColor: '#C2410C',
       success: (res) => {
         if (!res.confirm) {
@@ -229,7 +240,7 @@ Page({
         }
         archiveGear(id);
         this.refresh();
-        wx.showToast({ title: '已归档', icon: 'none' });
+        wx.showToast({ title: t('archived'), icon: 'none' });
       },
     });
   },
@@ -239,15 +250,15 @@ Page({
     const item = getGearLibrary().find((entry) => entry.id === id);
     if (!item) return;
     wx.showModal({
-      title: '永久删除这件装备？',
-      content: `${item.brand} ${item.name} 将从装备库移除且不可恢复。历史分享卡重新导出时不会展示这件装备，已保存的图片不变。`,
-      confirmText: '删除',
+      title: t('deleteTitle'),
+      content: t('deleteBody', { item: item.brand + ' ' + item.name }),
+      confirmText: t('deleteButton'),
       confirmColor: '#C2410C',
       success: ({ confirm }) => {
         if (!confirm || !permanentlyDeleteGear(id)) return;
         if (this.data.form.id === id) this.closeForm();
         this.refresh();
-        wx.showToast({ title: '已删除', icon: 'none' });
+        wx.showToast({ title: t('deletedGear'), icon: 'none' });
       },
     });
   },

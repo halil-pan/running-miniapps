@@ -1,3 +1,4 @@
+import { t } from '../i18n/index';
 import type {
   DayEntry,
   GearItem,
@@ -45,7 +46,7 @@ function write<T>(key: string, value: T): boolean {
     wx.setStorageSync(key, value);
     return true;
   } catch (_error) {
-    wx.showToast({ title: '本地保存失败', icon: 'none' });
+    wx.showToast({ title: t('localSaveFailed'), icon: 'none' });
     return false;
   }
 }
@@ -160,7 +161,7 @@ export function clearDayEntry(date: string): void {
   try {
     wx.removeStorageSync(dayStorageKey(date));
   } catch (_error) {
-    wx.showToast({ title: '清空失败', icon: 'none' });
+    wx.showToast({ title: t('clearFailed'), icon: 'none' });
   }
 }
 

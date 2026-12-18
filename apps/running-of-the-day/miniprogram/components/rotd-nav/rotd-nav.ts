@@ -1,13 +1,12 @@
+import { initialLocale, localeUi } from '../../i18n/index';
 import { HOME_ROUTE, homeDelta, navGeometry } from '../../utils/nav-geometry';
 
 Component({
   properties: { title: { type: String, value: '' } },
-  data: {
-    bounds: navGeometry(375, 20),
-    canGoBack: false,
-  },
+  data: { ...initialLocale, bounds: navGeometry(375, 20), canGoBack: false },
   lifetimes: {
     attached() {
+      this.setData(localeUi());
       this.measure();
     },
     ready() {
@@ -16,6 +15,8 @@ Component({
   },
   pageLifetimes: {
     show() {
+      const ui = localeUi();
+      if (ui.locale !== this.data.locale) this.setData(ui);
       this.measure();
       wx.hideHomeButton?.({ fail() {} });
     },

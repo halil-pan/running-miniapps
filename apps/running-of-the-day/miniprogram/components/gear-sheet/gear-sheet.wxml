@@ -4,7 +4,7 @@
     <view class="gear-sheet__handle" aria-hidden="true"></view>
     <view class="gear-sheet__header">
       <text class="gear-sheet__title">{{title}}</text>
-      <button class="btn btn--ghost gear-sheet__cancel" bindtap="close">取消</button>
+      <button class="btn btn--ghost gear-sheet__cancel" bindtap="close">{{m.cancel}}</button>
     </view>
     <scroll-view class="gear-sheet__body" scroll-y enhanced show-scrollbar="{{false}}">
       <slot />

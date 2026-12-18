@@ -113,7 +113,7 @@ test('320 / 375 / 430px 默认同排，大字号主操作在前，底部按行�
   const wxml = fs.readFileSync('miniprogram/pages/gear/gear.wxml', 'utf8');
   assert.ok(wxml.indexOf('gear-actions__primary') < wxml.indexOf('gear-actions__secondary'));
   assert.match(wxml, /selectedCount > 1/);
-  assert.match(wxml, /从本次分享卡移出/);
+  assert.match(wxml, /m\.removeFromPoster/);
 });
 
 test('品牌整行开合与全部列表、搜索无结果、自定义、清除互相独立', () => {
@@ -137,6 +137,6 @@ test('品牌整行开合与全部列表、搜索无结果、自定义、清除�
   assert.equal(picker.data.open, false);
   const wxml = fs.readFileSync('miniprogram/components/brand-picker/brand-picker.wxml', 'utf8');
   assert.equal((wxml.match(/bindtap="toggle"/g) ?? []).length, 1);
-  assert.match(wxml, /收起品牌列表/);
+  assert.match(wxml, /m\.collapseBrands/);
   assert.match(wxml, /name="chevron-down"/);
 });

@@ -1,3 +1,4 @@
+import { initialLocale, localeUi, t, translateNotice, type LocaleUi } from '../../i18n/index';
 import type { PosterLayout, PosterMetric } from '../../models/index';
 import {
   getDayEntry,
@@ -37,11 +38,11 @@ const CORNER_ICONS = {
 
 class PosterCanvasQueryTimeout extends Error {
   constructor() {
-    super('画布没有响应，请重新生成。');
+    super(t('canvasNoResponse'));
   }
 }
 
-interface PosterDataView {
+interface PosterDataView extends LocaleUi {
   panels: typeof POSTER_PANELS;
   activePanel: PosterPanel;
   isCreating: boolean;
@@ -67,6 +68,7 @@ interface PosterDataView {
 
 Page({
   data: {
+    ...initialLocale,
     dateKey: '',
     panels: POSTER_PANELS,
     activePanel: 'layout',
@@ -114,6 +116,17 @@ Page({
   },
 
   onShow() {
+    const ui = localeUi();
+    const previous = this.data.locale;
+    if (ui.locale !== previous) {
+      this.setData({
+        ...ui,
+        exportError: translateNotice(this.data.exportError, previous, ui.locale),
+        previewError: translateNotice(this.data.previewError, previous, ui.locale),
+        photoNotice: translateNotice(this.data.photoNotice, previous, ui.locale),
+      });
+    }
+    wx.setNavigationBarTitle?.({ title: ui.m.posterPreview });
     this.previewVisible = true;
     if (this.previewReady && !this.data.exporting && !this.data.sharing) this.refresh(true);
   },
@@ -180,7 +193,7 @@ Page({
     const flow = isCreating ? '&flow=create' : '';
     const fail = () => {
       this.previewReopening = false;
-      if (this.previewVisible) this.setData({ previewError: '画布没有响应，请重新生成。' });
+      if (this.previewVisible) this.setData({ previewError: t('canvasNoResponse') });
     };
     try {
       wx.redirectTo({
@@ -196,7 +209,7 @@ Page({
 
   resetPosterCanvas(): Promise<void> {
     return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('画布没有就绪，请重试。')), 1800);
+      const timeout = setTimeout(() => reject(new Error(t('canvasNotReady'))), 1800);
       // The keyed WXML loop must allocate a new native node, not just update an id.
       const id = 'poster-canvas-' + ++this.previewCanvasGeneration;
       this.setData({ canvasInstances: [{ id }] }, () => {
@@ -232,9 +245,7 @@ Page({
           this.setData({
             previewPath: filePath,
             renderedVersion: previewVersion,
-            photoNotice: result.photoError
-              ? '配图加载失败，当前使用默认夜跑背景。可替换或移除配图。'
-              : '',
+            photoNotice: result.photoError ? t('photoFallback') : '',
           });
           if (previewPath !== filePath) this.removePreviewFile(previewPath);
           return;
@@ -247,7 +258,7 @@ Page({
             continue;
           }
           this.setData({
-            previewError: error instanceof Error ? error.message : '预览生成失败，请重试。',
+            previewError: error instanceof Error ? error.message : t('previewFailed'),
           });
         }
       }
@@ -344,13 +355,13 @@ Page({
     const privacy = await ensurePrivacyAuthorize();
     if (privacy === 'denied') {
       this.setData({ photoBusy: false });
-      this.showPrivacyGuide('选择配图前，');
+      this.showPrivacyGuide('privacyPhoto');
       return;
     }
     if (privacy === 'unconfigured') {
       // eslint-disable-next-line no-console -- 开发期错误要留一条可检索的日志
       console.error('[poster] 隐私保护指引未配置，配图功能不可用。');
-      this.setData({ photoBusy: false, photoNotice: '配图功能暂不可用，请稍后再试。' });
+      this.setData({ photoBusy: false, photoNotice: t('photoUnavailable') });
       return;
     }
 
@@ -374,7 +385,7 @@ Page({
       }
       this.setData({
         photoBusy: false,
-        photoNotice: code || '配图处理失败，请重试。',
+        photoNotice: code || t('photoFailed'),
       });
     }
   },
@@ -392,7 +403,7 @@ Page({
             resolve(file.tempFilePath);
             return;
           }
-          reject(new Error('没有拿到图片，请重试。'));
+          reject(new Error(t('photoMissing')));
         },
         fail: (error) => {
           const failure = classifyChooseFailure(error.errMsg);
@@ -404,7 +415,7 @@ Page({
             reject(new Error('PHOTO_DENIED'));
             return;
           }
-          reject(new Error('打开相册失败，请重试。'));
+          reject(new Error(t('albumOpenFailed')));
         },
       });
     });
@@ -455,7 +466,7 @@ Page({
         clearTimeout(timeout);
         if (retry !== undefined) clearTimeout(retry);
         if (node) resolve(node);
-        else reject(error ?? new Error('画布没有响应，请重新生成。'));
+        else reject(error ?? new Error(t('canvasNoResponse')));
       };
       const timeout = setTimeout(() => finish(undefined, new PosterCanvasQueryTimeout()), 1800);
       const query = () => {
@@ -491,7 +502,7 @@ Page({
         if (settled) return;
         settled = true;
         clearTimeout(timeout);
-        reject(new Error('海报没有生成，请重试。'));
+        reject(new Error(t('posterFailed')));
       };
       const timeout = setTimeout(fail, 3500);
       try {
@@ -528,7 +539,7 @@ Page({
           // 判定顺序见 utils/save-failure.ts：未配置指引 → 隐私未同意 → 相册被拒 → 取消
           const failure = classifySaveFailure(error.errMsg);
           if (failure === 'UNKNOWN') {
-            reject(new Error('保存到相册失败，请检查相册权限后重试。'));
+            reject(new Error(t('albumSaveFailed')));
             return;
           }
           reject(new Error(failure));
@@ -540,10 +551,10 @@ Page({
   showPermissionGuide() {
     this.setData({ exporting: false });
     wx.showModal({
-      title: '需要相册权限',
-      content: '保存海报需要写入相册。请在设置中允许「添加到相册」。',
-      confirmText: '去设置',
-      cancelText: '稍后',
+      title: t('albumPermissionTitle'),
+      content: t('albumPermissionBody'),
+      confirmText: t('openSettings'),
+      cancelText: t('later'),
       success: (res) => {
         if (res.confirm) {
           wx.openSetting({});
@@ -554,12 +565,11 @@ Page({
 
   showPhotoPermissionGuide(source: 'album' | 'camera') {
     this.setData({ exporting: false, photoBusy: false });
-    const target = source === 'camera' ? '相机' : '相册';
     wx.showModal({
-      title: `需要${target}权限`,
-      content: `选择配图需要访问${target}。请在设置中允许后重试。`,
-      confirmText: '去设置',
-      cancelText: '稍后',
+      title: t(source === 'camera' ? 'cameraPermissionTitle' : 'albumPermissionTitle'),
+      content: t(source === 'camera' ? 'cameraPermissionBody' : 'photoPermissionBody'),
+      confirmText: t('openSettings'),
+      cancelText: t('later'),
       success: (res) => {
         if (res.confirm) {
           wx.openSetting({});
@@ -572,13 +582,13 @@ Page({
    * 隐私被拒：不再跳「去设置」（设置页里没有隐私协议开关），
    * 只给「查看指引」并提示可用的替代出口。
    */
-  showPrivacyGuide(actionHint = '') {
+  showPrivacyGuide(action: 'privacyPhoto' | 'privacySave') {
     this.setData({ exporting: false, photoBusy: false });
     wx.showModal({
-      title: '需要同意隐私授权',
-      content: `${actionHint}需要先同意《隐私保护指引》。授权后可继续处理本地图片。`,
-      confirmText: '查看指引',
-      cancelText: '稍后',
+      title: t('privacyTitle'),
+      content: t(action),
+      confirmText: t('readPolicy'),
+      cancelText: t('later'),
       success: (res) => {
         if (res.confirm) {
           wx.openPrivacyContract({});
@@ -593,7 +603,7 @@ Page({
     console.error(
       '[poster] 隐私保护指引未配置或未生效，保存到相册不可用。请检查公众平台「用户隐私保护指引」。',
     );
-    this.setData({ exportError: '保存功能暂不可用，请稍后重试。' });
+    this.setData({ exportError: t('saveUnavailable') });
   },
 
   /** 记录本次失败原因，供自动化验收读取，UI 不使用 */
@@ -605,7 +615,7 @@ Page({
   handleSaveFailure(failure: AlbumSaveFailure) {
     this.recordSaveFailure(failure);
     if (failure === 'PRIVACY_DENIED') {
-      this.showPrivacyGuide('保存到相册前，');
+      this.showPrivacyGuide('privacySave');
       return;
     }
     if (failure === 'PRIVACY_NOT_CONFIGURED') {
@@ -616,14 +626,14 @@ Page({
       this.showPermissionGuide();
       return;
     }
-    wx.showToast({ title: '已取消保存', icon: 'none' });
+    wx.showToast({ title: t('saveCancelled'), icon: 'none' });
   },
 
   /** 供自动化验收读取导出结果，UI 不使用 */
   getExportPreview(): string {
     const filePath = this.data.lastExportPath;
     if (!filePath) {
-      throw new Error('还没有导出结果');
+      throw new Error(t('missingExport'));
     }
     return String(wx.getFileSystemManager().readFileSync(filePath, 'base64'));
   },
@@ -679,7 +689,7 @@ Page({
       this.setData({ lastExportPath: filePath });
       await this.saveToAlbum(filePath);
       this.setData({ exporting: false });
-      wx.showToast({ title: '已保存到相册', icon: 'success' });
+      wx.showToast({ title: t('savedToAlbum'), icon: 'success' });
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       if (isAlbumSaveFailure(message)) {
@@ -687,8 +697,8 @@ Page({
         return;
       }
       this.recordSaveFailure('EXPORT_FAILED');
-      this.setData({ exportError: message || '保存失败，请重试。' });
-      wx.showToast({ title: '保存失败', icon: 'none' });
+      this.setData({ exportError: message || t('saveFailedHint') });
+      wx.showToast({ title: t('saveFailed'), icon: 'none' });
     }
   },
 
@@ -728,7 +738,7 @@ Page({
   },
 
   showShareFallback() {
-    this.setData({ exportError: '请先保存图片，再从微信相册选择这张分享卡发送。' });
+    this.setData({ exportError: t('shareByAlbum') });
   },
 
   goEdit() {

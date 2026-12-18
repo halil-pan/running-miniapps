@@ -1,3 +1,4 @@
+import { initialLocale, localeUi, t, translateNotice, type LocaleUi } from '../../i18n/index';
 import type { GearCategory, GearItem } from '../../models/index';
 import {
   GEAR_CATEGORY_ACCENT,
@@ -37,7 +38,7 @@ interface CategoryOption {
   label: string;
 }
 
-interface GearData {
+interface GearData extends LocaleUi {
   dateKey: string;
   runSummary: { distance: string; duration: string; pace: string } | null;
   selected: GearView[];
@@ -72,6 +73,7 @@ function toView(item: GearItem, selectedIds: string[]): GearView {
 
 Page({
   data: {
+    ...initialLocale,
     dateKey: '',
     runSummary: null,
     selected: [],
@@ -106,6 +108,15 @@ Page({
   },
 
   onShow() {
+    const ui = localeUi();
+    const previous = this.data.locale;
+    if (ui.locale !== previous) {
+      this.setData({
+        ...ui,
+        addError: translateNotice(this.data.addError, previous, ui.locale),
+      });
+    }
+    wx.setNavigationBarTitle?.({ title: ui.m.chooseGear });
     this.syncDockLayout();
     if (this.data.dateKey) {
       this.refresh();
@@ -184,7 +195,7 @@ Page({
       return;
     }
     if (current.length >= MAX_GEAR) {
-      wx.showToast({ title: `最多选择 ${MAX_GEAR} 件`, icon: 'none' });
+      wx.showToast({ title: t('gearLimit', { count: MAX_GEAR }), icon: 'none' });
       return;
     }
     this.stageSelection([...current, id]);
@@ -241,7 +252,7 @@ Page({
   submitAdd() {
     const name = this.data.newName.trim();
     if (!name) {
-      this.setData({ addError: '给装备起个名字' });
+      this.setData({ addError: t('gearNameError') });
       return;
     }
     const brand = this.data.newBrand.trim() || '自有装备';
@@ -254,7 +265,7 @@ Page({
     });
 
     if (!getGearLibrary().some((saved) => saved.id === item.id)) {
-      this.setData({ addError: '装备没有保存，请重试' });
+      this.setData({ addError: t('gearSaveError') });
       return;
     }
     const ids = this.data.selected.map((entry) => entry.id);
@@ -272,7 +283,7 @@ Page({
     });
     this.refresh();
     wx.showToast({
-      title: autoSelected ? '已入库并选入草稿' : `已入库，今天最多 ${MAX_GEAR} 件`,
+      title: autoSelected ? t('gearDraftAdded') : t('gearAddedLimit', { count: MAX_GEAR }),
       icon: 'none',
     });
   },
@@ -303,7 +314,7 @@ Page({
     const date = this.data.dateKey;
     const entry = getDayEntry(date);
     if (!entry.run) {
-      wx.showToast({ title: '先记录今天的跑步', icon: 'none' });
+      wx.showToast({ title: t('logRunFirst'), icon: 'none' });
       if (this.data.creating) {
         setTimeout(() => {
           wx.redirectTo({ url: `/pages/run-edit/run-edit?date=${date}&flow=create` });

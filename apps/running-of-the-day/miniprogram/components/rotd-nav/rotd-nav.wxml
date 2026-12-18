@@ -1,12 +1,12 @@
 <view class="nav-space" style="height: {{bounds.barHeight}}px">
   <view class="nav-bar" style="height: {{bounds.barHeight}}px">
     <view class="nav-title" style="inset: {{bounds.top}}px {{bounds.titleInset}}px auto; height: {{bounds.height}}px; line-height: {{bounds.height}}px" aria-role="heading">{{title}}</view>
-    <view class="nav-capsule" style="left: {{bounds.edge}}px; top: {{bounds.top}}px; width: {{bounds.width}}px; height: {{bounds.height}}px" aria-label="页面导航">
-      <button class="nav-button nav-back" disabled="{{!canGoBack}}" aria-label="返回上页" hover-class="nav-button--pressed" bindtap="goBack">
+    <view class="nav-capsule" style="left: {{bounds.edge}}px; top: {{bounds.top}}px; width: {{bounds.width}}px; height: {{bounds.height}}px" aria-label="{{m.navigation}}">
+      <button class="nav-button nav-back" disabled="{{!canGoBack}}" aria-label="{{m.back}}" hover-class="nav-button--pressed" bindtap="goBack">
         <image class="nav-icon" src="/assets/ui-icons/nav-back.svg" mode="aspectFit" aria-hidden="true" />
       </button>
       <view class="nav-divider" aria-hidden="true"></view>
-      <button class="nav-button nav-home" aria-label="返回主页" hover-class="nav-button--pressed" bindtap="goHome">
+      <button class="nav-button nav-home" aria-label="{{m.home}}" hover-class="nav-button--pressed" bindtap="goHome">
         <image class="nav-icon" src="/assets/ui-icons/nav-home.svg" mode="aspectFit" aria-hidden="true" />
       </button>
     </view>

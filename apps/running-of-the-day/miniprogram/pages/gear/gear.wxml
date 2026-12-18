@@ -1,24 +1,24 @@
 <page-meta page-style="{{showAddForm ? 'overflow: hidden;' : ''}}" />
-<rotd-nav title="选择装备" />
+<rotd-nav title="{{m.chooseGear}}" />
 <view class="page page--with-nav gear-page" aria-hidden="{{showAddForm}}" style="--gear-dock-padding: {{dockPadding}}px">
   <view wx:if="{{creating}}" class="steps">
-    <text class="step">01 数据</text>
-    <text class="step step--active">02 装备</text>
-    <text class="step">03 分享</text>
+    <text class="step">{{m.stepData}}</text>
+    <text class="step step--active">{{m.stepGear}}</text>
+    <text class="step">{{m.stepShare}}</text>
   </view>
 
   <view wx:if="{{runSummary}}" class="gear-summary">
     <view class="gear-summary__distance motion-number">{{runSummary.distance}} <text>KM</text></view>
     <view class="gear-summary__metrics">
-      <view><text>时长</text><text class="motion-number">{{runSummary.duration}}</text></view>
-      <view><text>配速</text><text class="motion-number">{{runSummary.pace}} /km</text></view>
+      <view><text>{{m.duration}}</text><text class="motion-number">{{runSummary.duration}}</text></view>
+      <view><text>{{m.pace}}</text><text class="motion-number">{{runSummary.pace}} /km</text></view>
     </view>
   </view>
   <view class="selected">
     <view class="between selected__head">
-      <view><text class="gear-heading">本次装备</text><text class="selected__count">{{selectedCount}} / {{maxGear}}</text></view>
+      <view><text class="gear-heading">{{m.selectedGear}}</text><text class="selected__count">{{selectedCount}} / {{maxGear}}</text></view>
     <button class="gear-head__link" bindtap="openManage">
-      <text>管理装备库</text><ui-icon name="chevron-right" size="16" />
+      <text>{{m.manageLocker}}</text><ui-icon name="chevron-right" size="16" />
     </button>
     </view>
 
@@ -30,19 +30,19 @@
 
             <text class="selected-item__name">{{item.name}}</text>
           </view>
-          <text class="selected-item__brand">{{item.brand}} · {{item.categoryLabel}}</text>
+          <text class="selected-item__brand">{{item.brand}} · {{m.categoryNames[item.category]}}</text>
         </view>
         <view class="selected-item__ops">
           <view wx:if="{{selectedCount > 1}}" class="selected-item__sort">
-            <button class="op" data-index="{{index}}" data-dir="up" bindtap="moveGear" disabled="{{index === 0}}" aria-label="上移{{item.name}}">
+            <button class="op" data-index="{{index}}" data-dir="up" bindtap="moveGear" disabled="{{index === 0}}" aria-label="{{m.moveUp}} {{item.name}}">
               <ui-icon name="arrow-up" size="20" />
             </button>
-            <button class="op" data-index="{{index}}" data-dir="down" bindtap="moveGear" disabled="{{index === selectedCount - 1}}" aria-label="下移{{item.name}}">
+            <button class="op" data-index="{{index}}" data-dir="down" bindtap="moveGear" disabled="{{index === selectedCount - 1}}" aria-label="{{m.moveDown}} {{item.name}}">
               <ui-icon name="arrow-down" size="20" />
             </button>
           </view>
           <view class="selected-item__remove {{selectedCount > 1 ? 'selected-item__remove--separated' : ''}}">
-            <button class="op op--remove" data-id="{{item.id}}" bindtap="removeGear" aria-label="从本次分享卡移出{{item.name}}">
+            <button class="op op--remove" data-id="{{item.id}}" bindtap="removeGear" aria-label="{{m.removeFromPoster}} {{item.name}}">
               <ui-icon name="x" size="20" />
             </button>
           </view>
@@ -50,22 +50,22 @@
       </view>
     </view>
     <view wx:else class="selected__empty">
-      还没选装备。下面挑几件今天上脚的，或者新建一件。
+      {{m.noGearSelected}}
     </view>
   </view>
 
   <view class="library">
     <view class="between library__head">
-      <text class="gear-heading">装备库</text>
-      <button class="library__action" bindtap="toggleAddForm" aria-label="新增装备">
+      <text class="gear-heading">{{m.locker}}</text>
+      <button class="library__action" bindtap="toggleAddForm" aria-label="{{m.addGear}}">
         <ui-icon name="plus" size="16" />
-        <text>新增装备</text>
+        <text>{{m.addGear}}</text>
       </button>
     </view>
 
     <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" class="group">
       <view class="group__head">
-        <text class="group__title">{{group.label}}</text>
+        <text class="group__title">{{m.categoryNames[group.category]}}</text>
         <text class="group__count">{{group.items.length}}</text>
       </view>
       <view class="gear-grid">
@@ -77,12 +77,12 @@
           data-id="{{gear.id}}"
           bindtap="toggleGear"
           aria-pressed="{{gear.selected}}"
-          aria-label="{{gear.brand + ' ' + gear.name + (gear.selected ? '，已选中，点按取消选择' : '，未选中，点按选择')}}"
+          aria-label="{{gear.brand + ' ' + gear.name + (gear.selected ? m.selectedDeselect : m.unselectedSelect)}}"
         >
           <view class="gear-card__body">
             <view class="gear-card__brand-line">
               <brand-mark src="{{gear.logo}}" initial="{{gear.initial}}" />
-              <text class="gear-card__brand">{{gear.brand}}{{gear.archived ? ' · 已归档' : ''}}</text>
+              <text class="gear-card__brand">{{gear.brand}}{{gear.archived ? m.archivedSuffix : ''}}</text>
             </view>
             <text class="gear-card__name">{{gear.name}}</text>
           </view>
@@ -94,34 +94,34 @@
     </view>
 
     <view wx:if="{{!groups.length}}" class="library__empty">
-      <text class="library__empty-title">装备库还是空的</text>
-      <text>添加一件今天用过的装备，下次可以直接选；也可以先跳过。</text>
-      <button class="btn btn--ghost library__empty-add" bindtap="toggleAddForm"><ui-icon name="plus" size="20" /><text>新增装备</text></button>
+      <text class="library__empty-title">{{m.lockerEmpty}}</text>
+      <text>{{m.lockerEmptyHint}}</text>
+      <button class="btn btn--ghost library__empty-add" bindtap="toggleAddForm"><ui-icon name="plus" size="20" /><text>{{m.addGear}}</text></button>
     </view>
   </view>
 
   <view class="gear-actions {{dockStacked ? 'gear-actions--stacked' : ''}}" style="--gear-dock-font: {{dockFont}}px">
-    <button class="btn btn--primary gear-actions__primary" bindtap="goNext">{{creating ? '预览分享卡' : '完成'}}</button>
-    <button wx:if="{{creating}}" class="btn btn--ghost gear-actions__secondary" bindtap="skipGear">{{savedCount ? '保留已选并预览' : '跳过装备'}}</button>
-    <button wx:else class="btn btn--ghost gear-actions__secondary" bindtap="hideGear">不展示装备</button>
+    <button class="btn btn--primary gear-actions__primary" bindtap="goNext">{{creating ? m.previewPoster : m.done}}</button>
+    <button wx:if="{{creating}}" class="btn btn--ghost gear-actions__secondary" bindtap="skipGear">{{savedCount ? m.keepGear : m.skipGear}}</button>
+    <button wx:else class="btn btn--ghost gear-actions__secondary" bindtap="hideGear">{{m.hideGear}}</button>
   </view>
 </view>
-<gear-sheet wx:if="{{showAddForm}}" title="新增装备" submit-label="加入装备库" error="{{addError}}" bindclose="toggleAddForm" bindsubmit="submitAdd">
+<gear-sheet wx:if="{{showAddForm}}" title="{{m.addGear}}" submit-label="{{m.addToLocker}}" error="{{addError}}" bindclose="toggleAddForm" bindsubmit="submitAdd">
   <view class="add-form">
-      <text class="gear-field-label">型号</text>
+      <text class="gear-field-label">{{m.model}}</text>
       <input
         class="add-form__input"
         value="{{newName}}"
-        placeholder="型号，例如 Vaporfly 3"
+        placeholder="{{m.modelPlaceholder}}"
         placeholder-class="input-placeholder"
-        aria-label="装备型号"
+        aria-label="{{m.modelAccessibility}}"
         cursor-spacing="80"
         maxlength="24"
         bindinput="onNameInput"
       />
-      <text class="gear-field-label">品牌</text>
+      <text class="gear-field-label">{{m.brand}}</text>
       <brand-picker value="{{newBrand}}" bindchange="onBrandChange" />
-      <text class="gear-field-label">分类</text>
+      <text class="gear-field-label">{{m.category}}</text>
       <view class="add-form__categories">
         <button
           wx:for="{{categories}}"
@@ -130,10 +130,10 @@
           data-value="{{item.value}}"
           bindtap="onCategoryTap"
           aria-pressed="{{newCategory === item.value}}"
-          aria-label="{{item.label}}{{newCategory === item.value ? '，已选' : ''}}"
+          aria-label="{{m.categoryNames[item.value]}}{{newCategory === item.value ? m.selectedSuffix : ''}}"
         >
           <text wx:if="{{newCategory === item.value}}" class="category-chip__check">✓</text>
-          <text>{{item.label}}</text>
+          <text>{{m.categoryNames[item.value]}}</text>
         </button>
       </view>
   </view>
