@@ -122,7 +122,7 @@ async function main() {
     localeSource,
     localeCode.replace(
       hostLanguage,
-      `wx.getStorageSync(${JSON.stringify(qaLanguageKey)}) || (${hostLanguage})`,
+      `(wx.getStorageSync(${JSON.stringify(qaLanguageKey)}) || (${hostLanguage}))`,
     ),
   );
 
