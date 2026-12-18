@@ -11,13 +11,18 @@ const BAND_LEAD_IN = 72;
 const BAND_TABLE_TOP = 254;
 const BAND_ROWS_PER_STRIP = 23;
 const BAND_GAP = 24;
-const bandBlue = '#173e6b';
-const bandTint = '#e3edf7';
-const ink = '#172e40';
-const muted = '#435c70';
-const accent = '#075880';
-const rule = '#cfdee8';
-const tint = '#edf5fa';
+// Share cards use the screen's Midnight palette. A paper band is the
+// high-contrast, low-ink form of the same design, never a reversed-out table.
+const card = {
+  background: '#04111b', panel: '#0a1b29', raised: '#102535',
+  ink: '#f8fafc', muted: '#b5c2cf', accent: '#eaff43', rule: '#294254'
+};
+const band = {
+  paper: '#ffffff', ink: '#111820', stripe: '#f2f4f5',
+  highlight: '#e1e5e8', rule: '#c4c9cc', seam: '#5a6064'
+};
+const system = 'sans-serif';
+const athletic = '"Arial Narrow",sans-serif';
 
 function imageRows(result, interval = 5) {
   if (result.customSplits || result.distanceKm <= 10) return result.rows;
@@ -30,7 +35,7 @@ function imageRows(result, interval = 5) {
   return [...rows, finish];
 }
 
-function createLayout(width, height, pad) {
+function createLayout(width, height, pad, ink) {
   const rectangles = [];
   const labels = [];
   return {
@@ -39,8 +44,8 @@ function createLayout(width, height, pad) {
       rectangles.push({ x, y, width: w, height: h, color });
     },
     label(text, x, y, options = {}) {
-      const { color = ink, size = 18, bold = false, align = 'left', maxWidth = width - pad * 2, family = 'sans-serif' } = options;
-      labels.push({ text, x, y, color, size, bold, align, maxWidth, family });
+      const { color = ink, size = 18, bold = false, align = 'left', maxWidth = width - pad * 2, family = system, italic = false } = options;
+      labels.push({ text, x, y, color, size, bold, align, maxWidth, family, italic });
     }
   };
 }
@@ -57,13 +62,15 @@ function createCard(result, rows, finish, startText, t) {
   const headerHeight = 30;
   const rowHeight = 25;
   const height = tableTop + headerHeight + rowsPerColumn * rowHeight + pad;
-  const { image, rect, label } = createLayout(width, height, pad);
+  const { image, rect, label } = createLayout(width, height, pad, card.ink);
 
-  rect(0, 0, width, height, '#ffffff');
-  rect(0, 0, width, tableTop - 34, tint);
-  rect(0, 0, width, 6, accent);
-  label(t('paceCard'), pad, 38, { color: accent, size: 20, bold: true });
-  label(t('kmValue', { km: result.distanceKm }), pad, 81, { size: 38, bold: true });
+  rect(0, 0, width, height, card.background);
+  rect(pad, 24, 22, 3, card.accent);
+  rect(pad + 30, 25, width - 2 * pad - 30, 1, card.rule);
+  label(t('paceCard'), pad, 46, { color: card.muted, size: 17, bold: true });
+  label(t('kmValue', { km: result.distanceKm }), pad, 85, {
+    size: 43, bold: true, italic: true, family: athletic
+  });
   const metrics = [
     [t('averagePace'), `${result.paceText} ${t('perKm')}`], [t('finishTime'), finish.time]
   ];
@@ -72,8 +79,12 @@ function createCard(result, rows, finish, startText, t) {
   for (const [index, [title, value]] of metrics.entries()) {
     const x = pad + (index % 2) * (metricWidth + gap);
     const y = 126 + Math.floor(index / 2) * 62;
-    label(title, x, y, { color: muted, size: 17, maxWidth: metricWidth });
-    label(value, x, y + 29, { size: index < 2 ? 30 : 25, bold: true, maxWidth: metricWidth });
+    if (index < 2) rect(x, y - 15, metricWidth, 1, card.rule);
+    label(title, x, y, { color: card.muted, size: 17, maxWidth: metricWidth });
+    label(value, x, y + 29, {
+      color: index === 0 ? card.accent : card.ink,
+      size: index < 2 ? 30 : 25, bold: true, maxWidth: metricWidth
+    });
   }
   const splitKey = result.customSplits ? 'customCheckpoints' : result.distanceKm > 10 ? 'keySplits' : 'imageSplits';
   label(t(splitKey), pad, tableTop - 14, { bold: true });
@@ -87,14 +98,14 @@ function createCard(result, rows, finish, startText, t) {
     const kmWidth = columnWidth * (hasStart ? 0.23 : 0.34);
     const elapsedWidth = columnWidth * (hasStart ? 0.29 : 0.56);
     const arrivalWidth = columnWidth * 0.37;
-    rect(x, tableTop, columnWidth, headerHeight, tint);
-    label(t('km'), left, tableTop + headerHeight / 2, { color: muted, size: 16, maxWidth: kmWidth });
+    rect(x, tableTop, columnWidth, headerHeight, card.raised);
+    label(t('km'), left, tableTop + headerHeight / 2, { color: card.muted, size: 16, maxWidth: kmWidth });
     label(t('elapsed'), elapsedX, tableTop + headerHeight / 2, {
-      color: muted, size: 16, align: elapsedAlign, maxWidth: elapsedWidth
+      color: card.muted, size: 16, align: elapsedAlign, maxWidth: elapsedWidth
     });
     if (hasStart) {
       label(t('arrival'), right, tableTop + headerHeight / 2, {
-        color: muted, size: 16, align: 'right', maxWidth: arrivalWidth
+        color: card.muted, size: 16, align: 'right', maxWidth: arrivalWidth
       });
     }
 
@@ -103,9 +114,10 @@ function createCard(result, rows, finish, startText, t) {
       const top = tableTop + headerHeight + index * rowHeight;
       const y = top + rowHeight / 2;
       const bold = row === finish || row.km === result.halfway?.km;
-      const color = bold ? accent : ink;
-      if (bold) rect(x, top, columnWidth, rowHeight, tint);
-      rect(x, top + rowHeight - 1, columnWidth, 1, rule);
+      const color = bold ? card.accent : card.ink;
+      if (bold || index % 2 === 0) rect(x, top, columnWidth, rowHeight, bold ? card.raised : card.panel);
+      if (bold) rect(x, top, 2, rowHeight, card.accent);
+      rect(x, top + rowHeight - 1, columnWidth, 1, card.rule);
       label(row.km, left, y, { color, bold, maxWidth: kmWidth });
       label(row.time, elapsedX, y, { color, bold, align: elapsedAlign, maxWidth: elapsedWidth });
       if (hasStart) {
@@ -124,9 +136,9 @@ function createBand(result, rows, finish, t) {
   const stripCount = Math.ceil(rows.length / BAND_ROWS_PER_STRIP);
   const width = stripCount * BAND_WIDTH + (stripCount - 1) * BAND_GAP;
   const pad = 12;
-  const { image, rect, label } = createLayout(width, BAND_HEIGHT, pad);
+  const { image, rect, label } = createLayout(width, BAND_HEIGHT, pad, band.ink);
   const title = result.halfway ? t('bandMarathon') : t('bandDistance', { km: result.distanceKm });
-  rect(0, 0, width, BAND_HEIGHT, '#ffffff');
+  rect(0, 0, width, BAND_HEIGHT, band.paper);
 
   for (let index = 0; index < stripCount; index++) {
     const x = index * (BAND_WIDTH + BAND_GAP);
@@ -138,13 +150,14 @@ function createBand(result, rows, finish, t) {
     const stripRows = rows.slice(start, start + BAND_ROWS_PER_STRIP);
     const rowHeight = Math.min(62, Math.floor((BAND_SEAM_Y - BAND_TABLE_TOP - 48) / stripRows.length));
     const heading = stripCount === 1 ? title : `${result.distanceKm} km · ${index + 1}/${stripCount}`;
-    const summary = { align: 'center', color: '#ffffff', maxWidth: textWidth };
+    const summary = { align: 'center', maxWidth: textWidth };
 
-    rect(x, BAND_LEAD_IN, BAND_WIDTH, 215 - BAND_LEAD_IN, bandBlue);
-    label(heading, center, 96, { ...summary, size: 19 });
-    label(bandTime(finish.time), center, 143, { ...summary, size: 34, bold: true, family: 'monospace' });
+    rect(left, BAND_LEAD_IN, 22, 3, band.ink);
+    rect(left + 28, BAND_LEAD_IN + 1, textWidth - 28, 1, band.seam);
+    label(heading, center, 98, { ...summary, size: 19 });
+    label(bandTime(finish.time), center, 143, { ...summary, size: 36, bold: true, italic: true, family: athletic });
     label(t('bandPace', { pace: result.paceText }), center, 184, { ...summary, size: 20 });
-    rect(x, 215, BAND_WIDTH, BAND_TABLE_TOP - 215, bandTint);
+    rect(x, 215, BAND_WIDTH, BAND_TABLE_TOP - 215, band.highlight);
     label(t('km'), left, 234, { size: 19, maxWidth: 62 });
     label(t('elapsed'), right, 234, { size: 19, align: 'right', maxWidth: 112 });
 
@@ -155,18 +168,19 @@ function createBand(result, rows, finish, t) {
       const isHalfway = row.km === result.halfway?.km;
       const highlight = isFinish || isHalfway;
       const point = isFinish ? t('finish') : isHalfway ? t('halfway') : row.km;
-      if (highlight || rowIndex % 2 === 0) rect(x, top, BAND_WIDTH, rowHeight, highlight ? bandTint : '#f2f5f8');
+      if (highlight || rowIndex % 2 === 0) rect(x, top, BAND_WIDTH, rowHeight, highlight ? band.highlight : band.stripe);
+      if (highlight) rect(x + 1, top + 2, 3, rowHeight - 4, band.ink);
       label(point, left, y, { size: point.length > 5 ? 17 : 23, bold: highlight, maxWidth: 62 });
-      label(bandTime(row.time), right, y, { size: 26, bold: true, family: 'monospace', align: 'right', maxWidth: 112 });
+      label(bandTime(row.time), right, y, { size: 26, bold: true, align: 'right', maxWidth: 112 });
     }
 
     for (let dash = 7; dash < BAND_WIDTH - 2; dash += 12) {
-      rect(x + dash, BAND_SEAM_Y, Math.min(6, BAND_WIDTH - dash - 2), 1, rule);
+      rect(x + dash, BAND_SEAM_Y, Math.min(6, BAND_WIDTH - dash - 2), 1, band.seam);
     }
-    rect(x, 0, BAND_WIDTH, 1, rule);
-    rect(x, BAND_HEIGHT - 1, BAND_WIDTH, 1, rule);
-    rect(x, 0, 1, BAND_HEIGHT, rule);
-    rect(x + BAND_WIDTH - 1, 0, 1, BAND_HEIGHT, rule);
+    rect(x, 0, BAND_WIDTH, 1, band.rule);
+    rect(x, BAND_HEIGHT - 1, BAND_WIDTH, 1, band.rule);
+    rect(x, 0, 1, BAND_HEIGHT, band.rule);
+    rect(x + BAND_WIDTH - 1, 0, 1, BAND_HEIGHT, band.rule);
   }
   return image;
 }
@@ -190,7 +204,7 @@ function drawPaceImage(canvas, image) {
   context.textBaseline = 'middle';
   for (const label of image.labels) {
     context.fillStyle = label.color;
-    context.font = `${label.bold ? 'bold ' : ''}${label.size}px ${label.family}`;
+    context.font = `${label.italic ? 'italic ' : ''}${label.bold ? 'bold ' : ''}${label.size}px ${label.family}`;
     context.textAlign = label.align;
     context.fillText(label.text, label.x, label.y, label.maxWidth);
   }

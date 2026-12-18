@@ -12,7 +12,7 @@ function bandPoints(image) {
 }
 
 function bandTimes(image) {
-  return image.labels.filter(label => label.align === 'right' && label.family === 'monospace').map(label => label.text);
+  return image.labels.filter(label => label.align === 'right' && label.size === 26).map(label => label.text);
 }
 
 function assertFits(image) {
@@ -46,7 +46,7 @@ test('card selects existing key rows and preserves full-marathon halfway and ove
     assert.ok(labels.includes(text), text);
   }
   assert.ok(!labels.includes('1'));
-  assert.deepEqual(card.rectangles[0], { x: 0, y: 0, width: card.width, height: card.height, color: '#ffffff' });
+  assert.deepEqual(card.rectangles[0], { x: 0, y: 0, width: card.width, height: card.height, color: '#04111b' });
   assertFits(card);
 });
 
@@ -113,6 +113,36 @@ test('both formats retain all 200 key rows for 1000 km inside the canvas limit',
   assert.ok(texts(band).includes('1000 km · 9/9'));
 });
 
+test('Midnight card and paper band keep text contrast and preserve grayscale landmarks', () => {
+  const result = calculate({ distance: 42.195, targetValue: [4, 0, 0] });
+  const card = createPaceImage(result, { kind: 'card' });
+  const band = createPaceImage(result, { kind: 'band' });
+  const luminance = hex => hex.slice(1).match(/../g).reduce((sum, channel, index) => {
+    const srgb = parseInt(channel, 16) / 255;
+    const linear = srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+    return sum + linear * [0.2126, 0.7152, 0.0722][index];
+  }, 0);
+  const contrast = (a, b) => {
+    const values = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (values[1] + 0.05) / (values[0] + 0.05);
+  };
+  const surfaceUnder = (image, label) => image.rectangles.findLast(r =>
+    label.x >= r.x && label.x < r.x + r.width && label.y >= r.y && label.y < r.y + r.height
+  ).color;
+  for (const image of [card, band]) {
+    for (const label of image.labels) assert.ok(contrast(label.color, surfaceUnder(image, label)) >= 4.5, label.text);
+  }
+  assert.equal(band.rectangles[0].color, '#ffffff');
+  for (const mark of ['半程', '终点']) {
+    const label = band.labels.find(item => item.text === mark);
+    assert.ok(label.bold);
+    assert.ok(band.rectangles.some(r => r.x === 1 && r.width === 3 && r.y <= label.y &&
+      r.y + r.height >= label.y && r.color === label.color));
+  }
+  assert.ok(band.rectangles.every(r => r.y + r.height <= 1361 || r.width === 1 ||
+    r.height === 1 || r.color === '#ffffff'), 'leave the overlap blank for glue');
+});
+
 test('drawing fills the canvas and uses system fonts, with no drawing plan for an error', () => {
   assert.equal(createPaceImage(calculate(), { kind: 'card' }), null);
   const result = calculate({ distance: 0.0001, targetValue: [23, 59, 59] });
@@ -127,8 +157,10 @@ test('drawing fills the canvas and uses system fonts, with no drawing plan for a
   assert.equal(canvas.width, image.width);
   assert.equal(canvas.height, image.height);
   assert.equal(fonts.length, image.labels.length);
-  assert.ok(fonts.every(font => /^(bold )?\d+px sans-serif$/.test(font)));
+  assert.ok(fonts.includes('italic bold 43px "Arial Narrow",sans-serif'));
+  assert.ok(fonts.every(font => font.endsWith('sans-serif')));
   fonts.length = 0;
   drawPaceImage(canvas, createPaceImage(result, { kind: 'band' }));
-  assert.ok(fonts.includes('bold 26px monospace'));
+  assert.ok(fonts.includes('italic bold 36px "Arial Narrow",sans-serif'));
+  assert.ok(fonts.includes('bold 26px sans-serif'));
 });
