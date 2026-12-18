@@ -10,7 +10,7 @@
 <view class="poster-viewport">
 <rotd-nav title="分享图预览" />
 <view class="page poster-page {{model ? 'poster-page--editing' : ''}}">
-  <canvas type="2d" id="poster-canvas" class="export-canvas" aria-hidden="true"></canvas>
+  <canvas wx:for="{{canvasInstances}}" wx:key="id" type="2d" id="{{item.id}}" class="export-canvas" aria-hidden="true"></canvas>
   <block wx:if="{{model}}">
     <view wx:if="{{isCreating}}" class="poster-steps" aria-label="第 3 步，共 3 步">
       <text>01 数据</text><text>02 装备</text><text class="poster-steps__current">03 分享</text>
@@ -23,11 +23,11 @@
       <text wx:if="{{previewBusy && previewPath}}" class="poster-updating" aria-role="status">更新预览…</text>
       <view wx:if="{{previewPath && previewError && !previewBusy}}" class="poster-retry" aria-role="status">
         <text>更新失败，保留上一张</text>
-        <button class="poster-retry__action" bindtap="refresh" aria-label="重新生成预览">重试</button>
+        <button class="poster-retry__action" bindtap="retryPreview" aria-label="重新生成预览">重试</button>
       </view>
       <view wx:if="{{!previewPath}}" class="poster-status" aria-role="status">
         <text>{{previewBusy ? '正在生成分享卡…' : (previewError || '分享卡未生成')}}</text>
-        <button wx:if="{{!previewBusy}}" class="btn btn--ghost btn--small" bindtap="refresh"><ui-icon name="refresh-cw" size="{{20}}" /><text>重新生成</text></button>
+        <button wx:if="{{!previewBusy}}" class="btn btn--ghost btn--small" bindtap="retryPreview"><ui-icon name="refresh-cw" size="{{20}}" /><text>重新生成</text></button>
       </view>
     </view>
     <view class="poster-controls">

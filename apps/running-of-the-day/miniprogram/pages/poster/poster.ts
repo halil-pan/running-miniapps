@@ -50,6 +50,7 @@ interface PosterDataView {
   exportError: string;
   lastExportPath: string;
   saveFailure: SaveFailure | '';
+  canvasInstances: { id: string }[];
   previewPath: string;
   previewBusy: boolean;
   previewError: string;
@@ -74,6 +75,7 @@ Page({
     exportError: '',
     lastExportPath: '',
     saveFailure: '',
+    canvasInstances: [{ id: 'poster-canvas-0' }],
     previewPath: '',
     previewBusy: false,
     previewError: '',
@@ -90,6 +92,8 @@ Page({
   previewReady: false,
   previewVisible: false,
   previewJob: 0,
+  previewCanvasGeneration: 0,
+  previewCanvasNeedsReset: false,
 
   onReady() {
     this.previewReady = true;
@@ -104,6 +108,8 @@ Page({
   onHide() {
     this.previewVisible = false;
     this.previewJob += 1;
+    // A native 2D canvas may lose its backing surface while its page is covered.
+    this.previewCanvasNeedsReset = true;
     this.setData({ previewBusy: false });
   },
 
@@ -135,36 +141,63 @@ Page({
     if (!model) this.removePreviewFile(oldPath);
   },
 
+  retryPreview() {
+    this.previewCanvasNeedsReset = true;
+    this.refresh();
+  },
+
+  resetPosterCanvas(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('画布没有就绪，请重试。')), 1800);
+      // The keyed WXML loop must allocate a new native node, not just update an id.
+      const id = 'poster-canvas-' + ++this.previewCanvasGeneration;
+      this.setData({ canvasInstances: [{ id }] }, () => {
+        clearTimeout(timeout);
+        resolve();
+      });
+    });
+  },
+
   async renderPreview() {
     const { model, previewVersion, previewPath } = this.data;
     if (!this.previewVisible || !model || this.data.previewBusy) return;
     const job = ++this.previewJob;
     const ownsJob = () => this.previewVisible && this.previewJob === job;
     const isCurrent = () => ownsJob() && this.data.previewVersion === previewVersion;
+    const recovering = this.previewCanvasNeedsReset;
+    this.previewCanvasNeedsReset = false;
     this.setData({ previewBusy: true, previewError: '' });
     try {
-      const canvas = await this.getPosterCanvas();
-      if (!isCurrent()) return;
-      const result = await drawPoster(canvas, model, isCurrent);
-      if (!result || !isCurrent()) return;
-      const filePath = await this.canvasToFile(canvas);
-      if (!isCurrent()) {
-        this.removePreviewFile(filePath);
-        return;
-      }
-      this.setData({
-        previewPath: filePath,
-        renderedVersion: previewVersion,
-        photoNotice: result.photoError
-          ? '配图加载失败，当前使用默认夜跑背景。可替换或移除配图。'
-          : '',
-      });
-      if (previewPath !== filePath) this.removePreviewFile(previewPath);
-    } catch (error) {
-      if (isCurrent()) {
-        this.setData({
-          previewError: error instanceof Error ? error.message : '预览生成失败，请重试。',
-        });
+      for (let attempt = 0; attempt < (recovering ? 2 : 1) && isCurrent(); attempt++) {
+        try {
+          if (recovering) await this.resetPosterCanvas();
+          if (!isCurrent()) return;
+          const canvas = await this.getPosterCanvas();
+          if (!isCurrent()) return;
+          const result = await drawPoster(canvas, model, isCurrent);
+          if (!result || !isCurrent()) return;
+          const filePath = await this.canvasToFile(canvas);
+          if (!isCurrent()) {
+            if (this.data.previewPath !== filePath) this.removePreviewFile(filePath);
+            return;
+          }
+          this.setData({
+            previewPath: filePath,
+            renderedVersion: previewVersion,
+            photoNotice: result.photoError
+              ? '配图加载失败，当前使用默认夜跑背景。可替换或移除配图。'
+              : '',
+          });
+          if (previewPath !== filePath) this.removePreviewFile(previewPath);
+          return;
+        } catch (error) {
+          if (!isCurrent()) return;
+          if (recovering && attempt === 0) continue;
+          this.previewCanvasNeedsReset = true;
+          this.setData({
+            previewError: error instanceof Error ? error.message : '预览生成失败，请重试。',
+          });
+        }
       }
     } finally {
       if (ownsJob()) {
@@ -360,22 +393,42 @@ Page({
 
   getPosterCanvas(): Promise<WechatMiniprogram.Canvas> {
     return new Promise((resolve, reject) => {
-      const unavailable = () => reject(new Error('画布没有响应，请重新生成。'));
-      const timeout = setTimeout(unavailable, 1800);
-      try {
-        wx.createSelectorQuery()
-          .select('#poster-canvas')
-          .fields({ node: true, size: true })
-          .exec((res) => {
-            clearTimeout(timeout);
-            const node = res?.[0]?.node as WechatMiniprogram.Canvas | undefined;
-            if (node) resolve(node);
-            else unavailable();
-          });
-      } catch (error) {
+      const id = this.data.canvasInstances[0].id;
+      let settled = false;
+      let retry: ReturnType<typeof setTimeout> | undefined;
+      let queryCount = 0;
+      const finish = (node?: WechatMiniprogram.Canvas) => {
+        if (settled) return;
+        settled = true;
         clearTimeout(timeout);
-        reject(error);
-      }
+        if (retry !== undefined) clearTimeout(retry);
+        if (node) resolve(node);
+        else reject(new Error('画布没有响应，请重新生成。'));
+      };
+      const timeout = setTimeout(() => finish(), 1800);
+      const query = () => {
+        if (settled || !this.previewVisible || this.data.canvasInstances[0].id !== id) {
+          finish();
+          return;
+        }
+        queryCount++;
+        try {
+          wx.createSelectorQuery()
+            .select('#' + id)
+            .fields({ node: true, size: true })
+            .exec((res) => {
+              if (settled) return;
+              const node = res?.[0]?.node as WechatMiniprogram.Canvas | undefined;
+              if (node) finish(node);
+              // The native surface may join the render tree after setData's callback on return.
+              else if (queryCount < 4) retry = setTimeout(query, 80 * 2 ** (queryCount - 1));
+              else finish();
+            });
+        } catch {
+          finish();
+        }
+      };
+      query();
     });
   },
 
@@ -399,7 +452,7 @@ Page({
           fileType: 'png',
           success: ({ tempFilePath }) => {
             if (settled) {
-              this.removePreviewFile(tempFilePath);
+              if (this.data.previewPath !== tempFilePath) this.removePreviewFile(tempFilePath);
               return;
             }
             settled = true;
