@@ -15,6 +15,14 @@ function filesAt(root, dir = '') {
   })
 }
 
+export function planTemplate(source) {
+  if (!lstatSync(source, { throwIfNoEntry: false })?.isDirectory()) throw new Error('模板目录缺失或不安全。')
+  const files = filesAt(source).map(file => ({ source: file, target: file === 'template.json' ? 'package.json' : file }))
+  const manifest = files.find(f => f.source === 'template.json')
+  if (!manifest || files.some(f => f.source === 'package.json')) throw new Error('模板文件清单不合法。')
+  return files
+}
+
 export function scaffold({ root = repoRoot, source = join(repoRoot, templateDir), slug, write = false, writeFile = writeFileSync }) {
   if (!slugPattern.test(slug ?? '') || ['api', 'admin', 'node-modules'].includes(slug) || slug.length > 64) throw new Error('应用名必须为不超过 64 字符的 kebab-case；api、admin 与 node-modules 保留。')
   const registered = discoverApps(root)
@@ -22,10 +30,7 @@ export function scaffold({ root = repoRoot, source = join(repoRoot, templateDir)
   if (lstatSync(target, { throwIfNoEntry: false }) || registered.some(a => a.slug === slug || a.name === '@running/' + slug || a.storageNamespace === slug + ':')) {
     throw new Error('apps/' + slug + ' 已存在或名称/命名空间冲突；不会覆盖任何文件。')
   }
-  if (!lstatSync(source, { throwIfNoEntry: false })?.isDirectory()) throw new Error('模板目录缺失或不安全。')
-  const files = filesAt(source).map(file => ({ source: file, target: file === 'template.json' ? 'package.json' : file }))
-  const manifest = files.find(f => f.source === 'template.json')
-  if (!manifest || files.some(f => f.source === 'package.json')) throw new Error('模板文件清单不合法。')
+  const files = planTemplate(source)
   if (write) {
     // mkdir 不带 recursive：竞争情况下绝不接管已有目录。
     mkdirSync(target)

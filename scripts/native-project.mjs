@@ -27,9 +27,9 @@ function walk(directory) {
 }
 
 const files = walk(mini)
-function outputFile(path) {
+function outputFile(path, source) {
   if (!path.startsWith(mini + sep) || !files.includes(path)) {
-    throw new Error(`Missing or external runtime file: ${path}`)
+    throw new Error(`${source ?? mini}: Missing or external runtime file: ${path}；改为本应用 miniprogram/ 内的文件后重跑 check:package。`)
   }
 }
 const app = JSON.parse(readFileSync(join(mini, 'app.json')))
@@ -49,12 +49,17 @@ for (const file of files) {
       const base = resolve(dirname(file), target)
       const match = [base, base + '.ts', base + '.js', base + '.json', join(base, 'index.ts'), join(base, 'index.js')]
         .find((candidate) => files.includes(candidate))
-      outputFile(match ?? base)
+      outputFile(match ?? base, file)
     }
   }
-  if (!file.endsWith('.wxss')) continue
-  for (const [, target] of readFileSync(file, 'utf8').matchAll(/@import\s+["']([^"']+)["']/g)) {
-    outputFile(target.startsWith('/') ? resolve(mini, '.' + target) : resolve(dirname(file), target))
+  const localReference = (target) => outputFile(
+    target.startsWith('/') ? resolve(mini, '.' + target) : resolve(dirname(file), target), file)
+  if (file.endsWith('.wxss')) {
+    for (const [, target] of readFileSync(file, 'utf8').matchAll(/@import\s+["']([^"']+)["']/g)) localReference(target)
+  }
+  if (file.endsWith('.wxml')) {
+    const markup = readFileSync(file, 'utf8').replace(/<!--[^]*?-->/g, '')
+    for (const [, target] of markup.matchAll(/<(?:import|include|wxs)(?=\s)[^>]*?\ssrc\s*=\s*["']([^"']+)["']/g)) localReference(target)
   }
 }
 

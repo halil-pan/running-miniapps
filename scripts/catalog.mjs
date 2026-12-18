@@ -28,19 +28,23 @@ export function verifyCatalog(root, files, catalog = loadCatalog(root)) {
     const path = join(root, file)
     if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) fail(file, '命令目录引用不存在的 package.json', '修复相应目录条目')
     const manifest = readJson(path)
-    const scripts = manifest.scripts ?? {}
-    const notes = catalogEntries(catalog, file, manifest)
-    for (const name of new Set([...Object.keys(scripts), ...Object.keys(notes)])) {
-      const entry = Object.hasOwn(notes, name) ? notes[name] : null
-      if (!entry || scripts[name] !== entry.script) fail(file + '#' + name, '实际脚本与命令说明不一致', '同步 scripts/command-catalog.json 中的执行串和说明')
-      validateEntry(entry, file + '#' + name, dirname(file))
-    }
+    verifyManifest(file, manifest, catalog)
   }
   for (const [file, entry] of Object.entries(catalog.standalone)) {
     if (!lstatSync(join(root, file), { throwIfNoEntry: false })?.isFile()) fail(file, '维护入口不存在', '更新或移除命令目录引用')
     if (entry.commandRef) {
       if (!command(catalog, entry.commandRef.script, entry.commandRef.package)?.script) fail(file, '命令引用失效', '引用有效命令条目')
     } else validateEntry(entry, file)
+  }
+}
+
+export function verifyManifest(file, manifest, catalog) {
+  const scripts = manifest.scripts ?? {}
+  const notes = catalogEntries(catalog, file, manifest)
+  for (const name of new Set([...Object.keys(scripts), ...Object.keys(notes)])) {
+    const entry = Object.hasOwn(notes, name) ? notes[name] : null
+    if (!entry || scripts[name] !== entry.script) fail(file + '#' + name, '实际脚本与命令说明不一致', '同步 scripts/command-catalog.json 中的执行串和说明')
+    validateEntry(entry, file + '#' + name, dirname(file))
   }
 }
 
