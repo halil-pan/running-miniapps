@@ -1,7 +1,7 @@
 <template name="action-icon">
-  <view class="action-icon" aria-hidden="true">
-    <image class="action-icon__light" src="/assets/actions/{{name}}-light.svg" mode="aspectFit" />
-    <image class="action-icon__dark" src="/assets/actions/{{name}}-dark.svg" mode="aspectFit" />
+  <view class="pace-toolbar-icon" aria-hidden="true">
+    <image class="pace-toolbar-icon__light" src="/assets/actions/{{name}}-light.svg" mode="aspectFit" />
+    <image class="pace-toolbar-icon__dark" src="/assets/actions/{{name}}-dark.svg" mode="aspectFit" />
   </view>
 </template>
 
