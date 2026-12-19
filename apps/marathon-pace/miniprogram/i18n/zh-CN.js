@@ -47,6 +47,8 @@ module.exports = {
   paceRange: '配速区间（秒）',
   copyPlan: '复制配速计划',
   sharePlan: '分享计划',
+  openRotd: '跑完想做成绩分享图？打开 ROTD',
+  openRotdError: '暂时无法打开 ROTD',
   backToTop: '回到顶部',
   exportImage: '生成图片',
   enableAlbum: '打开设置',

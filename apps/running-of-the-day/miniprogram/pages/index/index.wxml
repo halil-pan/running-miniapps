@@ -56,6 +56,9 @@
     <template wx:if="{{hasRun}}" is="fit-help-entry" data="{{label: m.fitGuide, showFitGuide}}" />
     <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small home-clear-demo" bindtap="clearDemo">{{m.clearDemo}}</button>
   </view>
+  <button wx:if="{{canOpenPace}}" id="open-pace" class="btn home-companion" disabled="{{openingPace}}" bindtap="openPace">
+    <text>{{m.openPace}}</text><text class="home-companion__arrow" aria-hidden="true">↗</text>
+  </button>
 </view>
 <view wx:if="{{showFitGuide}}" class="fit-guide-sheet">
   <gear-sheet title="{{m.fitGuide}}" submit-label="{{m.importFit}}" compact="{{true}}" bindclose="closeFitGuide" bindsubmit="importFit">

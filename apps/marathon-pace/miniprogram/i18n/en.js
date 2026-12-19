@@ -71,6 +71,8 @@ module.exports = {
   paceRange: 'Pace range (sec)',
   copyPlan: 'Copy pace plan',
   sharePlan: 'Share plan',
+  openRotd: 'Make a post-run card in ROTD',
+  openRotdError: 'Could not open ROTD',
   backToTop: 'Back to top',
   exportImage: 'Create image',
   enableAlbum: 'Open settings',

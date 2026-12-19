@@ -22,6 +22,7 @@
       ]
     },
     "build": {
+      "env": ["ROTD_COMPANION_APP_ID", "PACE_COMPANION_APP_ID"],
       "dependsOn": [
         "generate"
       ],
