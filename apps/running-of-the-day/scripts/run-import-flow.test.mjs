@@ -719,3 +719,33 @@ test('首页配速入口只在配置后跳转，不带记录，取消静默且�
   assert.equal(home.data.openingPace, false);
   assert.deepEqual(writes, []);
 });
+
+test('首页转发只公开首页与固定品牌封面，文案随微信语言', () => {
+  const { open, wx, setLanguage, writes } = runtime();
+  const menus = [];
+  wx.showShareMenu = (options) => menus.push(JSON.stringify(options));
+  const home = open('index');
+  home.onShow();
+  const payload = () => JSON.parse(JSON.stringify(home.onShareAppMessage()));
+  const expected = {
+    title: 'Running Of The day，跑者自己的 OOTD。',
+    path: '/pages/index/index',
+    imageUrl: '/assets/ui/home-share.png',
+  };
+  assert.deepEqual(payload(), expected);
+  home.setData({ hasRun: true, distance: '10.24', duration: '51:36', dateKey: '2026-12-19' });
+  assert.deepEqual(payload(), expected);
+  setLanguage('en_US');
+  home.onShow();
+  assert.deepEqual(payload(), { ...expected, title: 'Running Of The day, the runner’s OOTD.' });
+  assert.deepEqual(menus, Array(2).fill('{"menus":["shareAppMessage"]}'));
+  assert.deepEqual(writes, []);
+  const png = fs.readFileSync('miniprogram' + expected.imageUrl);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [600, 480]);
+  const config = JSON.parse(fs.readFileSync('project.config.json', 'utf8'));
+  assert.ok(
+    config.packOptions.include.some(
+      ({ type, value }) => type === 'file' && '/' + value === expected.imageUrl,
+    ),
+  );
+});

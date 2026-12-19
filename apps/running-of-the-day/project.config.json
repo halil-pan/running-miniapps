@@ -34,7 +34,10 @@
         "value": "docs"
       }
     ],
-    "include": [{ "type": "folder", "value": "assets/brands" }]
+    "include": [
+      { "type": "folder", "value": "assets/brands" },
+      { "type": "file", "value": "assets/ui/home-share.png" }
+    ]
   },
   "editorSetting": {
     "tabIndent": "insertSpaces",
