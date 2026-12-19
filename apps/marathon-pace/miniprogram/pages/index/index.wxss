@@ -108,6 +108,8 @@
   .pace-toolbar-icon__light { display:none; }
   .pace-toolbar-icon__dark { display:block; }
 }
+button.result-companion { display:flex; justify-content:space-between; width:100%; min-height:44px; gap:10px; margin:-6px 0 12px; padding:6px 3px; border-top:1px solid var(--rule); border-radius:0; color:var(--muted); font-size:13px; font-weight:500; line-height:1.45; text-align:left; }
+.result-companion__arrow { flex:none; font-size:16px; }
 .home-range { padding:0 0 12px; }
 .pace-range-options { margin-top:5px; }
 .pace-range-options .choice { min-width:44px; }

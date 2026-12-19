@@ -1,4 +1,4 @@
-import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
@@ -73,6 +73,17 @@ if (mode === 'lint') {
   }
   console.log('Native JS/JSON syntax passed')
 } else if (mode === 'build') {
+  const companionEnv = {
+    'running-of-the-day': 'ROTD_COMPANION_APP_ID',
+    'marathon-pace': 'PACE_COMPANION_APP_ID'
+  }[appInfo.slug]
+  const companionAppId = companionEnv ? (process.env[companionEnv] ?? '') : ''
+  if (companionAppId && (!/^wx[0-9a-f]{16}$/i.test(companionAppId) || companionAppId === config.appid ||
+      companionAppId === process.env[companionEnv === 'ROTD_COMPANION_APP_ID' ? 'PACE_COMPANION_APP_ID' : 'ROTD_COMPANION_APP_ID'])) {
+    throw new Error(companionEnv + ' 必须是对端有效且独立的 AppID；未改写现有构建。')
+  }
+  const companionFile = appInfo.slug === 'running-of-the-day' ? 'companion.ts' : 'companion.js'
+  if (companionAppId) outputFile(join(mini, companionFile))
   rmSync(stage, { recursive: true, force: true })
   mkdirSync(stage, { recursive: true })
   for (const file of files) {
@@ -81,6 +92,10 @@ if (mode === 'lint') {
     cpSync(file, target)
   }
   cpSync(configFile, join(stage, 'project.config.json'))
+  if (companionAppId) {
+    const declaration = companionFile.endsWith('.ts') ? 'export default ' : 'module.exports = '
+    writeFileSync(join(stage, 'miniprogram', companionFile), declaration + JSON.stringify({ appId: companionAppId }) + ';\n')
+  }
   console.log(`Prepared dist/native-wechat (${files.length} runtime files; not a compiled WeChat package)`)
 } else if (mode === 'check') {
   const size = files.reduce((sum, file) => sum + lstatSync(file).size, 0)

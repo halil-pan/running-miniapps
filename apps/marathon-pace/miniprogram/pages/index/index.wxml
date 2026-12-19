@@ -155,6 +155,10 @@
     <view wx:if="{{needsAlbumPermission}}" class="album-recovery"><text aria-role="alert">{{m.allowAlbumFirst}}</text><button id="album-settings" class="text-button" bindtap="onOpenAlbumSetting">{{m.enableAlbum}}</button></view>
   </view>
 
+  <button wx:if="{{canOpenRotd && finishDuration && !staleResult}}" id="open-rotd" class="text-button result-companion" disabled="{{openingRotd}}" hover-class="control-hover" bindtap="onOpenRotd">
+    <text>{{m.openRotd}}</text><text class="result-companion__arrow" aria-hidden="true">↗</text>
+  </button>
+
   <view wx:if="{{finishDuration}}" class="home-range">
       <view class="pace-range">
         <text class="result-label">{{m.paceRange}}</text>

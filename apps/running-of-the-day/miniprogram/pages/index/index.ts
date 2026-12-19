@@ -1,3 +1,4 @@
+import companion from '../../companion';
 import { initialLocale, localeUi, dateUi, t } from '../../i18n/index';
 import { clearDemoData, getDayEntry, listDayDates } from '../../services/storage';
 import { todayKey } from '../../utils/date';
@@ -13,6 +14,8 @@ Page({
     currentToday: '',
     route: null as TrackShape | null,
     showFitGuide: false,
+    canOpenPace: Boolean(companion.appId),
+    openingPace: false,
     topBar: navGeometry(375, 20),
     dateCn: '',
     hasRun: false,
@@ -97,6 +100,26 @@ Page({
 
   openPoster() {
     wx.navigateTo({ url: `/pages/poster/poster?date=${this.data.dateKey}` });
+  },
+
+  openPace() {
+    if (!this.data.canOpenPace || this.data.openingPace) return;
+    const title = this.data.m.openPaceError;
+    if (!wx.navigateToMiniProgram) {
+      wx.showToast({ title, icon: 'none' });
+      return;
+    }
+    this.setData({ openingPace: true });
+    wx.navigateToMiniProgram({
+      appId: companion.appId,
+      path: 'pages/index/index',
+      envVersion:
+        wx.getAccountInfoSync?.().miniProgram.envVersion === 'trial' ? 'trial' : 'release',
+      fail: ({ errMsg }) => {
+        if (!/\bcancel\b/i.test(errMsg ?? '')) wx.showToast({ title, icon: 'none' });
+      },
+      complete: () => this.setData({ openingPace: false }),
+    });
   },
 
   openGearManage() {

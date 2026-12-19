@@ -184,8 +184,12 @@ function restorePlanPatch(state) {
   };
 }
 
+const companion = require('../../companion');
+
 Page({
   data: {
+    canOpenRotd: Boolean(companion.appId),
+    openingRotd: false,
     ...languagePatch('zh-CN'),
     ...restorePlanPatch(defaultPlan),
     checkpointError: '',
@@ -402,6 +406,25 @@ Page({
     this._nowMs = this._now();
     this.setData({ splitOpen: true, ...this.nowPosition(this._nowMs) });
   },
+  onOpenRotd() {
+    if (!this.data.canOpenRotd || this.data.openingRotd || !this.data.finishDuration || this.data.staleResult) return;
+    const title = this.data.m.openRotdError;
+    if (!wx.navigateToMiniProgram) {
+      wx.showToast({ title, icon: 'none' });
+      return;
+    }
+    this.setData({ openingRotd: true });
+    wx.navigateToMiniProgram({
+      appId: companion.appId,
+      path: 'pages/index/index',
+      envVersion: wx.getAccountInfoSync?.().miniProgram.envVersion === 'trial' ? 'trial' : 'release',
+      fail: ({ errMsg }) => {
+        if (!/\bcancel\b/i.test(errMsg ?? '')) wx.showToast({ title, icon: 'none' });
+      },
+      complete: () => this.setData({ openingRotd: false })
+    });
+  },
+
   onOpenFavorites() {
     if (this.data.favoritesOpen) return;
     this.setData({ favoritesOpen: true, replaceMode: false });

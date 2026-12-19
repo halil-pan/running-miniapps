@@ -311,3 +311,25 @@
   height: 180px;
   opacity: 0.34;
 }
+
+button.home-companion {
+  display: flex;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--secondary);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.home-companion__arrow {
+  flex: none;
+  font-size: 16px;
+}
