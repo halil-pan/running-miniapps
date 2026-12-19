@@ -27,6 +27,7 @@ Page({
   },
 
   onShow() {
+    wx.showShareMenu?.({ menus: ['shareAppMessage'] });
     const ui = localeUi();
     if (ui.locale !== this.data.locale) this.setData(ui);
     this.measureHeader();
@@ -39,6 +40,15 @@ Page({
       dates.includes(selected) && selected !== this.data.currentToday ? selected : today;
     this.setData({ dates: [today, ...dates], currentToday: today });
     this.loadDay(displayDate);
+  },
+
+  onShareAppMessage() {
+    return {
+      title: this.data.m.homeShareTitle,
+      path: '/pages/index/index',
+      // Never use WeChat's default screenshot of the local run log.
+      imageUrl: '/assets/ui/home-share.png',
+    };
   },
 
   onResize() {
