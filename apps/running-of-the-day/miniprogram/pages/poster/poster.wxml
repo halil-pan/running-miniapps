@@ -30,6 +30,10 @@
         <button wx:if="{{!previewBusy}}" class="btn btn--ghost btn--small" bindtap="retryPreview"><ui-icon name="refresh-cw" size="{{20}}" /><text>{{m.regenerate}}</text></button>
       </view>
     </view>
+    <view wx:if="{{previewPath && !previewBusy && !previewError && !photoBusy && previewVersion === renderedVersion}}" class="poster-preview-ready" aria-role="status">
+      <ui-icon name="circle-check" size="{{16}}" aria-hidden="true" />
+      <text>{{m.previewUpdated}}</text>
+    </view>
     <view class="poster-controls">
       <view class="panel-tabs" aria-role="tablist" aria-label="{{m.posterEditor}}">
         <button
@@ -81,8 +85,20 @@
           <text wx:if="{{photoNotice}}" class="poster-error">{{photoNotice}}</text>
         </view>
         <view wx:elif="{{activePanel === 'data'}}" id="poster-panel-data" class="poster-panel">
-          <view class="poster-choices">
-            <button wx:for="{{model.options}}" wx:key="key" class="btn btn--small poster-option poster-choice {{!item.value ? 'poster-choice--unavailable' : (item.selected ? 'poster-option--selected' : '')}}" data-key="{{item.key}}" bindtap="toggleMetric" aria-pressed="{{!!(item.selected && item.value)}}" aria-label="{{m.metric[item.key]}}{{item.value ? '' : ': ' + ((item.key === 'heartRate' || item.key === 'ascent') ? m.noData : m.notEntered)}}" disabled="{{!item.value || exporting || sharing || photoBusy}}"><text>{{m.metric[item.key]}}</text><text wx:if="{{!item.value}}" class="poster-choice__hint">{{(item.key === 'heartRate' || item.key === 'ascent') ? m.noData : m.notEntered}}</text><template wx:else is="selection-mark" data="{{selected: item.selected}}" /></button>
+          <view class="poster-choices poster-choices--data">
+            <button
+              wx:for="{{model.options}}" wx:key="key"
+              class="btn btn--small poster-option poster-choice poster-choice--data {{!item.value ? 'poster-choice--unavailable' : (item.selected ? 'poster-option--selected' : '')}}"
+              data-key="{{item.key}}" bindtap="toggleMetric" aria-pressed="{{!!(item.selected && item.value)}}"
+              aria-label="{{(item.key === 'pace' ? m.pace : m.metric[item.key])}}{{item.value ? (item.key === 'feeling' ? '' : ': ' + item.value + (item.key === 'pace' ? ' /km' : item.key === 'heartRate' ? ' bpm' : item.key === 'ascent' ? ' m' : '')) : ': ' + ((item.key === 'heartRate' || item.key === 'ascent') ? m.noData : m.notEntered)}}"
+              disabled="{{!item.value || exporting || sharing || photoBusy}}">
+              <template wx:if="{{item.value}}" is="selection-mark" data="{{selected: item.selected}}" />
+              <view class="poster-choice__content">
+                <text>{{(item.key === 'pace' ? m.pace : m.metric[item.key])}}</text>
+                <text wx:if="{{!item.value}}" class="poster-choice__hint">{{(item.key === 'heartRate' || item.key === 'ascent') ? m.noData : m.notEntered}}</text>
+                <text wx:elif="{{item.key !== 'feeling'}}" class="poster-choice__value">{{item.value}}{{item.key === 'pace' ? ' /km' : item.key === 'heartRate' ? ' bpm' : item.key === 'ascent' ? ' m' : ''}}</text>
+              </view>
+            </button>
           </view>
           <text class="muted" wx:if="{{model.missingManualMetrics}}">{{m.addMissingMetrics}}</text>
         </view>
