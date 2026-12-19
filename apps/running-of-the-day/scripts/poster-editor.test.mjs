@@ -679,3 +679,40 @@ test('切滤镜时只从独立半尺寸画布合成，禁止海报自绘；原�
   assert.deepEqual(args, [0, 0, 1080, 1920]);
   assert.ok(!layers.includes((await render('original')).src));
 });
+
+test('editor keeps render feedback off the artwork and exposes only a current successful image as updated', () => {
+  const markup = fs.readFileSync('miniprogram/pages/poster/poster.wxml', 'utf8');
+  const ready = markup.match(/<view wx:if="{{([^"]+)}}" class="poster-preview-ready"[^>]*>/);
+  assert.ok(ready);
+  const canShow = (state) => Boolean(vm.runInNewContext(ready[1], state));
+  const state = {
+    previewPath: 'latest.png',
+    previewBusy: false,
+    previewError: '',
+    photoBusy: false,
+    previewVersion: 4,
+    renderedVersion: 4,
+  };
+  assert.equal(canShow(state), true);
+  for (const incomplete of [
+    { previewPath: '' },
+    { previewBusy: true },
+    { previewError: 'failed' },
+    { photoBusy: true },
+    { renderedVersion: 3 },
+  ]) {
+    assert.equal(canShow({ ...state, ...incomplete }), false);
+  }
+  assert.match(markup, /class="poster-retry"/);
+  assert.match(markup, /<\/view>\s*<view wx:if="{{[^"]+}}" class="poster-preview-ready"/);
+});
+
+test('data view keeps the real option values and distinguishes unavailable from unchecked metrics', () => {
+  const markup = fs.readFileSync('miniprogram/pages/poster/poster.wxml', 'utf8');
+  const data = markup.split('id="poster-panel-data"')[1].split('id="poster-panel-gear"')[0];
+  assert.match(data, /wx:for="{{model.options}}"/);
+  assert.match(data, /wx:if="{{item.value}}" is="selection-mark"/);
+  assert.match(data, /disabled="{{!item.value \|\| exporting \|\| sharing \|\| photoBusy}}"/);
+  assert.match(data, /m.noData : m.notEntered/);
+  assert.match(data, /poster-choice__value">{{item.value}}/);
+});

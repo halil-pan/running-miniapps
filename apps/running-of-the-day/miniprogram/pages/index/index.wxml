@@ -1,12 +1,23 @@
 <page-meta page-style="{{showFitGuide ? 'overflow: hidden;' : ''}}" />
-<view class="page home" aria-hidden="{{showFitGuide}}">
+<template name="fit-help-entry">
+  <button class="btn btn--ghost btn--with-icon home-fit-guide" bindtap="openFitGuide" aria-expanded="{{showFitGuide}}"><ui-icon name="circle-help" /><text>{{label}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
+</template>
+<view class="page home {{hasRun ? '' : 'home--empty'}}" aria-hidden="{{showFitGuide}}">
   <image class="home-contours" src="/assets/ui/contours.svg" mode="aspectFill" aria-hidden="true" />
   <view class="home-wordmark-row" style="height: {{topBar.barHeight}}px; padding-top: {{topBar.top}}px; padding-right: {{topBar.titleInset}}px">
     <text class="home-wordmark motion-number" aria-label="Running of the Day" style="line-height: {{topBar.height}}px">ROTD</text>
   </view>
   <view class="home-head">
     <picker mode="selector" range="{{dates}}" bindchange="selectDay" aria-label="{{m.selectRunDate}}">
-      <view class="home-date"><text>{{dateCn}}</text><ui-icon name="chevron-down" size="16" /></view>
+      <view class="home-date {{hasRun ? 'home-date--logged' : ''}}">
+        <view wx:if="{{hasRun}}" class="home-date__marker" aria-hidden="true" />
+        <view class="home-date__content">
+          <view class="home-date__row">
+            <text>{{dateCn}}</text><ui-icon name="chevron-down" size="16" aria-hidden="true" />
+          </view>
+          <text wx:if="{{hasRun}}" class="home-date__caption">{{m.runRecord}}</text>
+        </view>
+      </view>
     </picker>
   </view>
   <view class="home-card {{hasRun ? '' : 'home-card--empty'}}">
@@ -15,13 +26,19 @@
       <text wx:if="{{hasDemo}}" class="eyebrow">{{m.demoRun}}</text>
       <view class="home-distance motion-number {{distance.length > 5 ? 'home-distance--long' : ''}}"><text class="home-distance__value">{{distance}}</text><text class="home-distance__unit">KM</text></view>
       <view class="home-stats">
-        <view><text class="home-stats__label">{{m.duration}}</text><text class="motion-number">{{duration}}</text></view>
-        <view><text class="home-stats__label">{{m.pace}}</text><text class="motion-number">{{pace}}</text><text class="home-stats__unit">/km</text></view>
+        <view class="home-stat">
+          <text class="home-stats__label">{{m.duration}}</text>
+          <text class="motion-number home-stats__value">{{duration}}</text>
+        </view>
+        <view class="home-stat">
+          <text class="home-stats__label">{{m.pace}}</text>
+          <view class="home-stats__reading">
+            <text class="motion-number home-stats__value">{{pace}}</text><text class="home-stats__unit">/km</text>
+          </view>
+        </view>
       </view>
     </block>
     <block wx:else>
-      <image class="home-shoe home-shoe--night" src="/assets/ui/running-shoe.svg" mode="aspectFit" aria-hidden="true" />
-      <image class="home-shoe home-shoe--day" src="/assets/ui/running-shoe-day.svg" mode="aspectFit" aria-hidden="true" />
       <text class="home-empty">{{dateKey === currentToday ? m.noRunToday : m.noRunThisDay}}</text>
       <text class="home-hint">{{m.importOrManual}}</text>
     </block>
@@ -34,8 +51,9 @@
     </view>
   </view>
   <view class="home-links">
+    <template wx:if="{{!hasRun}}" is="fit-help-entry" data="{{label: m.fitGuide, showFitGuide}}" />
     <button class="btn btn--ghost btn--with-icon home-actions__locker" bindtap="openGearManage"><ui-icon name="shirt" /><text>{{m.locker}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
-    <button class="btn btn--ghost btn--with-icon home-fit-guide" bindtap="openFitGuide" aria-expanded="{{showFitGuide}}"><ui-icon name="circle-help" /><text>{{m.fitGuide}}</text><ui-icon class="home-row-arrow" name="chevron-right" size="16" /></button>
+    <template wx:if="{{hasRun}}" is="fit-help-entry" data="{{label: m.fitGuide, showFitGuide}}" />
     <button wx:if="{{hasDemo}}" class="btn btn--ghost btn--small home-clear-demo" bindtap="clearDemo">{{m.clearDemo}}</button>
   </view>
 </view>

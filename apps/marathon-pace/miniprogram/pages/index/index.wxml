@@ -78,19 +78,28 @@
     <text wx:if="{{errorField === 'pace'}}" id="pace-input-error" class="duration-error" aria-role="alert">{{error}}</text>
   </view>
 
+  <view wx:if="{{timePresets.length}}" class="time-presets">
+    <text id="preset-label" class="meta preset-label">{{mode === 'target' ? m.presetTargetLabel : m.presetPaceLabel}}</text>
+    <view class="options {{mode === 'target' ? 'target-presets' : 'pace-presets'}}">
+      <button wx:for="{{timePresets}}" wx:key="seconds" id="{{mode}}-preset-{{item.seconds}}" class="choice numeric {{selectedPresetSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" aria-pressed="{{selectedPresetSeconds === item.seconds}}" data-kind="{{mode}}" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
+    </view>
+  </view>
+
   <view wx:if="{{finishDuration}}" id="result-card" class="result contour">
     <view class="result-content">
       <text wx:if="{{staleResult}}" id="stale-result" class="result-stale" aria-role="status">{{m.showingLastResult}}</text>
-      <text class="result-prefix">{{mode === 'target' ? m.byTarget : m.byPace}}</text>
       <view class="result-grid">
-        <text class="result-label">{{m.averagePacePerKm}}</text>
-        <text class="result-label">{{m.finishTime}}</text>
-        <text id="pace" class="numeric result-value {{mode === 'target' ? 'computed' : ''}}">{{fmt.pace(paceText)}}</text>
-        <text id="finish-duration" class="numeric result-value {{mode === 'pace' ? 'computed' : ''}}">{{finishDuration}}</text>
-      </view>
-      <view wx:if="{{finishArrival}}" class="result-arrival">
-        <text class="result-label">{{m.estimatedArrival}}</text>
-        <text class="numeric">{{finishArrival}}</text>
+        <view class="result-metric">
+          <text class="result-label">{{m.averagePace}}</text>
+          <view class="result-reading">
+            <text id="pace" class="numeric result-value {{mode === 'target' ? 'computed athletic' : ''}}">{{fmt.pace(paceText)}}</text>
+            <text class="result-unit">{{m.perKm}}</text>
+          </view>
+        </view>
+        <view class="result-metric result-metric--finish">
+          <text class="result-label">{{m.finishTime}}</text>
+          <text id="finish-duration" class="numeric result-value {{mode === 'pace' ? 'computed' : ''}}">{{finishDuration}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -124,11 +133,6 @@
       </view>
     </view>
   </block>
-
-  <text wx:if="{{timePresets.length}}" id="preset-label" class="meta preset-label">{{mode === 'target' ? m.presetTargetLabel : m.presetPaceLabel}}</text>
-  <view wx:if="{{timePresets.length}}" class="options {{mode === 'target' ? 'target-presets' : 'pace-presets'}}">
-    <button wx:for="{{timePresets}}" wx:key="seconds" id="{{mode}}-preset-{{item.seconds}}" class="choice numeric {{selectedPresetSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" aria-pressed="{{selectedPresetSeconds === item.seconds}}" data-kind="{{mode}}" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
-  </view>
 
   <block wx:if="{{finishDuration}}">
     <button id="open-splits" class="choice split-entry midnight-primary" disabled="{{staleResult}}" hover-class="control-hover" bindtap="onOpenSplits">

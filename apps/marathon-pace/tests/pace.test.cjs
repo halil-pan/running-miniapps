@@ -1147,14 +1147,13 @@ test('the favorites header lines up title, count and close as three columns', ()
   assert.match(wxss, /\.split-close \{[^}]*width:\s*44px;[^}]*min-height:\s*44px;/);
 });
 
-test('the preset row is captioned with the entry it belongs to', () => {
+test('the preset row is captioned and directly follows the time fields', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
-  assert.match(wxml, /<text wx:if="\{\{timePresets.length\}\}" id="preset-label" class="meta preset-label">\{\{mode === 'target' \? m\.presetTargetLabel : m\.presetPaceLabel\}\}<\/text>/);
+  assert.match(wxml, /<text id="preset-label" class="meta preset-label">\{\{mode === 'target' \? m\.presetTargetLabel : m\.presetPaceLabel\}\}<\/text>/);
   assert.ok(wxml.includes('aria-pressed="{{selectedPresetSeconds === item.seconds}}"'));
   const label = wxml.indexOf('id="preset-label"');
-  // The issue #28 flow places presets above the primary splits action, with forecast below.
-  assert.ok(label < wxml.indexOf('id="open-splits"'));
-  assert.ok(label > wxml.indexOf('id="result-card"'), 'the caption is not back in the first screen');
+  assert.ok(label > wxml.indexOf('id="pace-input-error"'), 'below both mode-specific input fields');
+  assert.ok(label < wxml.indexOf('id="result-card"'), 'presets belong to input, not results');
   assert.ok(label < wxml.indexOf('class="options {{mode'), 'the caption sits directly above its row');
 
   const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
@@ -1165,7 +1164,7 @@ test('the preset row is captioned with the entry it belongs to', () => {
   assert.equal(messagesFor('en').presetPaceLabel, 'Common paces');
 });
 
-test('the first screen runs distance, mode, time and the main result, and nothing else', () => {
+test('the home flow runs distance, mode, time and presets before the result', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
   // The three time entries share one template, so the target entry is the second call site.
   const firstScreen = ['class="distance-options"', 'id="mode-target"', "kind: 'target'", 'id="result-card"'];
@@ -1175,27 +1174,36 @@ test('the first screen runs distance, mode, time and the main result, and nothin
     return at;
   }, -1);
 
-  // Every secondary block sinks below the result card: presets, route, splits entry, forecast,
-  // the four result actions and the training entry.
+  // The route, splits entry, forecast, result actions and training stay below the result.
   const card = wxml.indexOf('id="result-card"');
-  for (const marker of ['-preset-', 'class="route"', 'id="open-splits"', 'id="open-forecast"',
+  for (const marker of ['class="route"', 'id="open-splits"', 'id="open-forecast"',
     'id="copy-plan"', 'id="share-plan"', 'id="export-image"', 'id="open-favorites"', 'id="open-training"']) {
     assert.equal(wxml.slice(0, card).includes(marker), false, `${marker} is not above the card`);
     assert.ok(wxml.indexOf(marker) > card, `${marker} sinks below the card`);
   }
   // The range no longer competes with the main readout or the four actions.
-  assert.ok(wxml.indexOf('class="result-readout"') < wxml.indexOf('class="pace-range"'));
+  assert.ok(card < wxml.indexOf('class="pace-range"'));
   assert.ok(wxml.indexOf('class="result-actions"') < wxml.indexOf('class="pace-range"'));
 });
 
-test('the main result carries a fixed prefix so a screenshot tells the two modes apart', () => {
+test('the home mode tabs are labeled once, with the active mode highlighting its computed result', () => {
   const wxml = readFileSync(new URL('../miniprogram/pages/index/index.wxml', `file://${__filename}`), 'utf8');
-  assert.match(wxml, /class="result-prefix">\{\{mode === 'target' \? m\.byTarget : m\.byPace\}\}</);
+  assert.match(wxml, /id="mode-target"[^>]*>\{\{m\.byTarget\}\}<\/button>/);
+  assert.match(wxml, /id="mode-pace"[^>]*>\{\{m\.byPace\}\}<\/button>/);
+  assert.doesNotMatch(wxml, /result-prefix/);
   const sticky = wxml.slice(wxml.indexOf('id="sticky-result"'), wxml.indexOf('id="sticky-copy-plan"'));
   assert.match(sticky, /m\.averagePacePerKm.*\{\{paceText\}\}.*m\.finishTime.*\{\{finishDuration\}\}/s);
   assert.doesNotMatch(sticky, /finishArrival/);
   const card = wxml.slice(wxml.indexOf('id="result-card"'), wxml.indexOf('id="result-empty"'));
-  assert.match(card, /m\.averagePacePerKm.*m\.finishTime.*fmt\.pace\(paceText\).*\{\{finishDuration\}\}.*result-arrival.*\{\{finishArrival\}\}/s);
+  assert.doesNotMatch(card, /m\.byTarget|m\.byPace/, 'the result does not repeat the mode buttons');
+  assert.match(card, /m\.averagePace.*id="pace".*fmt\.pace\(paceText\).*m\.perKm.*m\.finishTime.*id="finish-duration".*\{\{finishDuration\}\}/s);
+  assert.match(card, /mode === 'target' \? 'computed athletic' : ''/);
+  assert.match(card, /mode === 'pace' \? 'computed' : ''/);
+  assert.doesNotMatch(card, /finishArrival/, 'arrival has a dedicated place in the ruler');
+  const route = wxml.slice(wxml.indexOf('class="route"'), wxml.indexOf('id="open-splits"'));
+  assert.match(route, /m\.estimatedArrival.*id="finish-arrival".*finishArrival/s);
+  const wxss = readFileSync(new URL('../miniprogram/pages/index/index.wxss', `file://${__filename}`), 'utf8');
+  assert.match(wxss, /\.result-grid \{[^}]*grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
   assert.equal(messagesFor('zh-CN').averagePace, '平均配速');
   assert.equal(messagesFor('zh-CN').estimatedFinish, '预计完赛');
   assert.equal(messagesFor('en').averagePace, 'Avg pace');
