@@ -4,6 +4,13 @@
 - 关联：[Issue #3](https://github.com/halil-pan/running-of-the-day/issues/3) · [privacy-guide.md](privacy-guide.md) · [privacy-authorize.md](privacy-authorize.md)
 - 环境基线：基础库 `3.18.2`（`project.config.json`）、微信 iOS / Android 各一台、一个备用微信号（验分享落地页）、Wi-Fi 正常。
 
+## 手动录入动效回归
+
+按[共享动效验收清单](../../../../docs/design-system.md#动效验收清单)记录 AC-04。用合成数据手动录入，无需选择真实 FIT 文件。
+
+- [ ] 单独展开和收回「导入 FIT 文件」，再对「更多信息」重复。分开测试不滚动开合、展开后滚到底再收起。记录各阶段的滚动量、滚动上限、标题视口坐标及文档坐标（视口坐标加向下滚动量）。无滚动时标题不动，滚动上限缩小时允许视口随之回移，标题文档坐标应稳定。检查下方内容只做必要让位，已填摘要在收起后保留，再展开时值不丢失。
+- [ ] 两区分别在展开和收起途中连续反向，核对最后一次操作决定终态。每次点击只切换一次，展开本身不触发文件选择或导入。
+
 ## 0. 开始之前
 
 1. 把 AppID 写进 `project.private.config.json`（该文件已 gitignore，不要提交）：`{ "appid": "wxXXXXXXXXXXXX" }`；`project.config.json` 里保持 `touristappid` 便于他人导入。

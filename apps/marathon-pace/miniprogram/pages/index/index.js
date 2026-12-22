@@ -190,6 +190,7 @@ Page({
   data: {
     canOpenRotd: Boolean(companion.appId),
     openingRotd: false,
+    animateMode: false,
     ...languagePatch('zh-CN'),
     ...restorePlanPatch(defaultPlan),
     checkpointError: '',
@@ -282,7 +283,7 @@ Page({
     this.updateStickyResult(scrollTop);
   },
   onResize() {
-    this.setData({ navigation: homeNavigation() }, () => this.measureResultBottom(this._result));
+    this.setData({ navigation: homeNavigation(), animateMode: false }, () => this.measureResultBottom(this._result));
   },
   onBackToTop() {
     wx.pageScrollTo({ scrollTop: 0, duration: 300 });
@@ -290,6 +291,10 @@ Page({
   updateStickyResult(scrollTop) {
     const showStickyResult = Boolean(this._result?.ok && scrollTop >= this._resultBottom);
     if (showStickyResult !== this.data.showStickyResult) this.setData({ showStickyResult });
+  },
+  onDistanceTransitionEnd() {
+    // The immediate measurement may precede the last frame of the disclosure.
+    this.measureResultBottom(this._result);
   },
   measureResultBottom(result) {
     if (!result?.ok || result !== this._result) return;
@@ -315,12 +320,13 @@ Page({
     if (distanceIndex === this.data.distanceIndex) return;
     const patch = { distanceIndex, splitSelection: this.data.splitSelection === 'custom' ? 'custom' : '', checkpointErrorKey: '' };
     if (distanceIndex === distances.length) {
-      // Restore the last edit on mount; no write per keypress.
+      // Restore the last edit when reopening without writing per keypress.
       patch.customDistanceInitialValue = this.data.customDistance;
     }
     this.updateCalculation(patch);
   },
   onCustomInput(event) {
+    if (this.data.distanceIndex !== distances.length) return;
     this._pendingDistance = normalizeDistanceInput(event.detail.value);
     clearTimeout(this._distanceTimer);
     this._distanceTimer = setTimeout(() => this.updateCalculation(), DISTANCE_DEBOUNCE_MS);
@@ -330,7 +336,7 @@ Page({
     const previousMode = this.data.mode;
     if (mode === previousMode) return;
     if (this._pendingDistance !== undefined) this.updateCalculation();
-    const patch = { mode };
+    const patch = { mode, animateMode: true };
     // Keep the original input when returning from an unedited, rounded conversion.
     if (mode === this._modeSource) {
       this.updateCalculation(patch);
@@ -743,7 +749,9 @@ Page({
       }
     });
   },
-  dismissKeyboard() { wx.hideKeyboard(); },
+  dismissKeyboard() {
+    if (this.data.distanceIndex === distances.length) wx.hideKeyboard();
+  },
   updateCalculation(patch = {}, { initial = false } = {}) {
     clearTimeout(this._distanceTimer);
     this._distanceTimer = undefined;

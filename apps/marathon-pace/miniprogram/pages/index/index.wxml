@@ -54,15 +54,20 @@
     <view class="distance-options" aria-role="radiogroup" aria-label="{{m.distance}}">
       <button wx:for="{{distanceOptions}}" wx:key="*this" id="distance-{{index}}" class="choice {{distanceIndex === index ? 'selected' : ''}}" aria-pressed="{{distanceIndex === index}}" hover-class="control-hover" data-index="{{index}}" bindtap="onDistanceChange">{{item}}</button>
     </view>
-    <input wx:if="{{distanceIndex === 4}}" id="custom-distance" class="input" type="digit" value="{{customDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="input-placeholder" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
-    <text wx:if="{{errorField === 'distance'}}" id="distance-error" class="duration-error" aria-role="alert">{{error}}</text>
-    <view wx:if="{{distanceIndex === 4}}" class="custom-detail">
-      <text class="meta">{{m.distanceHint}}</text>
-      <button class="text-button keyboard-button" hover-class="control-hover" bindtap="dismissKeyboard">{{m.hideKeyboard}}</button>
+    <view class="distance-panel {{distanceIndex === 4 ? 'distance-panel--open' : ''}}" aria-hidden="{{distanceIndex !== 4}}" bindtransitionend="onDistanceTransitionEnd">
+      <view class="distance-panel__body">
+        <input disabled="{{distanceIndex !== 4}}" id="custom-distance" class="input" type="digit" value="{{customDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="input-placeholder" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
+        <text wx:if="{{errorField === 'distance'}}" id="distance-error" class="duration-error" aria-role="alert">{{error}}</text>
+        <view class="custom-detail">
+          <text class="meta">{{m.distanceHint}}</text>
+          <button class="text-button keyboard-button" disabled="{{distanceIndex !== 4}}" hover-class="control-hover" bindtap="dismissKeyboard">{{m.hideKeyboard}}</button>
+        </view>
+      </view>
     </view>
   </view>
 
   <view class="options mode-options" aria-role="radiogroup" aria-label="{{m.mode}}">
+    <view aria-hidden="true" class="mode-indicator {{animateMode ? 'mode-indicator--moving' : ''}} {{mode === 'pace' ? 'mode-indicator--pace' : ''}}"></view>
     <button id="mode-target" class="choice {{mode === 'target' ? 'selected' : ''}}" aria-pressed="{{mode === 'target'}}" hover-class="control-hover" data-mode="target" bindtap="onModeChange">{{m.byTarget}}</button>
     <button id="mode-pace" class="choice {{mode === 'pace' ? 'selected' : ''}}" aria-pressed="{{mode === 'pace'}}" hover-class="control-hover" data-mode="pace" bindtap="onModeChange">{{m.byPace}}</button>
   </view>
@@ -78,7 +83,7 @@
     <text wx:if="{{errorField === 'pace'}}" id="pace-input-error" class="duration-error" aria-role="alert">{{error}}</text>
   </view>
 
-  <view wx:if="{{timePresets.length}}" class="time-presets">
+  <view class="time-presets {{timePresets.length ? '' : 'time-presets--empty'}}" aria-hidden="{{!timePresets.length}}">
     <text id="preset-label" class="meta preset-label">{{mode === 'target' ? m.presetTargetLabel : m.presetPaceLabel}}</text>
     <view class="options {{mode === 'target' ? 'target-presets' : 'pace-presets'}}">
       <button wx:for="{{timePresets}}" wx:key="seconds" id="{{mode}}-preset-{{item.seconds}}" class="choice numeric {{selectedPresetSeconds === item.seconds ? 'selected' : ''}}" hover-class="control-hover" aria-pressed="{{selectedPresetSeconds === item.seconds}}" data-kind="{{mode}}" data-seconds="{{item.seconds}}" bindtap="onTimePreset">{{item.label}}</button>
@@ -92,7 +97,7 @@
         <view class="result-metric">
           <text class="result-label">{{m.averagePace}}</text>
           <view class="result-reading">
-            <text id="pace" class="numeric result-value {{mode === 'target' ? 'computed athletic' : ''}}">{{fmt.pace(paceText)}}</text>
+            <text id="pace" class="numeric result-value athletic {{mode === 'target' ? 'computed' : ''}}">{{fmt.pace(paceText)}}</text>
             <text class="result-unit">{{m.perKm}}</text>
           </view>
         </view>

@@ -175,6 +175,7 @@ test('FIT 缺少距离时保留手填距离与温度，确认后可保存解析�
   const { page, storage } = runtime();
   page.onLoad({ date: '2026-12-16' });
   page.onDistanceInput({ detail: { value: '4.2' } });
+  page.toggleMore();
   page.onTemperatureInput({ detail: { value: '-2.5' } });
   page.data.fitSummary = { ...importResult(null), distanceKm: null };
   page.applyFit();
@@ -275,7 +276,9 @@ test('有选填值或温度校验失败时主动展开更多信息；取消不�
   assert.equal(page.data.creating, false);
   page.toggleMore();
   assert.equal(page.data.showMore, false);
+  page.toggleMore();
   page.onTemperatureInput({ detail: { value: 'oops' } });
+  page.toggleMore();
   page.save();
   assert.equal(page.data.showMore, true);
   assert.ok(page.data.errors.temperature);
@@ -518,6 +521,7 @@ test('首页 FIT 帮助可关闭或直接导入，编辑页仍提供原生说明
   assert.match(nav[0], /mode=import&flow=create/);
   assert.equal(writes.length, 0);
 
+  page.toggleFit();
   page.openFitGuide();
   assert.equal(modals.length, 1);
   assert.match(modals[0].content, /运动 App.*导出.*FIT/);
@@ -636,6 +640,7 @@ test('ROTD 跟随微信语言打开和返回页面，未知语言回退中文，
   page.onShow();
   assert.equal(titles.at(-1), 'Run record');
   assert.equal(page.data.m.categoryNames.shoes, 'Shoes');
+  page.toggleFit();
   page.openFitGuide();
   assert.match(modals.at(-1).content, /File Transfer chat/);
   page.save();
@@ -748,4 +753,56 @@ test('首页转发只公开首页与固定品牌封面，文案随微信语言',
       ({ type, value }) => type === 'file' && '/' + value === expected.imageUrl,
     ),
   );
+});
+
+test('手动录入连续反向只切换对应区，保留选填值和错误，读取期间不收起', () => {
+  const { page, nav } = runtime();
+  page.onLoad({ date: '2026-12-09', mode: 'manual', flow: 'create' });
+  page.toggleMore();
+  page.onTemperatureInput({ detail: { value: '18' } });
+  page.onFeelingTap({ currentTarget: { dataset: { value: 1 } } });
+  page.toggleMore();
+  for (let i = 0; i < 12; i++) {
+    page.toggleFit();
+    assert.equal(page.data.showFit, i % 2 === 0);
+    assert.equal(page.data.showMore, false);
+    assert.equal(page.data.fitBusy, false);
+  }
+  for (let i = 0; i < 12; i++) {
+    page.toggleMore();
+    assert.equal(page.data.showMore, i % 2 === 0);
+    assert.equal(page.data.showFit, false);
+  }
+  assert.equal(page.data.temperatureInput, '18');
+  assert.equal(page.data.feeling, 1);
+  assert.equal(nav.length, 0);
+  page.setData({ showFit: true, fitBusy: true });
+  page.toggleFit();
+  assert.equal(page.data.showFit, true);
+  page.setData({ fitBusy: false, fitError: 'invalid' });
+  page.toggleFit();
+  assert.equal(page.data.showFit, false);
+  page.toggleFit();
+  assert.equal(page.data.fitError, 'invalid');
+});
+
+test('折叠后迟到的控件事件不能打开文件、帮助或改写摘要', () => {
+  const { page, modals } = runtime();
+  page.onLoad({ date: '2026-12-09', mode: 'manual' });
+  let imports = 0;
+  page.parseFitFile = () => imports++;
+  page.toggleFit();
+  page.importFit();
+  page.toggleFit();
+  page.importFit();
+  page.openFitGuide();
+  assert.equal(imports, 1);
+  assert.equal(modals.length, 0);
+  page.toggleMore();
+  page.onTemperatureInput({ detail: { value: '18' } });
+  page.toggleMore();
+  page.onTemperatureInput({ detail: { value: '19' } });
+  page.onFeelingTap({ currentTarget: { dataset: { value: 2 } } });
+  assert.equal(page.data.temperatureInput, '18');
+  assert.equal(page.data.feeling, null);
 });

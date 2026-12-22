@@ -1197,7 +1197,7 @@ test('the home mode tabs are labeled once, with the active mode highlighting its
   const card = wxml.slice(wxml.indexOf('id="result-card"'), wxml.indexOf('id="result-empty"'));
   assert.doesNotMatch(card, /m\.byTarget|m\.byPace/, 'the result does not repeat the mode buttons');
   assert.match(card, /m\.averagePace.*id="pace".*fmt\.pace\(paceText\).*m\.perKm.*m\.finishTime.*id="finish-duration".*\{\{finishDuration\}\}/s);
-  assert.match(card, /mode === 'target' \? 'computed athletic' : ''/);
+  assert.match(card, /result-value athletic .*mode === 'target' \? 'computed' : ''/);
   assert.match(card, /mode === 'pace' \? 'computed' : ''/);
   assert.doesNotMatch(card, /finishArrival/, 'arrival has a dedicated place in the ruler');
   const route = wxml.slice(wxml.indexOf('class="route"'), wxml.indexOf('id="open-splits"'));
@@ -1449,4 +1449,69 @@ test('card and band forward the generated file and the same recoverable 10 km pl
     assert.equal(restored.data.finishArrival, page.data.finishArrival);
   }
   assert.deepEqual(feedback, []);
+});
+
+test('rapid mode changes preserve the original marathon target until the pace is edited', () => {
+  const { page } = loadCalculatorPage({});
+  page.onDistanceChange(tapValue('index', 3));
+  page.onTimePreset({ currentTarget: { dataset: { kind: 'target', seconds: 14400 } } });
+  assert.equal(page.data.animateMode, false);
+  for (let i = 0; i < 12; i++) {
+    const mode = i % 2 ? 'target' : 'pace';
+    page.onModeChange(tapValue('mode', mode));
+    assert.equal(page.data.mode, mode);
+    assert.equal(page.data.animateMode, true);
+    assert.equal(page.data.targetDraft, '04:00:00');
+    assert.equal(page.data.timePresets.length, mode === 'target' ? 3 : 6);
+  }
+  assert.equal(page.data.finishDuration, '04:00:00');
+  page.onModeChange(tapValue('mode', 'pace'));
+  page.onTimePreset({ currentTarget: { dataset: { kind: 'pace', seconds: 300 } } });
+  page.onModeChange(tapValue('mode', 'target'));
+  assert.equal(page.data.targetDraft, '03:30:59');
+  page.onResize();
+  assert.equal(page.data.animateMode, false);
+});
+
+test('reversing custom distance during debounce keeps the draft and the final selection', () => {
+  const { page, flushTimers } = loadCalculatorPage({});
+  page.onDistanceChange(tapValue('index', 4));
+  page.onCustomInput({ detail: { value: '12.345' } });
+  page.onDistanceChange(tapValue('index', 3));
+  flushTimers();
+  assert.equal(page.data.distanceIndex, 3);
+  assert.equal(page.data.timePresets.length, 3);
+  page.onDistanceChange(tapValue('index', 4));
+  assert.equal(page.data.customDistanceInitialValue, '12.345');
+  assert.equal(page.data.timePresets.length, 0);
+});
+
+test('a late disclosure transition only refreshes the current sticky threshold', () => {
+  const { page, flushView, viewport } = loadCalculatorPage({});
+  page.onDistanceChange(tapValue('index', 4));
+  page.onDistanceChange(tapValue('index', 3));
+  viewport.resultBottom = 600;
+  viewport.scrollTop = 400;
+  flushView();
+  assert.equal(page.data.showStickyResult, false);
+  viewport.resultBottom = 380;
+  page.onDistanceTransitionEnd();
+  assert.equal(page.data.showStickyResult, true);
+  assert.equal(page.data.distanceIndex, 3);
+  page.onUnload();
+  page.onDistanceTransitionEnd();
+  assert.equal(page.data.distanceIndex, 3);
+});
+
+test('a closed distance panel ignores late input and keyboard events', () => {
+  let hides = 0;
+  const { page, flushTimers } = loadCalculatorPage(undefined, { hideKeyboard() { hides++; } });
+  putDistance(page, '12.3');
+  page.dismissKeyboard();
+  page.onDistanceChange(tapValue('index', 3));
+  putDistance(page, '99');
+  page.dismissKeyboard();
+  flushTimers();
+  assert.equal(hides, 1);
+  assert.equal(page.data.customDistance, '12.3');
 });

@@ -269,17 +269,21 @@ Page({
   },
 
   onTemperatureInput(event: InputEvent) {
+    if (!this.data.showMore) return;
     this.setData({ temperatureInput: event.detail.value, 'errors.temperature': '' });
   },
 
   onFeelingTap(event: TapEvent) {
+    if (!this.data.showMore) return;
     const value = Number(event.currentTarget.dataset.value) as RunFeeling;
     if (value >= 1 && value <= 5) {
       this.setData({ feeling: value === this.data.feeling ? null : value });
     }
   },
 
-  openFitGuide: showFitGuide,
+  openFitGuide() {
+    if (this.data.showFit) showFitGuide();
+  },
 
   toggleFit() {
     if (this.data.fitBusy) return;
@@ -292,14 +296,14 @@ Page({
 
   /** 入口：wx.chooseMessageFile（type: 'file'，extension: ['fit']） */
   importFit() {
-    void this.parseFitFile();
+    if (this.data.showFit) void this.parseFitFile();
   },
 
   async parseFitFile() {
     if (this.data.fitBusy) {
       return;
     }
-    this.setData({ fitBusy: true, fitError: '' });
+    this.setData({ showFit: true, fitBusy: true, fitError: '' });
 
     let tempFilePath = '';
     try {

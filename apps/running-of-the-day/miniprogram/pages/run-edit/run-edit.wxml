@@ -9,24 +9,28 @@
   <view wx:if="{{isDemo}}" class="edit__demo"><view class="tag tag--sun">{{m.demo}}</view></view>
 
   <button wx:if="{{!fromPoster && !fitCells.length}}" class="btn btn--ghost edit__disclosure fit-toggle" bindtap="toggleFit" aria-expanded="{{showFit}}" disabled="{{fitBusy}}">
-    <view class="row edit__disclosure-copy"><ui-icon name="file-text" size="18" /><text>{{showFit ? m.fitImport : m.importFitFile}}</text></view><ui-icon name="{{showFit ? 'chevron-up' : 'chevron-down'}}" size="16" />
+    <view class="row edit__disclosure-copy"><ui-icon name="file-text" size="18" /><text>{{m.importFitFile}}</text></view><ui-icon name="{{showFit ? 'chevron-up' : 'chevron-down'}}" size="16" />
   </button>
 
-  <view wx:if="{{!fromPoster && !fitCells.length && (showFit || fitBusy || fitError)}}" class="fit-import">
-    <view class="fit-import__head">
-      <view class="fit-import__copy">
-        <text class="fit-import__title">{{m.importActivity}}</text>
-        <text class="fit-import__hint">{{m.fitImportHint}}</text>
+  <view wx:if="{{!fromPoster && !fitCells.length}}" class="disclosure {{showFit ? 'disclosure--open' : ''}}" aria-hidden="{{!showFit}}">
+    <view class="disclosure__body">
+      <view class="fit-import">
+        <view class="fit-import__head">
+          <view class="fit-import__copy">
+            <text class="fit-import__title">{{m.importActivity}}</text>
+            <text class="fit-import__hint">{{m.fitImportHint}}</text>
+          </view>
+          <button class="btn btn--ghost fit-import__btn" bindtap="importFit" disabled="{{!showFit || fitBusy}}">
+            {{fitBusy ? m.readingFit : m.chooseChat}}
+          </button>
+        </view>
+
+        <button class="btn btn--ghost fit-guide-link" disabled="{{!showFit}}" bindtap="openFitGuide"><ui-icon name="circle-help" /><text>{{m.fitGuide}}</text></button>
+
+        <text wx:if="{{fitError}}" class="fit-import__error">{{fitError}}</text>
+
       </view>
-      <button class="btn btn--ghost fit-import__btn" bindtap="importFit" disabled="{{fitBusy}}">
-        {{fitBusy ? m.readingFit : m.chooseChat}}
-      </button>
     </view>
-
-    <button class="btn btn--ghost fit-guide-link" bindtap="openFitGuide"><ui-icon name="circle-help" /><text>{{m.fitGuide}}</text></button>
-
-    <text wx:if="{{fitError}}" class="fit-import__error">{{fitError}}</text>
-
   </view>
 
   <view wx:if="{{fitCells.length}}" class="fit-result">
@@ -137,35 +141,38 @@
       </view>
       <ui-icon name="{{showMore ? 'chevron-up' : 'chevron-down'}}" size="16" />
     </button>
-    <block wx:if="{{showMore}}">
-      <view class="field">
-        <view class="field__head">
-          <text class="field__label">{{m.runEffort}}</text>
-          <text class="field__meta">{{m.optional}}</text>
+    <view class="disclosure {{showMore ? 'disclosure--open' : ''}}" aria-hidden="{{!showMore}}">
+      <view class="disclosure__body">
+        <view class="field">
+          <view class="field__head">
+            <text class="field__label">{{m.runEffort}}</text>
+            <text class="field__meta">{{m.optional}}</text>
+          </view>
+          <view class="feelings">
+            <button
+              wx:for="{{feelings}}"
+              wx:key="value"
+              class="feeling {{feeling === item.value ? 'feeling--active' : ''}}"
+              data-value="{{item.value}}"
+              disabled="{{!showMore}}"
+              bindtap="onFeelingTap"
+              aria-pressed="{{feeling === item.value}}"
+            >
+              <text class="feeling__label">{{feeling === item.value ? '✓ ' : ''}}{{m.feeling[item.value]}}</text>
+            </button>
+          </view>
         </view>
-        <view class="feelings">
-          <button
-            wx:for="{{feelings}}"
-            wx:key="value"
-            class="feeling {{feeling === item.value ? 'feeling--active' : ''}}"
-            data-value="{{item.value}}"
-            bindtap="onFeelingTap"
-            aria-pressed="{{feeling === item.value}}"
-          >
-            <text class="feeling__label">{{feeling === item.value ? '✓ ' : ''}}{{m.feeling[item.value]}}</text>
-          </button>
-        </view>
-      </view>
 
-      <view class="field">
-        <view class="field__head">
-          <text class="field__label">{{m.temperatureC}}</text>
-          <text class="field__meta">{{m.optional}}</text>
+        <view class="field">
+          <view class="field__head">
+            <text class="field__label">{{m.temperatureC}}</text>
+            <text class="field__meta">{{m.optional}}</text>
+          </view>
+          <input disabled="{{!showMore}}" class="text-input" value="{{temperatureInput}}" placeholder="{{m.temperatureExample}}" maxlength="8" cursor-spacing="100" aria-label="{{m.temperatureAccessibility}}" bindinput="onTemperatureInput" />
+          <text wx:if="{{errors.temperature}}" class="field__error">{{errors.temperature}}</text>
         </view>
-        <input class="text-input" value="{{temperatureInput}}" placeholder="{{m.temperatureExample}}" maxlength="8" cursor-spacing="100" aria-label="{{m.temperatureAccessibility}}" bindinput="onTemperatureInput" />
-        <text wx:if="{{errors.temperature}}" class="field__error">{{errors.temperature}}</text>
       </view>
-    </block>
+    </view>
   </view>
 
   <view wx:if="{{!fitCells.length}}" class="edit__actions">

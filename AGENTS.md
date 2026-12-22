@@ -2,6 +2,7 @@
 
 从 [文档导航](docs/index.md) 按任务查阅。[工程架构](docs/architecture.md)、[产品原则](docs/product-principles.md)、[设计规范](docs/design-system.md) 和 [发布与回滚](docs/release.md) 分别负责对应的共用约束。
 
+- 涉及交互反馈或过渡时，按[共享动效规范](docs/design-system.md#共享动效)用项目内 transitions-dev 选型、transitions-polish 评审，交付时附选型理由和分端验收记录。
 - 先定范围。改 ROTD 前读 [ROTD 规则](apps/running-of-the-day/AGENTS.md)；改配速前读 [配速规则](apps/marathon-pace/AGENTS.md)。共享改动读所有受影响的应用规则。即使工具不自动加载嵌套规则，也要手动读取。
 - 应用规则补充本目录的产品差异，不解除仓库的数据隔离、生成物和授权边界。历史文档仅供溯源；发现当前规则冲突时先核对来源，不擅自改变产品行为或发布边界。
 - 保持 AppID、账号、数据、存储键和发布独立。不要提交私有配置、真实 FIT、用户照片或其他真实调试数据。小程序运行时只能读取自己的工程文件。
