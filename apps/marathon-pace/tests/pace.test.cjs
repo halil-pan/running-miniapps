@@ -1451,6 +1451,25 @@ test('card and band forward the generated file and the same recoverable 10 km pl
   assert.deepEqual(feedback, []);
 });
 
+for (const reselect of [false, true]) {
+  test(`first visit switches modes without a preset (reselect full marathon: ${reselect})`, () => {
+    const { page } = loadCalculatorPage({}, {}, { firstVisit: true });
+    if (reselect) page.onDistanceChange(tapValue('index', 3));
+    assert.equal(page.data.emptyResult, true);
+    for (let i = 0; i < 12; i++) {
+      const mode = i % 2 ? 'target' : 'pace';
+      page.onModeChange(tapValue('mode', mode));
+      assert.equal(page.data.mode, mode, `switch ${i + 1}`);
+      assert.equal(page.data.emptyResult, false);
+      assert.equal(page.data.animateMode, true);
+      assert.equal(page.data.selectedPresetSeconds, mode === 'pace' ? 341 : 14400);
+      assert.equal(page.data.targetDraft, '04:00:00');
+      assert.equal(page.data.paceDraft, '00:05:41');
+      assert.equal(page.data.finishDuration, mode === 'pace' ? '03:59:48' : '04:00:00');
+    }
+  });
+}
+
 test('rapid mode changes preserve the original marathon target until the pace is edited', () => {
   const { page } = loadCalculatorPage({});
   page.onDistanceChange(tapValue('index', 3));

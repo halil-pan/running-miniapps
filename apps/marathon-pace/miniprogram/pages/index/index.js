@@ -342,7 +342,8 @@ Page({
       this.updateCalculation(patch);
       return;
     }
-    const result = this._result;
+    // The first visit has editable defaults but no displayed result to convert yet.
+    const result = this._result ?? calculate(calculationInput(this.data), createTranslator(this.data.locale));
     if (result.ok) {
       const seconds = mode === 'pace' ? Math.round(result.paceSeconds) : result.targetSeconds;
       if (seconds >= 1 && seconds <= MAX_TARGET_SECONDS) {

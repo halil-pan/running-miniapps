@@ -95,8 +95,29 @@ const automator = require('miniprogram-automator');
     await scrollTo(0);
     await screenshot('first-visit');
 
-    // The first input change renders the default plan that the rest of the run expects.
-    // Presets, the route, the splits entry and the action row all sit below the result card now.
+    // Exercise the empty card before a picker or preset can populate the calculation.
+    const modeButtons = { pace: await get('#mode-pace'), target: await get('#mode-target') };
+    const switches = [];
+    for (let i = 0; i < 12; i++) {
+      const mode = i % 2 ? 'target' : 'pace';
+      await modeButtons[mode].tap();
+      await waitForData('mode', mode);
+      const actual = await page.data('mode');
+      const selected = [];
+      for (const [name, button] of Object.entries(modeButtons)) {
+        const active = (await button.attribute('class')).split(/\s+/).includes('selected');
+        assert.equal(active, name === mode, `switch ${i + 1}: ${name} selected`);
+        assert.equal(await button.attribute('aria-pressed'), String(active));
+        if (active) selected.push(name);
+      }
+      assert.equal(actual, mode);
+      assert.equal(await page.data('targetDraft'), '04:00:00');
+      assert.equal(await page.data('paceDraft'), '00:05:41');
+      assert.deepEqual(exceptions, []);
+      switches.push({ actual, selected });
+      if (i === 0) await screenshot('first-switch-pace');
+    }
+    steps.push({ name: 'first-visit-mode-switches', switches });
     await select('#target-picker', [4, 0, 0]);
     const restored = await page.data();
     assert.equal(restored.emptyResult, false);
