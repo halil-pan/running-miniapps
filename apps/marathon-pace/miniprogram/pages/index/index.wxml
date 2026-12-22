@@ -56,7 +56,9 @@
     </view>
     <view class="distance-panel {{distanceIndex === 4 ? 'distance-panel--open' : ''}}" aria-hidden="{{distanceIndex !== 4}}" bindtransitionend="onDistanceTransitionEnd">
       <view class="distance-panel__body">
-        <input disabled="{{distanceIndex !== 4}}" id="custom-distance" class="input" type="digit" value="{{customDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="input-placeholder" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
+        <!-- Unmount the native field immediately. Keep the row height while the grid closes. -->
+        <input wx:if="{{distanceIndex === 4}}" id="custom-distance" class="input" type="digit" value="{{customDistanceInitialValue}}" maxlength="9" placeholder="{{m.customDistance}}" placeholder-class="input-placeholder" confirm-type="done" bindinput="onCustomInput" bindconfirm="dismissKeyboard" />
+        <view wx:else class="input" aria-hidden="true"></view>
         <text wx:if="{{errorField === 'distance'}}" id="distance-error" class="duration-error" aria-role="alert">{{error}}</text>
         <view class="custom-detail">
           <text class="meta">{{m.distanceHint}}</text>
@@ -97,7 +99,7 @@
         <view class="result-metric">
           <text class="result-label">{{m.averagePace}}</text>
           <view class="result-reading">
-            <text id="pace" class="numeric result-value athletic {{mode === 'target' ? 'computed' : ''}}">{{fmt.pace(paceText)}}</text>
+            <text id="pace" class="numeric result-value athletic {{mode === 'target' ? 'computed' : ''}} {{paceText.length > 5 ? 'pace-long' : ''}}">{{fmt.pace(paceText)}}</text>
             <text class="result-unit">{{m.perKm}}</text>
           </view>
         </view>

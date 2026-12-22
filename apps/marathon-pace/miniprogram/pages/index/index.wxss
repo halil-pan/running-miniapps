@@ -65,6 +65,8 @@
 .result-reading { display:flex; flex-wrap:wrap; gap:1px 6px; align-items:baseline; }
 .result-value { font-size:clamp(22px,7.1vw,32px); font-weight:900; line-height:1.12; overflow-wrap:anywhere; }
 .result-content .computed,.sticky-result .computed { color:var(--accent); font-weight:900; }
+.result-reading .athletic { font-family:"Arial Black",var(--font-motion); letter-spacing:0; -webkit-text-stroke:.02em currentColor; }
+.result-reading .pace-long { font-family:var(--font-reading); -webkit-text-stroke-width:.035em; }
 .result-unit { white-space:nowrap; color:var(--muted); font:500 13px/1.4 var(--font-sans); }
 .result-stale { display:block; color:var(--error-ink); }
 .result-empty { min-height:110px; display:flex; align-items:center; gap:15px; padding:18px 10px; color:var(--muted); border-bottom:1px solid var(--rule); }

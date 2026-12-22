@@ -71,6 +71,13 @@ const automator = require('miniprogram-automator');
     const initial = await page.data();
     // Storage was cleared above, so this is a first visit: inputs keep their defaults
     // but the result card stays empty until the user changes an input.
+    const checkClosedDistance = async () => {
+      assert.equal(await page.$('#custom-distance'), null, 'the native input must be unmounted');
+      assert.equal((await (await get('.distance-panel')).size()).height, 0);
+      assert.equal(await (await get('#mode-target')).text(), '按目标用时');
+      assert.equal(await (await get('#mode-pace')).text(), '按配速');
+    };
+    await checkClosedDistance();
     assert.equal(initial.distanceIndex, 3);
     assert.equal(initial.mode, 'target');
     assert.deepEqual(initial.targetValue, [4, 0, 0]);
@@ -184,6 +191,28 @@ const automator = require('miniprogram-automator');
     await tapAtTop('#distance-2');
     assert.equal(await (await get('#pace')).text(), '6′00″');
     assert.equal(await (await get('#finish-duration')).text(), '02:06:35');
+    await tap('#pace-preset-270');
+    for (let i = 0; i < 3; i++) {
+      await (await get('#distance-4')).tap();
+      await page.waitFor(50);
+      await (await get('#distance-2')).tap();
+      await waitForData('distanceIndex', 2);
+      assert.equal(await page.$('#custom-distance'), null);
+    }
+    await page.waitFor(300);
+    await checkClosedDistance();
+    assert.equal(await (await get('#pace')).text(), '4′30″');
+    assert.equal(await (await get('#finish-duration')).text(), '01:34:56');
+    assert.deepEqual((await page.data('rows')).map(row => row.time),
+      ['00:22:30', '00:45:00', '01:07:30', '01:30:00', '01:34:56']);
+    await screenshot('half-marathon-430');
+    await tap('#distance-0');
+    await select('#pace-picker', [4, 47, 59]);
+    assert.equal(await (await get('#pace')).text(), '04:47:59');
+    await screenshot('long-pace');
+    steps.push({ name: 'half-marathon-430-and-long-pace', reversals: 3 });
+    await tap('#distance-2');
+    await select('#pace-picker', [0, 6, 0]);
     await tap('#distance-4');
     assert.equal(await (await get('#custom-distance')).value(), '12.345');
     assert.equal(await (await get('#pace')).text(), '6′00″');

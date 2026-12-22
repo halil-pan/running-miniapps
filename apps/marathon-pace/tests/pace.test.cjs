@@ -1515,3 +1515,38 @@ test('a closed distance panel ignores late input and keyboard events', () => {
   assert.equal(hides, 1);
   assert.equal(page.data.customDistance, '12.3');
 });
+
+test('half marathon at 4:30 keeps five splits across disclosure reversals and reload', () => {
+  const entries = new Map();
+  const wx = {
+    getStorageSync: key => entries.get(key),
+    setStorageSync: (key, value) => entries.set(key, structuredClone(value))
+  };
+  const { page, flushTimers } = loadCalculatorPage({}, wx, { firstVisit: true });
+  const distance = index => page.onDistanceChange(tapValue('index', index));
+  const check = ({ data }) => {
+    assert.equal(data.distanceIndex, 2);
+    assert.equal(data.mode, 'pace');
+    assert.equal(data.paceText, '04:30');
+    assert.equal(data.finishDuration, '01:34:56');
+    assert.deepEqual(Array.from(data.rows, row => row.time),
+      ['00:22:30', '00:45:00', '01:07:30', '01:30:00', '01:34:56']);
+  };
+  distance(2);
+  page.onModeChange(tapValue('mode', 'pace'));
+  page.onTimePreset({ currentTarget: { dataset: { kind: 'pace', seconds: 270 } } });
+  check(page);
+  for (const value of ['', '12.3']) {
+    distance(4);
+    putDistance(page, value);
+    distance(2);
+    putDistance(page, '99');
+    flushTimers();
+    check(page);
+    distance(4);
+    assert.equal(page.data.customDistanceInitialValue, value);
+    distance(2);
+  }
+  page.onHide();
+  check(loadCalculatorPage({}, wx).page);
+});
