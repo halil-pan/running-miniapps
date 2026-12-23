@@ -243,12 +243,17 @@ async function main() {
     const original = await save(page, 'filter-original', 1080);
     const chooseFilter = (filter) =>
       page.callMethod('chooseFilter', { currentTarget: { dataset: { filter } } });
-    for (const filter of ['dusk', 'pan', 'light', 'trail']) {
+    for (const filter of ['dusk', 'pan', 'light', 'film', 'trail']) {
       await chooseFilter(filter);
       const filtered = await save(page, 'filter-' + filter, 1080);
       assert.equal((await page.data('model')).layout.photoFilter, filter);
       assert.equal(await page.data('photoNotice'), '');
       assert.ok(!filtered.equals(original), filter);
+      if (filter === 'film') {
+        assert.ok(!(await page.$('.filter-strength')));
+        await tool.callWxMethod('hideToast');
+        await shot('film-controls');
+      }
     }
     await tool.callWxMethod('hideToast');
     await shot('filter-controls');

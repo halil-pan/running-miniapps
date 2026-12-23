@@ -179,6 +179,8 @@ export async function drawPoster(
   const source = layer ?? canvas;
   const chosen = model.photo ? await loadPhoto(source, model.photo) : null;
   if (!canDraw()) return null;
+  // A failed film render must never mark a substitute background as exportable.
+  if (photoFilter === 'film' && !chosen) throw new Error('Film photo unavailable');
   const photo = chosen ?? (await loadPhoto(source, DEFAULT_PHOTO));
   if (!canDraw()) return null;
 

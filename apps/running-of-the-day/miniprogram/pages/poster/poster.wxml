@@ -69,10 +69,10 @@
           </view>
         </view>
         <view wx:elif="{{activePanel === 'photo'}}" id="poster-panel-photo" class="poster-panel">
-          <view class="filter-options">
-            <button wx:for="{{filters}}" wx:key="*this" class="btn btn--small poster-option {{(model.layout.photoFilter || 'original') === item ? 'poster-option--selected' : ''}}" data-filter="{{item}}" bindtap="chooseFilter" aria-pressed="{{(model.layout.photoFilter || 'original') === item}}" disabled="{{photoBusy || exporting || sharing}}">{{m.photoFilters[item]}}</button>
+          <view class="filter-options {{model.photo ? 'filter-options--photo' : ''}}">
+            <button wx:for="{{filters}}" wx:if="{{item !== 'film' || model.photo}}" wx:key="*this" class="btn btn--small poster-option {{(model.layout.photoFilter || 'original') === item ? 'poster-option--selected' : ''}}" data-filter="{{item}}" bindtap="chooseFilter" aria-pressed="{{(model.layout.photoFilter || 'original') === item}}" disabled="{{photoBusy || exporting || sharing}}">{{m.photoFilters[item]}}</button>
           </view>
-          <view wx:if="{{model.layout.photoFilter && model.layout.photoFilter !== 'original'}}" class="filter-strength">
+          <view wx:if="{{model.layout.photoFilter && model.layout.photoFilter !== 'original' && model.layout.photoFilter !== 'film'}}" class="filter-strength">
             <text>{{m.filterStrength}}</text>
             <slider min="0" max="100" step="1" value="{{strength}}" show-value activeColor="var(--sun)" block-size="20" aria-label="{{m.filterStrength}}" bindchange="changeStrength" disabled="{{photoBusy || exporting || sharing}}" />
           </view>

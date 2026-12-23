@@ -41,6 +41,7 @@ export const POSTER_RATIOS = Object.keys(POSTER_HEIGHTS) as PosterRatio[];
 export function filterStrength(layout: PosterLayout) {
   const filter = layout.photoFilter;
   if (!filter || filter === 'original') return 0;
+  if (filter === 'film') return 50;
   return (
     layout.strengths?.[filter] ?? (filter === 'trail' ? layout.trailStrength : undefined) ?? 50
   );
@@ -48,7 +49,7 @@ export function filterStrength(layout: PosterLayout) {
 export function normalizePosterLayout(layout?: Partial<PosterLayout>): PosterLayout {
   const strengths: FilterStrengths = {};
   for (const key of PHOTO_FILTERS) {
-    if (key === 'original') continue;
+    if (key === 'original' || key === 'film') continue;
     const v = layout?.strengths?.[key];
     if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100) strengths[key] = v;
   }

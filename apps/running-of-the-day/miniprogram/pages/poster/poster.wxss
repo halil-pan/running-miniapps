@@ -565,6 +565,9 @@ button.poster-retry__action::after {
   gap: 4px;
   margin-bottom: 8px;
 }
+.filter-options--photo {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .ratio-options {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }

@@ -49,6 +49,7 @@ export function buildPosterData(entry: DayEntry, library: GearItem[]) {
     .map((id) => library.find((item) => item.id === id))
     .filter((item): item is GearItem => Boolean(item));
   const layout = normalizePosterLayout(entry.posterLayout);
+  if (!entry.photo?.path && layout.photoFilter === 'film') layout.photoFilter = 'original';
   return {
     dateLabel: `${formatDateSlash(run.date)} / ${run.date.slice(0, 4)}`,
     distance: formatDistance(run.distanceKm),

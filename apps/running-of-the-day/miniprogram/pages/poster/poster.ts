@@ -268,7 +268,10 @@ Page({
             continue;
           }
           this.setData({
-            previewError: error instanceof Error ? error.message : t('previewFailed'),
+            previewError:
+              model.layout.photoFilter !== 'film' && error instanceof Error
+                ? error.message
+                : t('previewFailed'),
           });
         }
       }
@@ -298,6 +301,7 @@ Page({
   chooseFilter(event: WechatMiniprogram.BaseEvent) {
     const layout = this.data.model?.layout;
     const filter = PHOTO_FILTERS.find((f) => f === event.currentTarget.dataset.filter);
+    if (filter === 'film' && !this.data.model?.photo) return;
     if (layout && filter && filter !== (layout.photoFilter ?? 'original'))
       this.updateLayout({ ...layout, photoFilter: filter });
   },
@@ -307,6 +311,7 @@ Page({
     if (
       layout?.photoFilter &&
       layout.photoFilter !== 'original' &&
+      layout.photoFilter !== 'film' &&
       Number.isInteger(value) &&
       value >= 0 &&
       value <= 100 &&

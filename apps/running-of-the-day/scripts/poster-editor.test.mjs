@@ -540,6 +540,12 @@ test('photo filters preserve alpha, original pixels at zero, and distinct trail 
   };
   const original = Buffer.from(source.buffer);
   assert.ok(original.equals(render('original')));
+  const film = render('film');
+  assert.ok(!original.equals(film));
+  for (let round = 0; round < 10; round++) {
+    assert.ok(original.equals(render('original')));
+    assert.ok(film.equals(render('film')));
+  }
   assert.ok(original.equals(render('trail', 0)));
   assert.ok(render('trail').equals(render('trail', 50)));
   for (const name of ['pan', 'light', 'dusk', 'trail']) {
@@ -664,7 +670,7 @@ test('切滤镜时只从独立半尺寸画布合成，禁止海报自绘；原�
   await render('original');
   await render('dusk', '1:1', 0);
   assert.equal(layers.length, 0);
-  for (const filter of ['dusk', 'pan', 'light', 'trail']) {
+  for (const filter of ['dusk', 'pan', 'light', 'trail', 'film']) {
     const { src, args } = await render(filter);
     assert.equal(layers.length, 1);
     assert.equal(src, layers[0]);
@@ -715,4 +721,72 @@ test('data view keeps the real option values and distinguishes unavailable from 
   assert.match(data, /disabled="{{!item.value \|\| exporting \|\| sharing \|\| photoBusy}}"/);
   assert.match(data, /m.noData : m.notEntered/);
   assert.match(data, /poster-choice__value">{{item.value}}/);
+});
+
+test('柔焦胶片固定强度，保留暗部层次、压低高光，颗粒不改变色相差值', () => {
+  const { load } = runtime();
+  const { normalizePosterLayout, filterStrength } = load('miniprogram/services/poster-layout.ts');
+  const layout = normalizePosterLayout({ photoFilter: 'film', strengths: { film: 0 } });
+  assert.equal(filterStrength(layout), 50);
+  assert.equal(layout.strengths?.film, undefined);
+  const { filterPhoto, FILTER_WIDTH } = load('miniprogram/services/photo-filter.ts');
+  const average = (v) => {
+    const d = new Uint8ClampedArray(FILTER_WIDTH * 4).fill(v);
+    filterPhoto(d, 'film');
+    const green = d.filter((_, i) => i % 4 === 1);
+    if (v === 128) {
+      assert.ok(new Set(green).size > 30);
+      for (let i = 0; i < d.length; i += 4) {
+        assert.equal(d[i] - d[i + 2], 10);
+        assert.equal(d[i + 3], v);
+      }
+    }
+    return green.reduce((a, b) => a + b, 0) / green.length;
+  };
+  assert.ok(average(0) < average(16));
+  assert.ok(average(128) > 120);
+  assert.ok(average(255) < 245);
+});
+
+test('柔焦处理失败阻止旧图保存和分享，重试成功后复用同一 PNG 并防重入', async () => {
+  let fail = true;
+  const saved = [],
+    shared = [];
+  const { page } = previewPage({
+    createOffscreenCanvas({ width, height }) {
+      const layer = Object.assign(canvasSpy(), { width, height });
+      const ctx = layer.getContext();
+      ctx.getImageData = () => {
+        if (fail) throw new Error('read pixels failed');
+        return { data: new Uint8ClampedArray(width * height * 4) };
+      };
+      return layer;
+    },
+    canIUse: () => true,
+    showShareImageMenu: ({ path, complete }) => {
+      shared.push(path);
+      complete();
+    },
+    requirePrivacyAuthorize: ({ success }) => success({}),
+    showToast: () => {},
+    getFileSystemManager: () => ({ unlink: () => {} }),
+  });
+  page.data.model.layout.photoFilter = 'film';
+  page.data.model.photo = 'scene';
+  Object.assign(page.data, { previewVersion: 2, renderedVersion: 1, previewPath: 'old.png' });
+  page.getPosterCanvas = async () => canvasSpy();
+  page.canvasToFile = async () => 'film.png';
+  page.resetPosterCanvas = async () => {};
+  page.saveToAlbum = async (file) => saved.push(file);
+  await page.renderPreview();
+  assert.match(page.data.previewError, /重试/);
+  await page.savePoster();
+  page.sharePoster();
+  assert.deepEqual([saved, shared], [[], []]);
+  fail = false;
+  await page.renderPreview();
+  assert.equal(page.data.previewError, '');
+  await Promise.all([page.savePoster(), page.savePoster()]);
+  page.sharePoster();
+  assert.deepEqual([saved, shared], [['film.png'], ['film.png']]);
 });

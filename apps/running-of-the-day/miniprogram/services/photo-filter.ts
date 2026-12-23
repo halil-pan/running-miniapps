@@ -13,6 +13,7 @@ export function filterPhoto(d: Uint8ClampedArray, filter: PhotoFilter, value = 5
   const H = d.length / (W * 4);
   if (!Number.isInteger(H) || H < 1) throw new Error('Unexpected photo size');
   if (filter === 'original' || value === 0) return;
+  if (filter === 'film') return softFilm(d, H);
   const amount = value / 50;
   const mix = Math.min(1, amount);
   const boost = Math.max(0, amount - 1);
@@ -162,6 +163,46 @@ function lightTrails(d: Uint8ClampedArray, H: number, amount: number) {
         d[i + c] =
           (1 - mix) * d[i + c] + mix * (v + ((255 - v) * gain * light) / (light + 103 / amount));
       }
+    }
+  }
+}
+
+// Separable [1, 2, 1] blur with clamped edges. Finish each axis before
+// writing over its inputs, keeping only the preceding pixel per channel.
+function softFilm(d: Uint8ClampedArray, height: number) {
+  const stride = 4 * W;
+  for (let y = 0; y < height; y++) {
+    const start = y * stride;
+    for (let c = 0; c < 3; c++) {
+      let previous = d[start + c];
+      for (let i = start + c; i < start + stride; i += 4) {
+        const current = d[i];
+        const next = i + 4 < start + stride ? d[i + 4] : current;
+        d[i] = (previous + 2 * current + next) / 4;
+        previous = current;
+      }
+    }
+  }
+
+  // Restart the same xorshift sequence on every render. One triangular
+  // luminance sample per pixel keeps grain neutral and tied to the crop.
+  let seed = 0x51f15e;
+  const above = new Uint8Array(stride);
+  for (let i = 0; i < d.length; i += 4) {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    const grain = ((seed & 255) + ((seed >>> 8) & 255) - 255) / 8;
+    for (let c = 0; c < 3; c++) {
+      const j = i + c;
+      const x = j % stride;
+      const current = d[j];
+      const top = j < stride ? current : above[x];
+      const bottom = j + stride < d.length ? d[j + stride] : current;
+      above[x] = current;
+      const v = (top + 2 * current + bottom) / 4;
+      // Lift shadows gently and roll off the highlights.
+      d[j] = 10 + v * (1 - v * 0.00044) + (1 - c) * 5 + grain;
     }
   }
 }

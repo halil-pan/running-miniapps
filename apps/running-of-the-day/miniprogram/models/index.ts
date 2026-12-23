@@ -85,12 +85,12 @@ export type PosterMetric = 'time' | 'pace' | 'feeling' | 'temperature' | 'heartR
 export type PosterCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type PosterBrandMode = 'logo' | 'name' | 'hidden';
 
-export const PHOTO_FILTERS = ['original', 'dusk', 'pan', 'light', 'trail'] as const;
+export const PHOTO_FILTERS = ['original', 'dusk', 'pan', 'light', 'trail', 'film'] as const;
 export type PhotoFilter = (typeof PHOTO_FILTERS)[number];
 
 export const POSTER_HEIGHTS = { '1:1': 1080, '3:4': 1440, '4:5': 1350, '9:16': 1920 } as const;
 export type PosterRatio = keyof typeof POSTER_HEIGHTS;
-export type FilterStrengths = Partial<Record<Exclude<PhotoFilter, 'original'>, number>>;
+export type FilterStrengths = Partial<Record<Exclude<PhotoFilter, 'original' | 'film'>, number>>;
 export interface PosterLayout {
   ratio?: PosterRatio;
   strengths?: FilterStrengths;
