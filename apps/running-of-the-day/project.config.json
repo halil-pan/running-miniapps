@@ -25,18 +25,30 @@
       "outputPath": ""
     },
     "swc": false,
-    "disableSWC": true
+    "disableSWC": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false
   },
   "packOptions": {
     "ignore": [
       {
-        "type": "folder",
-        "value": "docs"
+        "value": "docs",
+        "type": "folder"
       }
     ],
     "include": [
-      { "type": "folder", "value": "assets/brands" },
-      { "type": "file", "value": "assets/ui/home-share.png" }
+      {
+        "value": "assets/brands",
+        "type": "folder"
+      },
+      {
+        "value": "assets/ui/home-share.png",
+        "type": "file"
+      }
     ]
   },
   "editorSetting": {
@@ -47,5 +59,6 @@
     "miniprogram": {
       "list": []
     }
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }

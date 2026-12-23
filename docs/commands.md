@@ -15,3 +15,9 @@
 模板应用可继承命令目录的 profile；新增或改写个别脚本时，只在应用条目补实际差异。用 `pnpm run help new:app` 查预览与创建。
 
 新增、删除、重命名脚本或改变其参数、依赖与副作用时，更新同一命令目录条目；不要复制维护另一份完整清单。
+
+## 公开微信配置保护
+
+公开的 `apps/*/project.config.json` 必须使用 `touristappid`。真实 AppID 保存在被忽略的 `project.private.config.json`。需要修改公开配置才能执行的工具操作应使用隔离副本。
+
+仓库提供 `.githooks/pre-commit`，每个克隆可执行 `git config --local core.hooksPath .githooks` 启用。钩子检查暂存区的公开 AppID 和私有配置文件。也可手动运行 `node scripts/check-staged-config.mjs`。根仓库检查同时校验工作区的公开配置。
