@@ -11,15 +11,25 @@
 <rotd-nav title="{{m.posterPreview}}" />
 <view class="page poster-page {{model ? 'poster-page--editing' : ''}}">
   <canvas wx:for="{{canvasInstances}}" wx:key="id" type="2d" id="{{item.id}}" class="export-canvas" aria-hidden="true"></canvas>
-  <block wx:if="{{model}}">
+  <block wx:if="{{zoomed}}">
+    <view class="poster-head">
+      <text class="muted">{{m.panPoster}}</text>
+      <button class="btn btn--ghost btn--small poster-close" bindtap="closeDetails">{{m.close}}</button>
+    </view>
+    <scroll-view class="poster-details" scroll-x scroll-y>
+      <image class="poster-detail-image" src="{{previewPath}}" mode="widthFix" aria-label="{{m.posterPreview}}" />
+    </scroll-view>
+  </block>
+  <block wx:elif="{{model}}">
     <view wx:if="{{isCreating}}" class="poster-steps" aria-label="{{m.stepThree}}">
       <text>{{m.stepData}}</text><text>{{m.stepGear}}</text><text class="poster-steps__current">{{m.stepShare}}</text>
     </view>
     <view class="poster-head">
-      <button class="btn btn--ghost btn--small" bindtap="goEdit" disabled="{{exporting || sharing || photoBusy}}"><ui-icon name="pencil" size="{{20}}" /><text>{{m.editRun}}</text></button>
+      <button class="btn btn--ghost btn--small poster-zoom" bindtap="openDetails" disabled="{{!previewPath || previewBusy || previewError || renderedVersion !== previewVersion || exporting || photoBusy || sharing}}">{{m.zoomPoster}}</button>
+      <button class="btn btn--ghost btn--small poster-edit" bindtap="goEdit" disabled="{{exporting || sharing || photoBusy}}"><ui-icon name="pencil" size="{{20}}" /><text>{{m.editRun}}</text></button>
     </view>
     <view class="poster">
-      <image wx:if="{{previewPath}}" class="poster-image" src="{{previewPath}}" mode="aspectFit" aria-label="{{m.posterImagePrefix}}{{model.dateLabel}}{{m.comma}}{{model.distance}}{{m.distanceKmSuffix}}" />
+      <image wx:if="{{previewPath}}" class="poster-image" bindtap="openDetails" src="{{previewPath}}" mode="aspectFit" aria-label="{{m.posterImagePrefix}}{{model.dateLabel}}{{m.comma}}{{model.distance}}{{m.distanceKmSuffix}}" />
       <text wx:if="{{previewBusy && previewPath}}" class="poster-updating" aria-role="status">{{m.updatingPreview}}</text>
       <view wx:if="{{previewPath && previewError && !previewBusy}}" class="poster-retry" aria-role="status">
         <text>{{m.previewUpdateFailed}}</text>

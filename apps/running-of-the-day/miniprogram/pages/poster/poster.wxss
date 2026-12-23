@@ -48,12 +48,24 @@
 .poster-head {
   flex: none;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.poster-details {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
+
+.poster-detail-image {
+  display: block;
+  width: 720px;
 }
 
 .poster-page .poster-head button.btn {
   width: auto;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding-inline: 10px;
   background: transparent;
   border-color: transparent;

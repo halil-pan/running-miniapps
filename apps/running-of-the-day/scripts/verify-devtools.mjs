@@ -203,7 +203,7 @@ async function main() {
       await shot(`panel-${panel}`);
     }
     const canvasBeforeEdit = (await page.data('canvasInstances'))[0].id;
-    await (await page.$('.poster-head button')).tap();
+    await (await page.$('.poster-edit')).tap();
     page = await current('run-edit');
     assert.equal(await page.data('temperatureInput'), '-2.5');
     assert.equal(await page.data('distanceInput'), '10.24');
@@ -253,6 +253,16 @@ async function main() {
         assert.ok(!(await page.$('.filter-strength')));
         await tool.callWxMethod('hideToast');
         await shot('film-controls');
+        const pathBeforeZoom = await ready(page);
+        await (await page.$('.poster-image')).tap();
+        await waitFor(() => page.data('zoomed'), '放大当前预览');
+        assert.equal(await (await page.$('.poster-detail-image')).attribute('src'), pathBeforeZoom);
+        await (await page.$('.poster-details')).scrollTo(0, 1440);
+        await shot('film-details');
+        await (await page.$('.poster-close')).tap();
+        await waitFor(async () => !(await page.data('zoomed')), '关闭放大预览');
+        assert.equal(await page.data('activePanel'), 'photo');
+        assert.equal(await ready(page), pathBeforeZoom);
       }
     }
     await tool.callWxMethod('hideToast');

@@ -790,3 +790,32 @@ test('柔焦处理失败阻止旧图保存和分享，重试成功后复用同�
   page.sharePoster();
   assert.deepEqual([saved, shared], [['film.png'], ['film.png']]);
 });
+
+test('放大只查看当前有效 PNG，关闭后保留面板和预览版本', () => {
+  const { page } = previewPage();
+  Object.assign(page.data, {
+    previewPath: 'latest.png',
+    previewVersion: 2,
+    renderedVersion: 2,
+    activePanel: 'photo',
+  });
+  const before = { ...page.data };
+  for (const invalid of [
+    { previewPath: '' },
+    { renderedVersion: 1 },
+    { previewBusy: true },
+    { previewError: 'failed' },
+    { photoBusy: true },
+    { exporting: true },
+    { sharing: true },
+  ]) {
+    Object.assign(page.data, before, invalid);
+    page.openDetails();
+    assert.equal(page.data.zoomed, false);
+  }
+  Object.assign(page.data, before);
+  page.openDetails();
+  assert.equal(page.data.zoomed, true);
+  page.closeDetails();
+  assert.deepEqual({ ...page.data }, before);
+});

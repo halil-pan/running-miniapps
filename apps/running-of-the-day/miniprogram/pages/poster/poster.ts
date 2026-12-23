@@ -64,6 +64,7 @@ interface PosterDataView extends LocaleUi {
   lastExportPath: string;
   saveFailure: SaveFailure | '';
   canvasInstances: { id: string }[];
+  zoomed: boolean;
   previewPath: string;
   previewBusy: boolean;
   previewError: string;
@@ -93,6 +94,7 @@ Page({
     lastExportPath: '',
     saveFailure: '',
     canvasInstances: [{ id: 'poster-canvas-0' }],
+    zoomed: false,
     previewPath: '',
     previewBusy: false,
     previewError: '',
@@ -176,6 +178,7 @@ Page({
     this.setData(
       {
         model,
+        zoomed: false,
         strength: model ? filterStrength(model.layout) : 50,
         previewVersion: this.data.previewVersion + 1,
         previewError: '',
@@ -227,6 +230,33 @@ Page({
         resolve();
       });
     });
+  },
+
+  openDetails() {
+    const {
+      previewPath,
+      previewVersion,
+      renderedVersion,
+      previewBusy,
+      previewError,
+      photoBusy,
+      exporting,
+      sharing,
+    } = this.data;
+    if (
+      previewPath &&
+      previewVersion === renderedVersion &&
+      !previewBusy &&
+      !previewError &&
+      !photoBusy &&
+      !exporting &&
+      !sharing
+    )
+      this.setData({ zoomed: true });
+  },
+
+  closeDetails() {
+    this.setData({ zoomed: false });
   },
 
   async renderPreview() {
